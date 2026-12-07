@@ -2976,14 +2976,15 @@ function cloudRender(){
 }
 function cloudUi(){
   var b=$('#cloudBtn'); if(!b) return; if(!cloudHost()||viewOnly){b.hidden=true;return} b.hidden=false; b.className='cloudBtn';
-  if(!CL.user){ b.textContent='☁ 구글로 로그인'; b.title='로그인하고 승인받으면 함께 쓰는 도면 목록이 보여요'; }
+  if(!CL.user&&!CL.ready){ b.textContent='☁ 확인 중…'; b.title='로그인 상태를 확인하고 있어요'; }
+  else if(!CL.user){ b.textContent='☁ 구글로 로그인'; b.title='로그인하고 승인받으면 함께 쓰는 도면 목록이 보여요'; }
   else if(CL.status==='approved'){ b.classList.add('on'); b.innerHTML='☁ '+esc(meOf().name)+(CL.pending.length?'<span class="bdg">승인 '+CL.pending.length+'</span>':''); b.title='함께 쓰는 도면 목록 보기'; }
   else { b.classList.add('wait'); b.textContent=CL.status==='rejected'?'☁ 승인 안 됨':'⏳ 승인 기다리는 중'; b.title='관리자가 승인하면 함께 쓰는 목록이 보여요'; }
 }
-$('#cloudBtn').addEventListener('click',function(){ if(!CL.user) cloudLogin(); else openPjDlg(); });
+$('#cloudBtn').addEventListener('click',function(){ if(!CL.ready) return; if(!CL.user) cloudLogin(); else openPjDlg(); });
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') cloudFlush(); });
 function cloudInit(){ if(!cloudHost()||viewOnly) return; cloudUi();
-  loadFB().then(function(fb){ fb.auth().getRedirectResult().catch(function(e){ if(e&&e.code) toast('로그인하지 못했어요 ('+e.code+')',5000) }); fb.auth().onAuthStateChanged(onUser); })
+  loadFB().then(function(fb){ fb.auth().getRedirectResult().catch(function(e){ if(e&&e.code) toast('로그인하지 못했어요 ('+e.code+')',5000) }); try{ fb.auth().setPersistence(fb.auth.Auth.Persistence.LOCAL).catch(function(){}); }catch(e){} fb.auth().onAuthStateChanged(function(u){ CL.ready=true; onUser(u); }); })
   .catch(function(){ var b=$('#cloudBtn'); if(b){b.textContent='☁ 연결 안 됨';b.title='인터넷 연결을 확인해 주세요'} }); }
 
 /* ---------- 링크로 보내기: 도면을 링크 안에 담아요 (서버 없이) ---------- */
@@ -3990,33 +3991,28 @@ function signWall3(walls){
     if(sc>0&&(!best||sc>best.sc||(sc===best.sc&&W.len>best.W.len))) best={W:W,sc:sc}; });
   return best?best.W:frontWall3(walls);
 }
-/* 바깥 간판 (실제 매장 사진 기준): 천장 위 검은 간판판에 파란 방패 로고 + 흰 글자, 그 아래 얇은 차양.
-   매장 위에 있어서 안을 가리지 않아요 */
+/* 바깥 간판: 바탕판 없이 로고 + 글자만, 통창 벽 위 한가운데에 세워요 (매장을 가리지 않게 천장 위) */
 function facadeSign3(sc,walls,H){
   if(S.meta.sign===false) return; var FW=walls.filter(function(w){return w.glass})[0]||signWall3(walls); if(!FW) return;
-  var len=FW.len+WT*2, nx=FW.nx, nz=FW.nz, mx=FW.mx, mz=FW.mz, ry=Math.atan2(nx,nz), fh=0.95;
-  var cw=Math.min(4096,Math.round(len*380)), chh=Math.round(cw*fh/len), c=document.createElement('canvas'); c.width=cw; c.height=chh; var q=c.getContext('2d');
-  var bg=q.createLinearGradient(0,0,0,chh); bg.addColorStop(0,'#2c3136'); bg.addColorStop(1,'#1e2226'); q.fillStyle=bg; q.fillRect(0,0,cw,chh);
-  q.fillStyle='rgba(255,255,255,.06)'; q.fillRect(0,0,cw,Math.max(2,chh*0.02));
-  var pxm=cw/len, bh=Math.min(chh*0.66,0.62*pxm), lw=logoImg.naturalWidth?bh*logoImg.naturalWidth/logoImg.naturalHeight:0;
-  var th=bh*0.5, enW=logoEn.naturalWidth?th*logoEn.naturalWidth/logoEn.naturalHeight:th*5.2; q.font='800 '+(th*0.92|0)+'px '+FONT; var korW=q.measureText('셀프빨래방').width;
-  var gap=bh*0.14, total=lw+gap+enW+bh*0.12+korW, sc2=Math.min(1,cw*0.9/total); bh*=sc2; lw*=sc2; th*=sc2; enW*=sc2; korW*=sc2; gap*=sc2; total*=sc2;
-  var x0=len>7?cw*0.05:(cw-total)/2, y0=(chh-bh)/2;
+  var nx=FW.nx, nz=FW.nz, mx=FW.mx, mz=FW.mz, ry=Math.atan2(nx,nz);
+  var pw=Math.min(FW.len*0.86,5.2), ph=pw*0.17, cw=2400, chh=Math.round(cw*ph/pw), c=document.createElement('canvas'); c.width=cw; c.height=chh; var q=c.getContext('2d');
+  var bh=chh*0.92, lw=logoImg.naturalWidth?bh*logoImg.naturalWidth/logoImg.naturalHeight:0, th=bh*0.5, enW=logoEn.naturalWidth?th*logoEn.naturalWidth/logoEn.naturalHeight:th*5.2;
+  q.font='800 '+(th*0.92|0)+'px '+FONT; var korW=q.measureText('셀프빨래방').width, gap=bh*0.12, total=lw+gap+enW+bh*0.12+korW, k=Math.min(1,cw*0.98/total);
+  bh*=k; lw*=k; th*=k; enW*=k; korW*=k; gap*=k; total*=k; var x0=(cw-total)/2, y0=(chh-bh)/2, ink='#26313b';
   if(lw) q.drawImage(logoImg,x0,y0,lw,bh);
-  var tx=x0+lw+gap; q.save(); q.shadowColor='rgba(255,255,255,.55)'; q.shadowBlur=bh*0.06;
-  if(logoEn.naturalWidth) q.drawImage(tintImg3(logoEn,'#ffffff'),tx,y0+bh*0.04,enW,th); else { q.fillStyle='#fff'; q.font='800 '+(th*0.92|0)+'px '+FONT; q.textBaseline='top'; q.fillText('EASY WASH 24',tx,y0); }
-  q.fillStyle='#ffffff'; q.font='800 '+(th*0.92|0)+'px '+FONT; q.textBaseline='bottom'; q.textAlign='left'; q.fillText('셀프빨래방',tx+enW+bh*0.12,y0+bh*0.04+th*1.02);
-  q.restore(); var sub=bh*0.2; q.fillStyle='#d9dee3'; q.font='600 '+(sub|0)+'px '+FONT; q.textBaseline='middle'; q.fillText('이지워시 24시 프리미엄 셀프빨래방 & 무인카페',tx+bh*0.02,y0+bh*0.78,enW+korW);
-  var nm=storeLabel3(); if(nm){ q.textAlign='right'; q.fillStyle='#c4ccd4'; q.font='600 '+(sub*0.8|0)+'px '+FONT; q.fillText(nm,Math.min(cw-chh*0.15,tx+enW+bh*0.12+korW),y0+bh*0.98); }
+  var tx=x0+lw+gap, ow=Math.max(2,bh*0.022), sub=bh*0.19, nm=storeLabel3();
+  /* 글자 둘레에 흰 테두리 (채널 간판 옆면처럼): 뒤에 매장 안이 비쳐도 또렷하게 */
+  var halo=function(draw){ q.save(); q.strokeStyle='#ffffff'; q.lineJoin='round'; q.lineWidth=ow*2; draw(true); q.restore(); draw(false); };
+  if(logoEn.naturalWidth){ var wht=tintImg3(logoEn,'#ffffff'), dk=tintImg3(logoEn,ink); for(var a2=0;a2<24;a2++) q.drawImage(wht,tx+Math.cos(a2/24*6.283)*ow,y0+bh*0.05+Math.sin(a2/24*6.283)*ow,enW,th); q.drawImage(dk,tx,y0+bh*0.05,enW,th); }
+  q.font='800 '+(th*0.92|0)+'px '+FONT; q.textBaseline='bottom'; q.textAlign='left';
+  halo(function(st){ if(st) q.strokeText('셀프빨래방',tx+enW+bh*0.12,y0+bh*0.05+th*1.02); else { q.fillStyle=ink; q.fillText('셀프빨래방',tx+enW+bh*0.12,y0+bh*0.05+th*1.02); } });
+  q.font='700 '+(sub|0)+'px '+FONT; q.textBaseline='middle';
+  halo(function(st){ var tt='이지워시 24시 프리미엄 셀프빨래방 & 무인카페'; if(st) q.strokeText(tt,tx+bh*0.02,y0+bh*0.78,enW+korW); else { q.fillStyle='#3b4651'; q.fillText(tt,tx+bh*0.02,y0+bh*0.78,enW+korW); } });
+  if(nm){ q.textAlign='right'; q.font='700 '+(sub*0.85|0)+'px '+FONT; halo(function(st){ if(st) q.strokeText(nm,tx+enW+bh*0.12+korW,y0+bh*0.98); else { q.fillStyle='#1f6fb2'; q.fillText(nm,tx+enW+bh*0.12+korW,y0+bh*0.98); } }); }
   var t=new THREE.CanvasTexture(c); t.anisotropy=8;
-  var dm=phong3(0x24282c,20,0x222222), fm=new THREE.MeshBasicMaterial({map:t});
-  var dep=WT+0.12, pl=new THREE.Mesh(new THREE.BoxGeometry(len,fh,dep),[dm,dm,dm,dm,fm,dm]); pl.position.set(mx+nx*(dep/2-0.0),H+fh/2,mz+nz*(dep/2)); pl.rotation.y=ry; pl.castShadow=true; sc.add(pl);
-  /* 얇은 차양 (오른쪽 끝에 작은 EASY WASH 24) */
-  var ac=document.createElement('canvas'); ac.width=Math.min(4096,Math.round(len*300)); ac.height=Math.round(ac.width*0.17/len); var aq=ac.getContext('2d');
-  aq.fillStyle='#33383d'; aq.fillRect(0,0,ac.width,ac.height); aq.fillStyle='#f2f4f5'; aq.font='700 '+(ac.height*0.56|0)+'px '+FONT; aq.textBaseline='middle'; aq.textAlign='right'; aq.fillText('EASY WASH 24',ac.width-ac.height*0.8,ac.height*0.54);
-  var at=new THREE.CanvasTexture(ac); at.anisotropy=8; var am=phong3(0x33383d,20), af=new THREE.MeshBasicMaterial({map:at});
-  var aw=new THREE.Mesh(new THREE.BoxGeometry(len,0.17,0.34),[am,am,am,am,af,am]); aw.position.set(mx+nx*(WT+0.17),H-0.1,mz+nz*(WT+0.17)); aw.rotation.y=ry; sc.add(aw);
-  FW.signWall=true; FW.signMats=[dm,fm];
+  var fm=new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:0.08,side:THREE.DoubleSide});
+  var pl=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),fm); pl.position.set(mx+nx*(WT+0.03),H+0.06+ph/2,mz+nz*(WT+0.03)); pl.rotation.y=ry; sc.add(pl);
+  FW.signWall=true; FW.signMats=[fm];
 }
 function scene3(low){
   lowFlag=!!low; var sc=new THREE.Scene(), G=roomGeom(), P=G.pts, L=lookOf(), H=low?1.0:(+S.meta.ceiling||2600)*M, out={scene:sc,items:{},walls:[],H:H};
@@ -4175,7 +4171,7 @@ $('#v3Home').addEventListener('click',function(){if(V3)home3()});
 $('#v3Top').addEventListener('click',function(){if(V3)home3(true)});
 $('#v3Street').addEventListener('click',function(){ if(!V3) return; var w=(V3.walls||[]).filter(function(x){return x.signWall})[0];
   if(!w){ toast(S.meta.sign===false?'바깥 간판이 꺼져 있어요. 위 「간판」에서 켜 주세요':'간판을 달 벽이 없어요'); return; }
-  V3.th=Math.atan2(w.nx,w.nz); V3.ph=1.22; V3.dist=Math.min(V3.maxD||1e9,V3.dist*1.15); draw3(); });
+  V3.th=Math.atan2(w.nx,w.nz); V3.ph=1.3; V3.tg.y=1.3; V3.dist=Math.min(V3.maxD||1e9,V3.dist*1.15); draw3(); });
 $('#v3In').addEventListener('click',function(){if(V3){V3.dist=clamp3(V3.dist/1.2,1,V3.maxD||80);draw3()}});
 $('#v3Out').addEventListener('click',function(){if(V3){V3.dist=clamp3(V3.dist*1.2,1,V3.maxD||80);draw3()}});
 $('#v3Gap').addEventListener('click',function(){ if(!V3||!V3.sel) return; var gb=$('#gapBox'); if(gb.parentNode!==$('#v3')){ gapHome=gb.parentNode; $('#v3').appendChild(gb); } gb.classList.add('in3'); openGaps(V3.sel,0); });
