@@ -400,7 +400,7 @@ body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly
         <div class="chips" id="catChips" style="margin-top:8px"></div>
         
         <div class="list" id="eqList"></div>
-        <button type="button" class="primary nextBtn stick" data-go="save">다음: 제안서 · 저장 →</button>
+        <button type="button" class="primary nextBtn stick" data-go="save">다음: 저장하기 →</button>
         <div class="btns" style="margin-top:10px"><button type="button" class="small danger" data-clr="items">놓은 장비 전부 지우기</button></div>
         <details id="customBox">
           <summary>찾는 게 없나요? 직접 만들기</summary>
@@ -420,36 +420,29 @@ body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly
         </details>
       </div>
       <div class="pane" id="pane-save" hidden>
-        <h3>3. 저장하기 · 도면 정보</h3>
-        <div class="way"><b>⭐ 고객용 제안서</b>
-          <p class="muted">표지 · 3D 완성 모습 · 색 평면도 · 장비 구성표 · 마감과 진행 순서를 <b>A3 5장</b>으로 만들어요. 지금 보는 쪽 기준이고, 아래의 매장 이름·날짜가 들어가요.</p>
-          <button type="button" class="primary" id="saProp">제안서 만들기</button>
-        </div>
+        <h3>3. 저장하기</h3>
         <div class="row">
           <div><label for="mStore">매장 이름</label><input id="mStore" autocomplete="off"></div>
           <div><label for="mDate">날짜</label><input id="mDate" autocomplete="off"></div>
+        </div>
+        <p class="muted" style="margin:4px 0 0">제안서 표지에 들어가요. 제안서는 맨 위 <b>⭐ 제안서 만들기</b>로 만들어요.</p>
+        <h3 style="margin-top:16px">도면만 PDF로 (A3 가로)</h3>
+        <img id="prev" alt="도면 미리보기">
+        <div class="btns">
+          <button type="button" class="primary" id="saPdf">PDF로 저장 (모든 쪽)</button>
+          <button type="button" id="saPng">그림(PNG)으로 저장 (지금 쪽)</button>
         </div>
         <details class="setBox"><summary>도면 PDF 고급 설정 <small>(보통은 그대로)</small></summary>
         <div class="row">
           <div><label for="mScale">축척 (종이에 줄여 그리는 비율)</label><select id="mScale"><option value="auto">알아서 맞춤</option><option>30</option><option>40</option><option>50</option><option>60</option><option>80</option><option>100</option><option>150</option><option>200</option></select></div>
         </div>
         <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="mFrame"> 표제란(이지워시 도면 양식) 넣기</label></details>
-        <h3>도면만 PDF로 (A3 가로)</h3>
-        <img id="prev" alt="도면 미리보기">
+        <h3 style="margin-top:16px">다른 기기로 옮기기</h3>
+        <p class="muted" style="margin:0 0 8px">도면은 이 기기에 자동 저장돼요. 다른 기기에서 이어서 고치려면 파일로 저장해 옮기세요 (불러오기는 맨 위 <b>📂 내 도면</b>).</p>
         <div class="btns">
-          <button type="button" class="primary" id="saPdf">PDF로 저장 (모든 쪽)</button>
-          <button type="button" id="saPng">그림(PNG)으로 저장 (지금 쪽)</button>
-        </div>
-        <h3 style="margin-top:16px">내 도면 목록</h3>
-        <div class="warnBox">💾 도면은 <b>이 기기, 이 인터넷 창에만</b> 자동으로 저장돼요.<br>다른 사람에게 보여 주려면 <b>「도면 링크로 보내기」</b>, 다른 기기에서 이어서 고치려면 <b>「도면 파일로 저장」</b>을 쓰세요. 인터넷 기록을 지우면 도면도 지워져요.</div>
-        <div class="btns">
-          <button type="button" id="pjNew">새 도면 시작</button>
-          <button type="button" id="pjLink" class="shareBtn">🔗 도면 링크로 보내기</button>
           <button type="button" id="pjFile">도면 파일로 저장</button>
-          <button type="button" id="pjOpen">도면 파일 불러오기</button>
           <input type="file" id="pjInput" accept=".json,application/json" hidden>
         </div>
-        <div id="pjList"></div>
       </div>
 </aside>
   </main>
@@ -479,7 +472,7 @@ body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly
   <div id="v3Foot"><span id="v3Name"></span><button type="button" class="primary" id="v3Rot" hidden>90° 회전</button><button type="button" id="v3Gap" hidden>↔ 간격</button><button type="button" id="v3Undo" hidden>↶ 실행 취소</button></div>
   <div id="v3Help">끌기: 돌려 보기 · 두 손가락/휠: 확대 · 두 손가락 밀기/오른쪽 단추: 이동 · 고치려면 ✏️ 수정하기</div>
 </div>
-<div id="shDlg" hidden><div class="asCard"><b>🔗 도면 링크가 준비됐어요</b><p class="shSub">이 링크를 받은 사람은 지금 이 도면을 2D·3D로 보고 제안서를 받을 수 있어요. 받은 사람이 만져도 내 도면은 바뀌지 않아요.</p><input id="shUrl" readonly aria-label="도면 링크"><div class="dlBtns"><button type="button" class="primary" id="shShare">📤 카톡·문자로 보내기</button><button type="button" id="shCopy">📋 링크 복사</button><button type="button" id="shNo">닫기</button></div><p class="dlTip">도면을 고친 뒤에는 링크를 새로 만들어 보내 주세요. 링크를 받은 사람은 누구나 이 도면을 볼 수 있어요.</p></div></div>
+<div id="shDlg" hidden><div class="asCard"><b>🔗 도면 링크가 준비됐어요</b><p class="shSub">이 링크를 받은 사람은 지금 이 도면을 2D·3D로 보고 제안서를 받을 수 있어요. 받은 사람이 만져도 내 도면은 바뀌지 않아요.</p><input id="shUrl" readonly aria-label="도면 링크"><div class="dlBtns"><button type="button" class="primary" id="shCopy">📋 링크 복사</button><button type="button" id="shNo">닫기</button></div><p class="dlTip">도면을 고친 뒤에는 링크를 새로 만들어 보내 주세요. 링크를 받은 사람은 누구나 이 도면을 볼 수 있어요.</p></div></div>
 <div id="dlDlg" hidden><div class="asCard"><b>파일이 준비됐어요</b><p id="dlName"></p><div class="dlBtns"><button type="button" class="primary" id="dlSave">📥 이 기기에 저장</button><button type="button" id="dlShare">📤 카톡·메일로 보내기</button><button type="button" id="dlNo">닫기</button></div><p class="dlTip">저장한 파일은 「내 파일 → 다운로드」에 있어요.</p></div></div>
 <div id="askStore" hidden><div class="asCard"><b>매장 이름을 알려 주세요</b><p>제안서 표지에 크게 들어가요.</p><input id="asIn" autocomplete="off" placeholder="예: 이지워시 용인동천점"><div class="asBtns"><button type="button" id="asNo">취소</button><button type="button" class="primary" id="asOk">확인하고 제안서 만들기</button></div></div></div>
 <div id="prop" hidden><div id="propHead"><b>고객용 제안서 미리보기</b><span><button type="button" class="primary" id="propSave">PDF로 저장 (A3 5장)</button> <button type="button" id="propClose">닫기</button></span></div><div id="propBody"></div></div>
@@ -667,14 +660,14 @@ document.addEventListener('visibilitychange',function(){ if(document.visibilityS
 window.addEventListener('pagehide',saveNow);
 function renderProjects(){
   var p=lsGet('ewl.projects',{}), ids=Object.keys(p).sort(function(a,b){return p[b].updated-p[a].updated});
-  var box=$('#pjList'); if(!box) return;
+  var box=$('#pjList');
   var html=ids.length?ids.map(function(id){
     var d=new Date(p[id].updated);
     return '<div class="pj"><span class="n">'+esc(p[id].name)+(id===curId?' <span class="tag">작업 중</span>':'')+'<br><span class="muted">'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+'</span></span>'+
       (id===curId?'':'<button type="button" class="small" data-open="'+id+'">열기</button>')+
       '<button type="button" class="small danger" data-del="'+id+'">지우기</button></div>';
   }).join(''):'<p class="muted">저장된 도면이 아직 없어요.</p>';
-  box.innerHTML=html; var b2=$('#pjList2'); if(b2) b2.innerHTML=html;
+  if(box) box.innerHTML=html; var b2=$('#pjList2'); if(b2) b2.innerHTML=html;
 }
 function openPjDlg(){renderProjects();$('#pjDlg').hidden=false}
 function closePjDlg(){$('#pjDlg').hidden=true}
@@ -2831,9 +2824,7 @@ function syncMeta(){
 $('#mFrame').addEventListener('change',function(){S.meta.frame=this.checked;commit();updatePreview()});
 $('#mScale').addEventListener('change',function(){S.meta.scale=this.value;commit();updatePreview()});
 $('#projName').addEventListener('change',function(){var old=S.name;S.name=this.value.trim();if(!S.meta.store||S.meta.store===old||S.meta.store==='예시 매장'){S.meta.store=S.name;$('#mStore').value=S.name}commit();updatePreview();});
-$('#pjNew').addEventListener('click',newProject);
 $('#pjFile').addEventListener('click',function(){saveFile(safeName()+'.json',JSON.stringify({ewl:1,data:S}),'application/json').then(function(r){toast(r==='ok'?'도면 파일로 저장했어요':'저장하지 못했어요')})});
-$('#pjOpen').addEventListener('click',function(){$('#pjInput').click()});
 $('#pjInput').addEventListener('change',function(){
   var f=this.files[0]; if(!f) return; var rd=new FileReader();
   rd.onload=function(){try{var o=JSON.parse(rd.result),d=o.data||o; if(!d.room||!d.items) throw 0; curId=uid(); S=d; fixState(); sel=null; undoSt=[];redoSt=[];curSnap=ser(); autosave(); afterLoad(true); toast('도면을 불러왔어요');}catch(e){toast('이 파일은 도면 파일이 아니에요')}};
@@ -2854,14 +2845,13 @@ function localPage(){return location.protocol==='file:'||/claudeusercontent\.com
 function canShare(){return !!SHARE_BASE||!localPage()}
 function shareBase(){return (localPage()&&SHARE_BASE)?SHARE_BASE:location.href.split('#')[0]}
 function openShare(){ if(typeof autoFinishRoom==='function') autoFinishRoom(); saveNow();
-  packS().then(function(t){ var u=shareBase()+'#v='+t; $('#shUrl').value=u; $('#shShare').hidden=!navigator.share; $('#shDlg').hidden=false; })
+  packS().then(function(t){ var u=shareBase()+'#v='+t; $('#shUrl').value=u; $('#shDlg').hidden=false; })
   .catch(function(){toast('링크를 만들지 못했어요. 「도면 파일로 저장」으로 보내 주세요',5000)}); }
 function copyShare(){ var u=$('#shUrl').value, done=function(){toast('링크를 복사했어요. 카톡·문자에 붙여 넣으세요',4000)};
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done,fb); else fb();
   function fb(){var i=$('#shUrl'); i.focus(); i.select(); try{document.execCommand('copy');done()}catch(e){toast('링크를 길게 눌러 복사해 주세요',4000)}} }
-$('#btnShare').addEventListener('click',openShare); $('#pjLink').addEventListener('click',openShare);
+$('#btnShare').addEventListener('click',openShare);
 $('#shCopy').addEventListener('click',copyShare);
-$('#shShare').addEventListener('click',function(){ var nm=S.meta.store||S.name||''; navigator.share({title:'이지워시 '+(nm?nm+' ':'')+'배치 도면',text:'이지워시 '+(nm?nm+' ':'')+'배치 도면이에요. 링크를 누르면 2D·3D 도면과 제안서를 볼 수 있어요.',url:$('#shUrl').value}).catch(function(){}); });
 $('#shNo').addEventListener('click',function(){$('#shDlg').hidden=true});
 $('#shDlg').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
 /* 받은 링크로 열었을 때: 보기 전용 (내 기기 도면은 건드리지 않음) */
@@ -2883,7 +2873,7 @@ function pjClick(e){
   if(b.hasAttribute('data-open')) openProject(b.getAttribute('data-open'));
   if(b.hasAttribute('data-del')){var id=b.getAttribute('data-del');var pj=lsGet('ewl.projects',{}), pn=(pj[id]&&pj[id].name)||'이 도면';askConfirm('저장된 도면 "'+pn+'" 을 지울까요?','','⚠ 이 도면이 이 기기에서 완전히 사라지고 되돌릴 수 없어요. 꼭 필요하면 먼저 "도면 파일로 저장"으로 백업하세요.','저장본 지우기',function(){var p=lsGet('ewl.projects',{});delete p[id];lsSet('ewl.projects',p);if(id===curId){newProject();}else renderProjects();});}
 }
-$('#pjList').addEventListener('click',pjClick); $('#pjList2').addEventListener('click',pjClick);
+$('#pjList2').addEventListener('click',pjClick);
 
 /* ---------- 기타 ---------- */
 var toastT;
@@ -4201,7 +4191,7 @@ function saveProposal(){
   var pdf=makePDF(imgs);
   saveFile(safeName()+' 제안서.pdf',new Blob([pdf],{type:'application/pdf'}),'application/pdf').then(function(r){toast(r==='ok'?'제안서 PDF를 저장했어요':r==='declined'?'저장을 취소했어요':'저장하지 못했어요. 다른 브라우저에서 열어 보세요')});
 }
-$('#saProp').addEventListener('click',function(){makeProposal()});
+
 document.addEventListener('click',function(e){var b=e.target.closest('.nextBtn');if(b)setTab(b.getAttribute('data-go'))});
 $('#propSave').addEventListener('click',saveProposal);
 $('#propClose').addEventListener('click',function(){$('#prop').hidden=true;$('#propBody').innerHTML='';propPages=null});
