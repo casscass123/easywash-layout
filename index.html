@@ -289,6 +289,11 @@ body.full main{flex-direction:row;position:relative}body.full.peek #panel{displa
 body.viewOnly #viewTag{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#e8f2fb;color:#1f5f99;font-weight:700;font-size:14px;white-space:nowrap}
 body.viewOnly #viewKeep{display:inline-block}
 body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly #btnUndo,body.viewOnly #btnRedo,body.viewOnly .shareBtn,body.viewOnly #saveSt,body.viewOnly #tools .grp:not(:first-child):not(.fullOnly),body.viewOnly #fUndo,body.viewOnly #fList,body.viewOnly #selbar,body.viewOnly #keyhint,body.viewOnly #hint,body.viewOnly #v3Edit,body.viewOnly #tRestore,body.viewOnly #cv g[data-t="c"],body.viewOnly #pages [data-pg="add"],body.viewOnly #pages [data-pg="del"]{display:none!important}
+.cloudBtn{white-space:nowrap}.cloudBtn.on{border-color:#9cc9e8;color:#14598e;background:#eef6fc}.cloudBtn.wait{border-color:#f0c36d;color:#8a5a00;background:#fff7e6}.cloudBtn .bdg{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#d62d20;color:#fff;font-size:12px;line-height:20px}
+.pjSec{margin:14px 0 4px;font-size:14px;font-weight:700;color:#33434f;display:flex;align-items:center;gap:8px}.pjSec small{font-weight:400;color:var(--muted)}
+.cloudNote{border:1px solid #cfe3f2;background:#f3f9fd;border-radius:12px;padding:10px 12px;font-size:13.8px;line-height:1.5;margin:6px 0}.cloudNote.wait{border-color:#f0d9a8;background:#fffaf0}
+.pj .who{font-size:12.3px;color:var(--muted);font-weight:400}.pj .live{color:#c0570b;font-weight:700}
+body.viewOnly .cloudBtn{display:none!important}
 #askStore{position:fixed;inset:0;z-index:70;background:rgba(15,25,35,.42);display:flex;align-items:center;justify-content:center;padding:16px}
 #askStore[hidden]{display:none}
 #askStore .asCard{background:#fff;border-radius:16px;padding:22px;width:min(440px,100%);box-shadow:var(--float)}
@@ -300,9 +305,10 @@ body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly
 
 <div id="pjDlg" hidden><div class="pjCard" role="dialog" aria-modal="true" aria-labelledby="pjDlgT">
   <div class="pjTop"><b id="pjDlgT">내 도면</b><button type="button" class="pjX" id="pjDlgX" aria-label="닫기">✕</button></div>
-  <p class="muted" style="margin:0 0 10px">이 기기에 자동으로 저장된 도면이에요. 누르면 열려요.</p>
+  <p class="muted" style="margin:0 0 10px">누르면 열려요.</p>
   <div class="btns" style="margin:0 0 10px"><button type="button" class="primary" id="pjNew2">＋ 새 도면</button><button type="button" id="pjFile">지금 도면 파일로 저장</button><button type="button" id="pjOpen2">파일 불러오기</button></div>
   <p class="muted" style="margin:0 0 10px;font-size:13.5px">다른 기기로 옮길 땐 「지금 도면 파일로 저장」 → 그 기기에서 「파일 불러오기」.</p>
+  <div id="cloudBox"></div>
   <div id="pjList2"></div></div></div>
 <div id="app">
   <div id="sbTip" hidden><span>삼성 인터넷에서 <b>색이 뒤집혀 보이면</b> 브라우저의 다크 모드를 끄거나 <b>크롬</b>으로 열어 주세요.</span><button type="button" class="small" id="sbTipX">알겠어요</button></div>
@@ -310,6 +316,7 @@ body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly
     <span class="brand"><img id="brandLogo" alt="EASY WASH 24"><small>배치 도면</small></span>
     <input id="projName" aria-label="도면 이름" placeholder="매장 이름 (예: 용인동천)" autocomplete="off"><span id="saveSt" aria-live="polite"></span>
     <div class="topbtns">
+      <button id="cloudBtn" type="button" class="cloudBtn" hidden>☁ 구글로 로그인</button>
       <button id="btnList" type="button" title="저장된 도면 보기·열기">📂 내 도면</button>
       <button id="btnUndo" type="button" title="방금 한 것 취소 (Ctrl+Z)">↶ 실행 취소</button>
       <button id="btnRedo" type="button" title="취소한 것 다시 하기 (Ctrl+Y)">↷ 다시 실행</button>
@@ -644,7 +651,7 @@ function autosave(){
     p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S};
     var ok=lsSet('ewl.projects',p); lsSet('ewl.cur',curId);
     saveState(ok);
-    renderProjects();
+    renderProjects(); cloudSchedule();
   },400);
 }
 /* 자동 저장 표시: 저장되면 '자동 저장됨 · 시:분', 실패하면 빨간 경고 */
@@ -653,28 +660,31 @@ function saveState(ok){ var el=$('#saveSt'); if(!el) return; var d=new Date(), h
   el.className=ok?'ok':'bad'; el.textContent=ok?'✓ 자동 저장됨 '+hm:'⚠ 저장 안 됨';
   el.title=ok?'바꿀 때마다 이 기기에 바로 저장돼요. 창이 닫혀도 다시 열면 그대로 있어요.':'이 기기 저장 공간이 모자라요. 「저장하기 → 도면 파일로 저장」으로 꼭 파일을 받아 두세요.';
   if(!ok&&!saveWarned){ saveWarned=true; toast('⚠ 이 기기에 저장이 안 돼요. 「저장하기 → 도면 파일로 저장」으로 파일을 받아 두세요',6000); } }
-function saveNow(){ if(viewOnly||!saveTimer) return; clearTimeout(saveTimer); saveTimer=null; var p=lsGet('ewl.projects',{}); p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S}; saveState(lsSet('ewl.projects',p)); lsSet('ewl.cur',curId); }
+function saveNow(){ if(viewOnly||!saveTimer) return; clearTimeout(saveTimer); saveTimer=null; var p=lsGet('ewl.projects',{}); p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S}; saveState(lsSet('ewl.projects',p)); lsSet('ewl.cur',curId); cloudSchedule(); }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') saveNow(); });
 window.addEventListener('pagehide',saveNow);
 function renderProjects(){
-  var p=lsGet('ewl.projects',{}), ids=Object.keys(p).sort(function(a,b){return p[b].updated-p[a].updated});
-  var box=$('#pjList');
+  var p=lsGet('ewl.projects',{}), ids=Object.keys(p).filter(function(id){return !/^c_/.test(id)}).sort(function(a,b){return p[b].updated-p[a].updated});
+  var box=$('#pjList'), cr=cloudReady();
   var html=ids.length?ids.map(function(id){
     var d=new Date(p[id].updated);
     return '<div class="pj"><span class="n">'+esc(p[id].name)+(id===curId?' <span class="tag">작업 중</span>':'')+'<br><span class="muted">'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+'</span></span>'+
       (id===curId?'':'<button type="button" class="small" data-open="'+id+'">열기</button>')+
+      (cr?'<button type="button" class="small" data-up="'+id+'">☁ 올리기</button>':'')+
       '<button type="button" class="small danger" data-del="'+id+'">지우기</button></div>';
-  }).join(''):'<p class="muted">저장된 도면이 아직 없어요.</p>';
-  if(box) box.innerHTML=html; var b2=$('#pjList2'); if(b2) b2.innerHTML=html;
+  }).join(''):'<p class="muted">'+(cr?'이 기기에만 있는 도면은 없어요.':'저장된 도면이 아직 없어요.')+'</p>';
+  if(cr) html='<div class="pjSec">이 기기에만 있는 도면 <small>다른 사람은 못 봐요</small>'+(ids.length>1?'<button type="button" class="small" data-upall="1">모두 ☁ 올리기</button>':'')+'</div>'+html;
+  if(box) box.innerHTML=html; var b2=$('#pjList2'); if(b2) b2.innerHTML=html; cloudRender();
 }
 function openPjDlg(){renderProjects();$('#pjDlg').hidden=false}
 function closePjDlg(){$('#pjDlg').hidden=true}
 function openProject(id){
   var p=lsGet('ewl.projects',{}); if(!p[id]) return;
-  curId=id; S=JSON.parse(JSON.stringify(p[id].data)); fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); lsSet('ewl.cur',curId); afterLoad(true);
+  curId=id; S=JSON.parse(JSON.stringify(p[id].data)); fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); lsSet('ewl.cur',curId); afterLoad(true); watchDoc();
 }
 function newProject(){
   curId=uid(); S=defaultState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); autosave(); afterLoad(true);
+  if(cloudReady()) cloudAdopt(); else watchDoc();
 }
 
 /* ---------- 방 모양 계산 ---------- */
@@ -2825,10 +2835,142 @@ $('#projName').addEventListener('change',function(){var old=S.name;S.name=this.v
 $('#pjFile').addEventListener('click',function(){saveFile(safeName()+'.json',JSON.stringify({ewl:1,data:S}),'application/json').then(function(r){toast(r==='ok'?'도면 파일로 저장했어요':'저장하지 못했어요')})});
 $('#pjInput').addEventListener('change',function(){
   var f=this.files[0]; if(!f) return; var rd=new FileReader();
-  rd.onload=function(){try{var o=JSON.parse(rd.result),d=o.data||o; if(!d.room||!d.items) throw 0; curId=uid(); S=d; fixState(); sel=null; undoSt=[];redoSt=[];curSnap=ser(); autosave(); afterLoad(true); toast('도면을 불러왔어요');}catch(e){toast('이 파일은 도면 파일이 아니에요')}};
+  rd.onload=function(){try{var o=JSON.parse(rd.result),d=o.data||o; if(!d.room||!d.items) throw 0; curId=uid(); S=d; fixState(); sel=null; undoSt=[];redoSt=[];curSnap=ser(); autosave(); afterLoad(true); if(cloudReady()) cloudAdopt(); else watchDoc(); toast('도면을 불러왔어요');}catch(e){toast('이 파일은 도면 파일이 아니에요')}};
   rd.readAsText(f); this.value='';
 });
 $('#btnList').addEventListener('click',openPjDlg);
+/* ---------- 공동 저장 (파이어베이스): 승인된 사람끼리 같은 도면 목록 ----------
+   drawings/{id}: 목록용(이름·그린 사람·고친 사람·시간·지금 고치는 사람)  drawData/{id}: 도면 내용(JSON 글자)
+   users/{uid}: 이름·이메일·status(pending/approved/rejected). 관리자(FB_ADMIN)가 승인해요. */
+var FB_CFG={apiKey:"AIzaSyCI9ta5GMTskIPLnjOJ1qXxSQvC3d9QqHc",authDomain:"easywash-layout.firebaseapp.com",projectId:"easywash-layout",storageBucket:"easywash-layout.firebasestorage.app",messagingSenderId:"1069954902754",appId:"1:1069954902754:web:3aeecf3cbf9e4af9714cbb"};
+var FB_ADMIN='cass9481@naver.com';
+var CL={user:null,status:'',db:null,list:[],pending:[],un:[],unDoc:null,saveT:null,dirty:false,lastSaved:0,lastApplied:0,hb:null,p:null};
+function cloudHost(){return /github\.io$/.test(location.hostname)||location.hostname==='localhost'}
+function cloudReady(){return !!(CL.user&&CL.status==='approved'&&CL.db&&!viewOnly)}
+function isAdminU(){return !!(CL.user&&CL.user.email===FB_ADMIN)}
+function meOf(){var u=CL.user||{};return {uid:u.uid||'',name:(u.displayName||(u.email||'').split('@')[0]||'이름 없음')}}
+function hm2(t){var d=new Date(t),n=new Date(),same=d.toDateString()===n.toDateString();return (same?'오늘 ':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
+function loadFB(){ if(CL.p) return CL.p; var base='https://www.gstatic.com/firebasejs/10.14.1/';
+  var ld=function(f){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=base+f;sc.onload=ok;sc.onerror=function(){CL.p=null;no(new Error('load'))};document.head.appendChild(sc)})};
+  CL.p=ld('firebase-app-compat.js').then(function(){return Promise.all([ld('firebase-auth-compat.js'),ld('firebase-firestore-compat.js')])}).then(function(){ if(!firebase.apps.length) firebase.initializeApp(FB_CFG); CL.db=firebase.firestore(); return firebase; });
+  return CL.p; }
+function cloudStop(){ CL.un.forEach(function(f){try{f()}catch(e){}}); CL.un=[]; if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null; CL.list=[]; CL.pending=[]; }
+function onUser(u){
+  cloudStop(); CL.user=u; CL.status=''; if(!u){cloudUi();renderProjects();return}
+  var ref=CL.db.collection('users').doc(u.uid), adm=isAdminU(), first=true;
+  CL.un.push(ref.onSnapshot(function(d){
+    if(!d.exists){ ref.set({name:meOf().name,email:u.email||'',status:adm?'approved':'pending',at:Date.now()}).catch(function(){}); if(!adm){CL.status='pending';cloudUi();renderProjects();return} }
+    var st=adm?'approved':(d.exists?d.data().status:'pending'), was=CL.status; CL.status=st;
+    if(st==='approved'&&was!=='approved'){ cloudStart(); if(!first&&!adm) toast('승인됐어요! 이제 함께 쓰는 도면 목록을 볼 수 있어요',5000); }
+    first=false; cloudUi(); renderProjects();
+  },function(){ CL.status='error'; cloudUi(); }));
+}
+function cloudStart(){
+  CL.un.push(CL.db.collection('drawings').orderBy('updatedAt','desc').limit(300).onSnapshot(function(q){ CL.list=q.docs.map(function(d){var v=d.data();v.id=d.id;return v}); renderProjects(); },function(e){console.warn(e)}));
+  if(isAdminU()) CL.un.push(CL.db.collection('users').where('status','==','pending').onSnapshot(function(q){ CL.pending=q.docs.map(function(d){var v=d.data();v.uid=d.id;return v}); cloudUi(); renderProjects(); },function(e){console.warn(e)}));
+  /* 이미 열어 둔 공동 도면이면 최신으로 맞추고 지켜봐요. 이 기기에서만 그리던 도면이면 그대로 두고 「올리기」로 올려요 */
+  watchDoc(true);
+}
+function cloudLogin(){
+  toast('구글 로그인 창을 여는 중…',2500);
+  loadFB().then(function(fb){ var pr=new fb.auth.GoogleAuthProvider(); pr.setCustomParameters({prompt:'select_account'});
+    return fb.auth().signInWithPopup(pr).catch(function(e){ var c=e&&e.code||'';
+      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment') return fb.auth().signInWithRedirect(pr);
+      if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request') toast('로그인하지 못했어요 ('+c+')',5000); }); })
+  .catch(function(){toast('인터넷 연결을 확인해 주세요',4000)});
+}
+function cloudLogout(){ askConfirm('로그아웃할까요?','','이 기기에서 공동 도면 목록이 안 보이게 돼요. 도면은 지워지지 않아요.','로그아웃',function(){ cloudFlush(); firebase.auth().signOut(); }); }
+/* 지금 도면을 공동 도면으로 (새로 만들기·파일 불러오기·올리기) */
+function cloudAdopt(){
+  if(!cloudReady()) return; var ref=CL.db.collection('drawings').doc(), id=ref.id, me=meOf(), t=Date.now(), old=curId;
+  var p=lsGet('ewl.projects',{}); delete p[old]; curId='c_'+id; p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:t,data:S}; lsSet('ewl.projects',p); lsSet('ewl.cur',curId);
+  var b=CL.db.batch(); CL.lastSaved=t; CL.lastApplied=t;
+  b.set(CL.db.collection('drawData').doc(id),{data:JSON.stringify(S),at:t,by:me.uid,byName:me.name});
+  b.set(ref,{name:p[curId].name,createdAt:t,createdBy:me,updatedAt:t,updatedBy:me,editing:{uid:me.uid,name:me.name,at:t}});
+  b.commit().then(function(){cloudSaved('ok')}).catch(function(){cloudSaved('bad');CL.dirty=true});
+  watchDoc(); renderProjects();
+}
+function cloudSchedule(){ if(!cloudReady()||!/^c_/.test(curId)) return; CL.dirty=true; clearTimeout(CL.saveT); cloudSaved('saving'); CL.saveT=setTimeout(cloudFlush,1500); }
+function cloudFlush(){ clearTimeout(CL.saveT); if(!CL.dirty||!cloudReady()||!/^c_/.test(curId)) return; CL.dirty=false;
+  var id=curId.slice(2), t=Date.now(), me=meOf(), nm=S.name||S.meta.store||'이름 없는 도면'; CL.lastSaved=t; CL.lastApplied=t;
+  var b=CL.db.batch(); b.set(CL.db.collection('drawData').doc(id),{data:JSON.stringify(S),at:t,by:me.uid,byName:me.name});
+  b.set(CL.db.collection('drawings').doc(id),{name:nm,updatedAt:t,updatedBy:me,editing:{uid:me.uid,name:me.name,at:t}},{merge:true});
+  b.commit().then(function(){cloudSaved('ok')}).catch(function(){cloudSaved('bad');CL.dirty=true}); }
+function cloudSaved(st){ var el=$('#saveSt'); if(!el||!/^c_/.test(curId)) return; var d=new Date(), hm=d.getHours()+':'+('0'+d.getMinutes()).slice(-2);
+  el.className=st==='bad'?'bad':'ok'; el.textContent=st==='saving'?'☁ 올리는 중…':st==='ok'?'☁ 함께 저장됨 '+hm:'⚠ 공동 저장 안 됨 (이 기기엔 저장됨)';
+  el.title=st==='bad'?'인터넷 연결을 확인해 주세요. 다시 연결되면 고칠 때 같이 올라가요.':'함께 쓰는 사람 모두에게 저장돼요'; }
+function cacheCur(){ var p=lsGet('ewl.projects',{}); p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S}; lsSet('ewl.projects',p); lsSet('ewl.cur',curId); }
+/* 지금 연 공동 도면을 지켜보다가 다른 사람이 고치면 바로 받아요 */
+function watchDoc(sync){
+  if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null;
+  if(!cloudReady()||!/^c_/.test(curId)) return; var id=curId.slice(2), mine=curId;
+  CL.unDoc=CL.db.collection('drawData').doc(id).onSnapshot(function(d){
+    if(curId!==mine||!d.exists||d.metadata.hasPendingWrites) return; var v=d.data(); if(!(v.at>CL.lastApplied)) return;
+    if(sync){ sync=false; var loc=(lsGet('ewl.projects',{})[curId]||{}).updated||0; if(loc>v.at&&v.data!==JSON.stringify(S)){ CL.lastApplied=v.at; cloudSchedule(); return; } }
+    var apply=function(){ if(curId!==mine) return; if(drag||pinch||CL.dirty){ setTimeout(apply,900); return; }
+      if(v.data===JSON.stringify(S)){CL.lastApplied=v.at;return}
+      CL.lastApplied=v.at; var pg=S.pg; S=JSON.parse(v.data); fixState(); if(S.pages&&S.pages[pg]!==undefined&&pg!==S.pg){} sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); cacheCur(); afterLoad(false);
+      if(v.by!==(CL.user&&CL.user.uid)) toast((v.byName||'다른 사람')+'님이 고친 내용이 들어왔어요',3500); };
+    apply();
+  },function(e){console.warn(e)});
+  var beat=function(){ if(!cloudReady()||curId!==mine||document.visibilityState!=='visible') return; var me=meOf(); CL.db.collection('drawings').doc(id).set({editing:{uid:me.uid,name:me.name,at:Date.now()}},{merge:true}).catch(function(){}); };
+  beat(); CL.hb=setInterval(beat,60000);
+}
+function openCloud(id){
+  if(!cloudReady()) return; saveNow(); cloudFlush(); toast('도면을 불러오는 중…',2000);
+  CL.db.collection('drawData').doc(id).get().then(function(d){ if(!d.exists){toast('이 도면을 찾지 못했어요');return}
+    var v=d.data(); curId='c_'+id; S=JSON.parse(v.data); fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); CL.lastApplied=v.at; CL.dirty=false; cacheCur(); afterLoad(true); watchDoc();
+    var m=CL.list.filter(function(x){return x.id===id})[0], ed=m&&m.editing;
+    if(ed&&ed.uid!==meOf().uid&&Date.now()-ed.at<120000) toast('⚠ '+ed.name+'님이 지금 이 도면을 고치고 있어요. 같이 고치면 나중에 저장한 쪽으로 바뀌어요',6000); else toast('도면을 열었어요');
+  }).catch(function(){toast('도면을 불러오지 못했어요. 인터넷 연결을 확인해 주세요',4000)});
+}
+function uploadLocal(id,quiet){ var p=lsGet('ewl.projects',{}); if(!p[id]||!cloudReady()) return;
+  if(id!==curId){ saveNow(); curId=id; S=JSON.parse(JSON.stringify(p[id].data)); fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); afterLoad(true); }
+  cloudAdopt(); if(!quiet) toast('함께 쓰는 목록에 올렸어요',3000); }
+function cloudClick(b){
+  var a=function(k){return b.getAttribute(k)};
+  if(b.hasAttribute('data-login')){ closePjDlg(); cloudLogin(); return true }
+  if(b.hasAttribute('data-logout')){ cloudLogout(); return true }
+  if(b.hasAttribute('data-copen')){ closePjDlg(); openCloud(a('data-copen')); return true }
+  if(b.hasAttribute('data-cdel')){ var id=a('data-cdel'), m=CL.list.filter(function(x){return x.id===id})[0];
+    askConfirm('함께 쓰는 도면 "'+((m&&m.name)||'이 도면')+'" 을 지울까요?','','⚠ 함께 쓰는 모든 사람에게서 사라지고 되돌릴 수 없어요. 필요하면 먼저 열어서 「지금 도면 파일로 저장」으로 백업하세요.','모두에게서 지우기',function(){
+      var bt=CL.db.batch(); bt.delete(CL.db.collection('drawings').doc(id)); bt.delete(CL.db.collection('drawData').doc(id)); bt.commit().then(function(){ var p=lsGet('ewl.projects',{}); delete p['c_'+id]; lsSet('ewl.projects',p); if(curId==='c_'+id) newProject(); toast('지웠어요'); }).catch(function(){toast('지우지 못했어요')}); }); return true }
+  if(b.hasAttribute('data-up')){ closePjDlg(); uploadLocal(a('data-up')); return true }
+  if(b.hasAttribute('data-upall')){ var p=lsGet('ewl.projects',{}), ids=Object.keys(p).filter(function(k){return !/^c_/.test(k)});
+    askConfirm('이 기기 도면 '+ids.length+'개를 모두 올릴까요?','','함께 쓰는 사람 모두가 볼 수 있게 돼요. 이 기기 목록에서는 공동 목록으로 옮겨져요.','모두 올리기',function(){ ids.forEach(function(k){uploadLocal(k,true)}); toast(ids.length+'개를 올렸어요',3000); }); return true }
+  if(b.hasAttribute('data-appr')||b.hasAttribute('data-rej')){ var ok=b.hasAttribute('data-appr'), uid2=a(ok?'data-appr':'data-rej');
+    CL.db.collection('users').doc(uid2).set({status:ok?'approved':'rejected',decidedAt:Date.now()},{merge:true}).then(function(){toast(ok?'승인했어요':'거절했어요')}).catch(function(){toast('바꾸지 못했어요')}); return true }
+  return false;
+}
+function cloudRender(){
+  var box=$('#cloudBox'); if(!box) return; if(!cloudHost()||viewOnly){box.innerHTML='';return}
+  var h='';
+  if(!CL.user) h='<div class="cloudNote">☁ <b>함께 쓰는 도면 목록</b> — 구글로 로그인하고 승인받으면, 함께 그리는 사람들의 도면이 여기에 모두 보여요.<div class="btns" style="margin:8px 0 0"><button type="button" class="primary small" data-login="1">구글로 로그인</button></div></div>';
+  else if(CL.status==='pending') h='<div class="cloudNote wait">⏳ <b>'+esc(meOf().name)+'</b>님, 승인을 기다리고 있어요. 관리자가 승인하면 바로 함께 쓰는 목록이 보여요.<div class="btns" style="margin:8px 0 0"><button type="button" class="small" data-logout="1">로그아웃</button></div></div>';
+  else if(CL.status==='rejected') h='<div class="cloudNote wait">승인되지 않은 계정이에요. 관리자에게 물어봐 주세요.<div class="btns" style="margin:8px 0 0"><button type="button" class="small" data-logout="1">로그아웃</button></div></div>';
+  else if(CL.status==='error') h='<div class="cloudNote wait">공동 목록에 연결하지 못했어요. 잠시 뒤 다시 열어 주세요.</div>';
+  else if(CL.status==='approved'){
+    if(CL.pending.length) h+='<div class="pjSec">승인 기다리는 사람</div>'+CL.pending.map(function(u){return '<div class="pj"><span class="n">'+esc(u.name)+'<br><span class="who">'+esc(u.email)+'</span></span><button type="button" class="small primary" data-appr="'+esc(u.uid)+'">승인</button><button type="button" class="small danger" data-rej="'+esc(u.uid)+'">거절</button></div>'}).join('');
+    h+='<div class="pjSec">☁ 함께 쓰는 도면 <small>'+esc(meOf().name)+'님으로 로그인</small><button type="button" class="small" data-logout="1" style="margin-left:auto">로그아웃</button></div>';
+    var me=meOf().uid, now=Date.now();
+    h+=CL.list.length?CL.list.map(function(m){ var cur='c_'+m.id===curId, ed=m.editing, live=ed&&ed.uid!==me&&now-ed.at<120000;
+      return '<div class="pj"><span class="n">'+esc(m.name||'이름 없는 도면')+(cur?' <span class="tag">작업 중</span>':'')+'<br><span class="who">그린 사람 '+esc((m.createdBy&&m.createdBy.name)||'-')+' · 마지막 '+esc((m.updatedBy&&m.updatedBy.name)||'-')+' '+hm2(m.updatedAt||0)+'</span>'+(live?'<br><span class="who live">✏️ '+esc(ed.name)+'님이 고치는 중</span>':'')+'</span>'+
+        (cur?'':'<button type="button" class="small" data-copen="'+esc(m.id)+'">열기</button>')+'<button type="button" class="small danger" data-cdel="'+esc(m.id)+'">지우기</button></div>'; }).join(''):'<p class="muted">아직 함께 쓰는 도면이 없어요. 새 도면을 만들거나 아래 도면을 「☁ 올리기」 하세요.</p>';
+  }
+  box.innerHTML=h;
+}
+function cloudUi(){
+  var b=$('#cloudBtn'); if(!b) return; if(!cloudHost()||viewOnly){b.hidden=true;return} b.hidden=false; b.className='cloudBtn';
+  if(!CL.user){ b.textContent='☁ 구글로 로그인'; b.title='로그인하고 승인받으면 함께 쓰는 도면 목록이 보여요'; }
+  else if(CL.status==='approved'){ b.classList.add('on'); b.innerHTML='☁ '+esc(meOf().name)+(CL.pending.length?'<span class="bdg">승인 '+CL.pending.length+'</span>':''); b.title='함께 쓰는 도면 목록 보기'; }
+  else { b.classList.add('wait'); b.textContent=CL.status==='rejected'?'☁ 승인 안 됨':'⏳ 승인 기다리는 중'; b.title='관리자가 승인하면 함께 쓰는 목록이 보여요'; }
+}
+$('#cloudBtn').addEventListener('click',function(){ if(!CL.user) cloudLogin(); else openPjDlg(); });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') cloudFlush(); });
+function cloudInit(){ if(!cloudHost()||viewOnly) return; cloudUi();
+  loadFB().then(function(fb){ fb.auth().getRedirectResult().catch(function(e){ if(e&&e.code) toast('로그인하지 못했어요 ('+e.code+')',5000) }); fb.auth().onAuthStateChanged(onUser); })
+  .catch(function(){ var b=$('#cloudBtn'); if(b){b.textContent='☁ 연결 안 됨';b.title='인터넷 연결을 확인해 주세요'} }); }
+
 /* ---------- 링크로 보내기: 도면을 링크 안에 담아요 (서버 없이) ---------- */
 var SHARE_BASE='https://casscass123.github.io/easywash-layout/';
 function b64u(u){var s='';for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -2859,19 +3001,20 @@ function enterView(d){ viewOnly=true; clearTimeout(saveTimer); saveTimer=null; c
 $('#viewKeep').addEventListener('click',function(){ askConfirm('이 도면을 내 도면으로 가져올까요?','','내 도면 목록에 새로 들어가고, 여기서부터 고칠 수 있어요. 보낸 사람 도면은 바뀌지 않아요.','가져와 고치기',function(){
   viewOnly=false; curId=uid(); document.body.classList.remove('viewOnly'); $('#projName').readOnly=false;
   try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
-  autosave(); afterLoad(false); toast('내 도면 목록에 넣었어요. 이제 고칠 수 있어요',4000); }); });
+  autosave(); afterLoad(false); if(cloudReady()) cloudAdopt(); toast('내 도면 목록에 넣었어요. 이제 고칠 수 있어요',4000); }); });
 window.addEventListener('hashchange',function(){ if(/^#v=/.test(location.hash)) location.reload(); });
 $('#pjDlgX').addEventListener('click',closePjDlg);
 $('#pjDlg').addEventListener('click',function(e){if(e.target===this)closePjDlg()});
 $('#pjNew2').addEventListener('click',function(){closePjDlg();newProject();toast('새 도면을 시작했어요')});
 $('#pjOpen2').addEventListener('click',function(){closePjDlg();$('#pjInput').click()});
 function pjClick(e){
-  var b=e.target.closest('button'), row=e.target.closest('.pj'); if(!b&&row&&this.id==='pjList2'){var ob=row.querySelector('[data-open]'); if(ob){closePjDlg();openProject(ob.getAttribute('data-open'));} else closePjDlg(); return} if(!b) return;
+  var b=e.target.closest('button'), row=e.target.closest('.pj'); if(!b&&row&&(this.id==='pjList2'||this.id==='cloudBox')){var ob=row.querySelector('[data-open]'),oc=row.querySelector('[data-copen]'); if(ob){closePjDlg();openProject(ob.getAttribute('data-open'));} else if(oc){closePjDlg();openCloud(oc.getAttribute('data-copen'));} else closePjDlg(); return} if(!b) return;
+  if(cloudClick(b)) return;
   if(b.hasAttribute('data-open')) closePjDlg();
   if(b.hasAttribute('data-open')) openProject(b.getAttribute('data-open'));
   if(b.hasAttribute('data-del')){var id=b.getAttribute('data-del');var pj=lsGet('ewl.projects',{}), pn=(pj[id]&&pj[id].name)||'이 도면';askConfirm('저장된 도면 "'+pn+'" 을 지울까요?','','⚠ 이 도면이 이 기기에서 완전히 사라지고 되돌릴 수 없어요. 꼭 필요하면 먼저 "도면 파일로 저장"으로 백업하세요.','저장본 지우기',function(){var p=lsGet('ewl.projects',{});delete p[id];lsSet('ewl.projects',p);if(id===curId){newProject();}else renderProjects();});}
 }
-$('#pjList2').addEventListener('click',pjClick);
+$('#pjList2').addEventListener('click',pjClick); $('#cloudBox').addEventListener('click',pjClick);
 
 /* ---------- 기타 ---------- */
 var toastT;
@@ -4134,7 +4277,7 @@ function plan3(x,ax,ay,aw,ah,groups){
   ln(xr,oy+bb.t*s,xr,oy+bb.b*s);ln(xr-12,oy+bb.t*s,xr+12,oy+bb.t*s);ln(xr-12,oy+bb.b*s,xr+12,oy+bb.b*s);x.save();x.translate(xr+40,oy+(bb.t+bb.b)/2*s);x.rotate(-Math.PI/2);tx3(x,fmt(bb.b-bb.t)+' mm',0,0,30,{w:600,a:'center'});x.restore();
 }
 function areaOf3(){var P=roomGeom().pts,a=0;for(var i=0;i<P.length;i++){var p=P[i],q=P[(i+1)%P.length];a+=p.x*q.y-q.x*p.y}return Math.abs(a)/2/1e6}
-function pages3(){
+function pages3(plan2d){
   var R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setPixelRatio(1); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
   var o=scene3(false), sh=shots3(), L=lookOf(), name=S.meta.store||S.name||'우리 매장', out=[], g=groups3(), cn=counts3(), area=areaOf3();
   try{
@@ -4151,8 +4294,8 @@ function pages3(){
   pic3(x,all,120,320,1250,1250,sh.all.name); pic3(x,enter,1400,320,960,610,sh.enter.name); pic3(x,rest,1400,960,960,610,sh.rest.name);
   tx3(x,'이해를 돕기 위한 이미지로 실제 시공·제품 모습과 다를 수 있습니다.',120,1612,24,{c:GRY3});
   out.push(p.c);
-  p=page3();x=p.x; head3(x,3,'배치 평면도','번호는 다음 장의 장비 구성표와 같습니다');
-  plan3(x,90,290,1750,1290,g);
+  p=page3();x=p.x; head3(x,3,'배치 평면도','실제 작성한 2D 배치 도면입니다');
+  if(plan2d){ var pr=Math.min(1750/plan2d.width,1290/plan2d.height), pw=plan2d.width*pr, ph=plan2d.height*pr, px0=90+(1750-pw)/2, py0=290+(1290-ph)/2; x.fillStyle='#fff'; x.fillRect(px0,py0,pw,ph); x.drawImage(plan2d,px0,py0,pw,ph); x.strokeStyle='#dde3e7'; x.lineWidth=2; x.strokeRect(px0,py0,pw,ph); } else plan3(x,90,290,1750,1290,g);
   x.fillStyle='#f3f6f8';x.fillRect(1880,340,480,1230);
   var yy=430; tx3(x,'공간 요약',1930,yy,40,{w:700}); yy+=90;
   [['면적','약 '+area.toFixed(1)+'㎡ ('+(area/3.3058).toFixed(1)+'평)'],['2단 세탁건조기',cn.two+'대'],['세탁기',cn.w+'대'],['건조기',cn.d+'대']].forEach(function(r){if(/^0(대|개)$/.test(r[1]))return;tx3(x,r[0],1930,yy,28,{c:GRY3});tx3(x,r[1],1930,yy+52,40,{w:700,max:400});yy+=128});
@@ -4175,8 +4318,9 @@ function makeProposal(ok){
   if(!S.items.some(function(i){return i.k==='eq'||i.k==='fx'})){toast('장비를 놓은 뒤에 만들어 주세요');return}
   if(ok!==true){ askStore(function(){makeProposal(true)}); return; }
   toast('제안서를 만들고 있어요… (몇 초 걸려요)',30000);
-  load3().then(function(){ setTimeout(function(){
-    try{propPages=pages3()}catch(e){console.error(e);toast('이 기기에서는 제안서 그림을 만들지 못했어요',3500);return}
+  var plan2d=null;
+  load3().then(function(){ return new Promise(function(ok){ try{ svgToCanvas(130,function(err,c){ plan2d=err?null:c; ok(); }); }catch(e){ ok(); } }); }).then(function(){ setTimeout(function(){
+    try{propPages=pages3(plan2d)}catch(e){console.error(e);toast('이 기기에서는 제안서 그림을 만들지 못했어요',3500);return}
     $('#toast').style.display='none';
     $('#propBody').innerHTML=propPages.map(function(c,i){return '<img alt="제안서 '+(i+1)+'쪽" src="'+c.toDataURL('image/jpeg',0.84)+'">'}).join('');
     $('#prop').hidden=false; $('#propBody').scrollTop=0;
@@ -4227,6 +4371,7 @@ $('#v3Sign').addEventListener('click',function(){S.meta.sign=S.meta.sign===false
   curSnap=ser(); renderCatChips(); renderList(); syncRoomUI(); resize(); afterLoad(true); refreshButtons(); renderProjects();
   setTimeout(function(){resize();fitView();render()},60);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){resize();render()});
+  if(!/^#v=/.test(location.hash)) cloudInit();
   var hv=/^#v=(.+)$/.exec(location.hash); if(hv) unpackS(hv[1]).then(function(d){ if(!d||!d.room||!d.items) throw 0; enterView(d); }).catch(function(){ toast('링크가 잘렸거나 잘못됐어요. 링크를 다시 받아 주세요',6000); });
 })();
 })();
