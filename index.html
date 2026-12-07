@@ -3424,6 +3424,89 @@ function basket3(g,x,y,z,w,h,d,col,cloth){
   if(cloth) slab3(g,w*0.8,h*0.5,d*0.8,0.09,phong3(cloth,6),x,y+h*0.6,z);
 }
 function towels3(g,x,y,z){[0xf2efe8,0x8fc4e6,0xf2efe8,0xd9cdb8].forEach(function(c,i){slab3(g,0.34-i*0.012,0.035,0.25,0.03,phong3(c,4),x+(i%2)*0.008,y+0.019+i*0.037,z)})}
+/* 장비 위 가벽 안내 (실제 매장 형식): 장비 바로 위 칸에 빨래 순서 그림, 그 위에 줄 이름(WASHER/DRYER, 특대형세탁기)과 안내판 */
+function sizeName3(o){ var n=parseInt(o.kg,10)||0; return n>=35?'초대형':n>=25?'특대형':'대형' }
+function runOf3(it){ var ty=typeOf3(it), L=[it]; [-1,1].forEach(function(s){ var o=it,n=0; while(n++<40){ var nb=mNbItem3(o,s); if(!nb||typeOf3(nb)!==ty||L.indexOf(nb)>=0) break; if(s<0) L.unshift(nb); else L.push(nb); o=nb } }); return L }
+/* 몇 대씩 한 묶음으로 설명할지: 5대까지는 한 묶음, 6대부터는 3~4대씩 */
+function chunks3(n){ if(n<=5) return [n]; var g=Math.ceil(n/4), a=[], i; for(i=0;i<g;i++) a.push(Math.floor(n/g)+(i<n%g?1:0)); return a }
+function steps3(m,dry){
+  var V=dry?'건조':'세탁',
+  chk={t:'CHECK',i:'check',a:['주머니 속 동전·열쇠를','꼭 확인해 주세요']},
+  start={t:'START',i:'start',a:['세탁물 투입 후','문을 꼭 닫아주세요']},
+  set={t:'SET & PAY',i:'lcd',a:['원하는 '+V+' 코스를 선택 후','‘결제하기’를 눌러주세요']},
+  setpay={t:'SET & PAY',i:'lcd',a:['원하는 '+V+' 코스를 선택 후','동전 or 카드로 결제해주세요']},
+  pay={t:'PAY',i:'pay',a:['동전 or 카드로','결제해주세요']},
+  add={t:'ADD',i:'add',a:['건조 중에 건조 시간을','추가할 수 있습니다 (옵션)']},
+  fin={t:'FINISH',i:dry?'close':'open',a:dry?['건조가 끝난 후 세탁물을 꺼낸 뒤','문을 닫아주세요']:['세탁이 끝난 후 세탁물을 꺼낸 뒤','문은 그대로 열어두세요']},
+  addfin={t:'ADD & FINISH',i:'close',a:['건조 중에 시간을 추가할 수 있어요','다 꺼낸 후 문을 닫아주세요']},
+  payfin={t:'PAY & FINISH',i:'lcd',a:['코스 선택 후 결제하고','끝나면 세탁물을 꺼내주세요']};
+  if(m<=1) return [{t:'HOW TO USE',all:[['start','투입'],['lcd','결제'],[dry?'close':'open','꺼내기']]}];
+  var L= m===2?[start,payfin] : m===3?[start,setpay,dry?addfin:fin] : m===4?[start,set,dry?add:pay,fin] : [chk,start,set,dry?add:pay,fin];
+  return L.map(function(o,i){ return {t:(i+1)+'.'+o.t,i:o.i,a:o.a} });
+}
+/* 순서 그림 하나: 가운데 (x,y) 캔버스 좌표, 반지름 r */
+function icon3(q,kind,x,y,r,ink,paper){
+  q.save(); q.translate(x,y); q.scale(r/50,r/50); q.fillStyle=ink; q.strokeStyle=ink; q.lineCap='round'; q.lineJoin='round'; q.textAlign='center'; q.textBaseline='middle';
+  var circ=function(cx,cy,rr,fill){ q.beginPath(); q.arc(cx,cy,rr,0,Math.PI*2); if(fill) q.fill(); else q.stroke() }, line=function(p){ q.beginPath(); q.moveTo(p[0],p[1]); for(var i=2;i<p.length;i+=2) q.lineTo(p[i],p[i+1]); q.stroke() },
+  box=function(bx,by,bw,bh,rr){ q.beginPath(); if(q.roundRect) q.roundRect(bx,by,bw,bh,rr); else q.rect(bx,by,bw,bh) },
+  ticks=function(){ q.lineWidth=5; line([-52,0,-62,0]); line([-49,-16,-58,-22]); line([-49,16,-58,22]) };
+  if(kind==='start'){ q.lineWidth=7; circ(4,0,42); circ(4,0,29,true); q.strokeStyle=paper; q.lineWidth=5; q.beginPath(); q.moveTo(-14,2); q.bezierCurveTo(-4,-12,8,14,23,-2); q.stroke(); q.strokeStyle=ink; q.lineWidth=9; line([-44,0,-24,0]); ticks(); }
+  else if(kind==='close'){ q.lineWidth=7; circ(4,0,42); circ(4,0,29,true); q.strokeStyle=paper; q.lineWidth=6; line([-6,12,16,-12]); line([6,18,24,-2]); q.strokeStyle=ink; q.lineWidth=9; line([-44,0,-26,0]); ticks(); }
+  else if(kind==='open'){ q.lineWidth=6; circ(-10,0,42); q.fillStyle=paper; q.beginPath(); q.ellipse(28,0,19,43,0,0,Math.PI*2); q.fill(); q.beginPath(); q.ellipse(28,0,19,43,0,0,Math.PI*2); q.stroke(); q.lineWidth=5; q.beginPath(); q.ellipse(30,0,11,31,0,0,Math.PI*2); q.stroke(); line([30,0,44,0]); }
+  else if(kind==='lcd'){ box(-40,-34,80,56,6); q.fill(); q.font='700 17px '+FONT; q.fillText('LCD',0,-46);
+    q.strokeStyle=paper; q.lineWidth=4; line([-7,-24,-12,-30]); line([3,-26,3,-34]); line([13,-24,18,-30]);
+    var hand=function(){ q.beginPath(); q.moveTo(-3,-14); q.quadraticCurveTo(3,-22,9,-14); q.lineTo(9,8); q.quadraticCurveTo(28,10,28,22); q.lineTo(24,46); q.lineTo(-2,46); q.lineTo(-18,24); q.quadraticCurveTo(-17,15,-3,24); q.closePath() };
+    hand(); q.lineWidth=7; q.stroke(); q.fillStyle=ink; hand(); q.fill(); }
+  else if(kind==='pay'){ q.lineWidth=5; box(-30,-52,60,38,6); q.stroke(); q.fillRect(-30,-44,60,7); q.font='800 15px '+FONT; q.fillText('CARD',0,-26); q.font='600 16px '+FONT; q.fillText('or',0,0); circ(0,32,21); q.font='800 17px '+FONT; q.fillText('500',0,33); }
+  else if(kind==='add'){ q.lineWidth=6; circ(6,2,40); q.lineWidth=3; for(var i=0;i<12;i++){ var an=i*Math.PI/6; line([6+Math.cos(an)*29,2+Math.sin(an)*29,6+Math.cos(an)*34,2+Math.sin(an)*34]) } q.lineWidth=5; line([6,-20,6,2,22,10]); circ(6,2,4,true); line([-52,-32,-34,-32]); line([-43,-41,-43,-23]); }
+  else { q.lineWidth=6; q.beginPath(); q.moveTo(-36,-24); q.lineTo(36,-24); q.lineTo(36,18); q.lineTo(0,46); q.lineTo(-36,18); q.closePath(); q.stroke(); q.lineWidth=3; q.setLineDash([6,6]); line([-28,-12,28,-12]); q.setLineDash([]);
+    q.fillStyle=paper; circ(-13,-30,15,true); q.fillStyle=ink; q.lineWidth=5; circ(-13,-30,15); circ(-13,-30,4,true); circ(17,-36,9); line([17,-27,17,-4]); line([17,-12,25,-12]); line([17,-4,24,-4]); }
+  q.restore();
+}
+function board3(q,X,Y,F,k,cx,y0,bw,bh,dry){
+  var R=function(x,y,ww,hh,col,rr){ q.fillStyle=col; q.beginPath(); if(q.roundRect&&rr) q.roundRect(X(x),Y(y+hh),ww*k,hh*k,rr*k); else q.rect(X(x),Y(y+hh),ww*k,hh*k); q.fill() }, x0=cx-bw/2, i, j;
+  var T=function(t,x,y,sz,col,wt,al,mw){ q.fillStyle=col; q.font=F(wt,sz); q.textAlign=al||'left'; q.textBaseline='middle'; q.fillText(t,X(x),Y(y),mw*k) };
+  R(x0,y0,bw,bh,'#62666c',0.015);
+  var ir=bh*0.12; q.fillStyle='#fff'; q.beginPath(); q.arc(X(x0+0.025+ir),Y(y0+bh*0.8),ir*k,0,7); q.fill(); R(x0+0.025+ir*0.6,y0+bh*0.8-ir*0.5,ir*0.8,ir*1.05,'#62666c');
+  var tx=x0+0.04+ir*2, tw=bw-(tx-x0)-0.02;
+  if(dry){ T('혁신적인 이지워시,',tx,y0+bh*0.86,bh*0.12,'#fff','700','left',tw); T('이렇게 다릅니다.',tx,y0+bh*0.72,bh*0.12,'#fff','700','left',tw);
+    var cw=(bw-0.04)/6; for(j=0;j<2;j++) for(i=0;i<6;i++){ var x=x0+0.02+i*cw, y=y0+bh*(0.32-j*0.27); R(x+0.003,y+bh*0.09,cw-0.006,bh*0.16,'#4d9be0'); R(x+0.003,y,cw-0.006,bh*0.085,'#eef1f4'); q.strokeStyle='#fff'; q.lineWidth=Math.max(1,bh*0.012*k); q.beginPath(); q.arc(X(x+cw/2),Y(y+bh*0.17),bh*0.045*k,0,7); q.stroke(); R(x+cw*0.2,y+bh*0.035,cw*0.6,bh*0.014,'#6b7076') } }
+  else { T('세탁기 & 건조기 적정 사용량',tx,y0+bh*0.82,bh*0.12,'#fff','800','left',tw);
+    R(x0+0.02,y0+bh*0.5,bw-0.04,bh*0.13,'#4d9be0'); R(x0+0.02,y0+bh*0.06,bw-0.04,bh*0.44,'#eef1f4');
+    var cols=[0,0.16,0.34,0.5,0.7,1], hd=['머신 용량','티셔츠','타월','이불','거위·오리털'], rows=[['특대형세탁기','40장','60장','4장','패딩 5장'],['특대형건조기','40장','60장','4장','패딩 5장']], W2=bw-0.04;
+    for(i=0;i<5;i++){ var mid=x0+0.02+W2*(cols[i]+cols[i+1])/2, mw=W2*(cols[i+1]-cols[i])-0.006; T(hd[i],mid,y0+bh*0.565,bh*0.06,'#fff','700','center',mw); for(j=0;j<2;j++) T(rows[j][i],mid,y0+bh*(0.39-j*0.22),bh*0.065,'#3c4146',i?'600':'800','center',mw) }
+    R(x0+0.02,y0+bh*0.278,W2,0.002,'#b9c0c7') }
+}
+function guide3(q,X,Y,F,k,it,w,W,hL,gap,ink,paper){
+  var ty=typeOf3(it), dry=ty==='dry', bh=Math.min(0.34,Math.max(0.17,gap*0.5)), top=gap-bh, hy=hL+bh+top*0.4, i;
+  q.fillStyle=ink; q.textBaseline='alphabetic';
+  if(ty==='snk'){ var us=Math.min(1,gap/0.6); q.textAlign='center'; q.font=F('800',0.13*us); q.fillText('SNEAKERS',X(0),Y(hL+gap*0.55),w*0.94*k); q.font=F('800',0.07*us); q.fillText('운동화 전용',X(0),Y(hL+gap*0.35)); return }
+  var run=runOf3(it), N=run.length, at=run.indexOf(it), name=ty==='two'?'세탁건조기':dry?'건조기':'세탁기';
+  /* 순서 칸 */
+  var cs=chunks3(N), g0=0, gi=0; while(at>=g0+cs[gi]){ g0+=cs[gi]; gi++ }
+  var m=cs[gi], st=steps3(m,dry)[at-g0], y0=hL+0.008, hh=bh-0.012;
+  q.strokeStyle='rgba(60,40,20,.38)'; q.lineWidth=Math.max(2,0.004*k); q.strokeRect(X(-w/2+0.006),Y(y0+hh),(w-0.012)*k,hh*k);
+  if(st.all){ q.textAlign='center'; q.font=F('800',Math.min(0.05,hh*0.17)); q.fillText(st.t,X(0),Y(y0+hh*0.76));
+    var cw=Math.min(0.28,(w-0.06)/3), ir=Math.min(hh*0.2,cw*0.28);
+    st.all.forEach(function(a,n){ var cx=(n-1)*cw; icon3(q,a[0],X(cx),Y(y0+hh*0.43),ir*k,ink,paper); q.fillStyle=ink; q.textAlign='center'; q.textBaseline='alphabetic'; q.font=F('700',Math.min(0.03,hh*0.11)); q.fillText((n+1)+'. '+a[1],X(cx),Y(y0+hh*0.09),cw*0.95*k);
+      if(n<2){ q.font=F('700',Math.min(0.03,hh*0.12)); q.fillText('›',X(cx+cw/2),Y(y0+hh*0.39)) } }); }
+  else { var r=Math.min(hh*0.25,w*0.11), icx=-w/2+0.045+r, tx=icx+r+0.03, tw=w/2-0.025-tx;
+    icon3(q,st.i,X(icx),Y(y0+hh*0.54),r*k,ink,paper); q.fillStyle=ink; q.textAlign='left'; q.textBaseline='alphabetic';
+    q.font=F('800',Math.min(0.06,hh*0.2,w*0.075)); q.fillText(st.t,X(tx),Y(y0+hh*0.64),tw*k);
+    var fs=Math.min(0.03,hh*0.11); q.font=F('600',fs); var mw=Math.max.apply(null,st.a.map(function(t){return q.measureText(t).width})); if(mw>tw*k) q.font=F('600',fs*tw*k/mw);
+    st.a.forEach(function(t,n){ q.fillText(t,X(tx),Y(y0+hh*(0.45-n*0.15)),tw*k) });
+    if(at-g0<m-1){ q.textAlign='right'; q.font=F('500',Math.min(0.026,hh*0.095)); q.fillText('NEXT COURSE →',X(w/2-0.025),Y(y0+hh*0.07)) } }
+  /* 줄 이름: 왼쪽 끝에 WASHER/DRYER, 크기 이름은 같은 크기 장비의 오른쪽 끝 */
+  if(top<0.12) return;
+  var labelAt=function(n){ return n>0&&(n===N-1||sizeName3(run[n+1])!==sizeName3(run[n])) };
+  q.fillStyle=ink; q.textAlign='center'; q.textBaseline='middle';
+  if(at===0){ q.font=F('800',Math.min(0.15,top*0.5)); q.fillText(ty==='two'?'WASH & DRY':dry?'DRYER':'WASHER',X(0),Y(hy),w*0.92*k) }
+  else if(labelAt(at)){ q.font=F('800',Math.min(0.095,top*0.34)); q.fillText(sizeName3(it)+name,X(0),Y(hy),w*0.92*k) }
+  /* 가운데 안내판 (3대 이상, 이름 글자와 안 겹칠 때) */
+  if(N>=3&&top>=0.24){ var c0=Math.floor((N-1)/2), c1=Math.ceil((N-1)/2);
+    if(!labelAt(c0)&&!labelAt(c1)&&c0>0){ var D=mDirs3(it), px=function(o){ return ((o.x-it.x)*D.rx+(o.y-it.y)*D.ry)*M }, cx=(px(run[c0])+px(run[c1]))/2, bw=Math.min(0.8,run[c0].w*M*0.96), ph=Math.min(top*0.82,bw*0.58);
+      if(Math.abs(cx)<(w+bw)/2) board3(q,X,Y,F,k,cx,hL+bh+(top-ph)*0.42,bw,ph,dry) } }
+}
 /* 운동화 세탁건조기 앞면 (매장 사진): 위 운동화 건조기(스테인리스 틀 + 검정 안내판 + 오른쪽 동전기), 아래 운동화 세탁기(짙은 회색 몸체 + 파란 띠 + 큰 크롬 문) */
 function sneaker3(q,X,Y,F,k,w,h,metal,built,L){
   var hL=h*0.6, g0=hL+0.035, R=function(x,y,ww,hh,col){q.fillStyle=col;q.fillRect(X(x),Y(y+hh),ww*k,hh*k)}, T=function(t,x,y,sz,col,wt,al){q.fillStyle=col;q.font=F(wt||'700',sz);q.textAlign=al||'center';q.textBaseline='middle';q.fillText(t,X(x),Y(y))};
@@ -3501,7 +3584,7 @@ function machine3(g,it,w,d,h){
   if(ty==='two'){ var D2=Math.min(w*0.6,h*0.25); doors=[{k:'d',cy:h*0.74,D:D2},{k:'w',cy:h*0.26,D:D2*0.9}]; }
   else if(dry){ var Dd=Math.min(w*0.72,(h-sh)*0.5); doors=[{k:'d',cy:h-sh-0.07-Dd*0.55,D:Dd}]; }
   else if(ty!=='snk'){ var Dw=Math.min(w*0.6,(h-sh)*0.52); doors=[{k:'w',cy:h-sh-0.06-Dw*0.6,D:Dw}]; }
-  var k=Math.min(520,1024/Math.max(W,T)), c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(T*k); var q=c.getContext('2d');
+  var k=built?Math.min(600,1600/Math.max(W,T)):Math.min(520,1024/Math.max(W,T)), c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(T*k); var q=c.getContext('2d');
   var X=function(x){return (x+W/2)*k}, Y=function(y){return (T-y)*k}, F=function(wt,s){return wt+' '+Math.max(6,s*k)+'px '+FONT};
   var metal=function(x0,y0,x1,y1,hex){ var gr=q.createLinearGradient(X(x0),0,X(x1),0); gr.addColorStop(0,shade3(hex,0.86)); gr.addColorStop(0.35,shade3(hex,1.08)); gr.addColorStop(0.7,shade3(hex,0.95)); gr.addColorStop(1,shade3(hex,1.02)); q.fillStyle=gr; q.fillRect(X(x0),Y(y1),(x1-x0)*k,(y1-y0)*k);
     for(var i=Y(y1);i<Y(y0);i+=2){q.fillStyle='rgba(255,255,255,'+rnd3(i*1.7)*0.07+')';q.fillRect(X(x0),i,(x1-x0)*k,1)} };
@@ -3541,13 +3624,8 @@ function machine3(g,it,w,d,h){
       if(dry&&low>0.3){ [low*0.72,low*0.28].forEach(function(y,i){q.fillStyle='rgba(0,0,0,.22)';q.fillRect(X(-w/2+0.02),Y(y+low*0.22),(w-0.04)*k,0.004*k)}); q.fillStyle='#16191c'; q.fillRect(X(-0.09),Y(low*0.52),0.18*k,0.035*k); q.fillStyle='#fff'; q.textAlign='center'; q.font=F('800',0.018); q.fillText('STAFF ONLY',X(0),Y(low*0.52-0.024)); }
       else if(low>0.15){ q.fillStyle='rgba(0,0,0,.18)'; q.fillRect(X(-w/2+0.02),Y(low),(w-0.04)*k,0.004*k); q.fillStyle='#16191c'; q.fillRect(X(-0.07),Y(low*0.45),0.14*k,0.028*k); q.fillStyle='#fff'; q.textAlign='center'; q.font=F('800',0.015); q.fillText('STAFF ONLY',X(0),Y(low*0.45-0.019)); } }
     q.restore();
-    if(built){ var gap=T-hL; q.textAlign='center'; q.fillStyle=L.ink||'#1c1c1c';
-      if(gap>0.3){ var u=Math.min(1,gap/0.6), stepN=(+no-1)%4, names=['1.START','2.SET & PAY','3.ADD','4.FINISH'], ys=hL+Math.min(0.13,gap*0.3), yt=hL+Math.min(0.48,gap*0.72);
-        if(ty==='snk'){ q.font=F('800',0.13*u); q.fillText('SNEAKERS',X(0),Y(yt-0.02)); q.font=F('800',0.07*u); q.fillText('운동화 전용',X(0),Y(yt-0.12)); }
-        else if(+no===1){ q.font=F('800',0.16*u); q.fillText(dry?'DRYER':'WASHER',X(0),Y(yt-0.06)); }
-        else { q.font=F('800',0.09*u); q.fillText(size+(dry?'건조기':ty==='two'?'세탁건조기':'세탁기'),X(0),Y(yt-0.04)); }
-        if(ty!=='snk'){ q.strokeStyle=L.ink||'#1c1c1c'; q.lineWidth=0.006*k; q.beginPath(); q.arc(X(-w/2+0.1),Y(ys),0.045*u*k,0,7); q.stroke();
-        q.textAlign='left'; q.font=F('800',0.032*u); q.fillText(names[stepN],X(-w/2+0.17),Y(ys-0.012)); } }
+    if(built){ var gap=T-hL;
+      if(gap>0.3) guide3(q,X,Y,F,k,it,w,W,hL,gap,L.ink||'#1c1c1c',L.panel);
       q.strokeStyle='rgba(60,40,20,.35)'; q.lineWidth=2; q.strokeRect(1,1,c.width-2,c.height-2); }
   };
   paint(); var tex=new THREE.CanvasTexture(c); tex.anisotropy=8; var fm=new THREE.MeshBasicMaterial({map:tex,color:0xeceae6}); fm.userData.op=1;
