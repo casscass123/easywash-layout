@@ -3741,6 +3741,7 @@ function car3(g,x,z,ry,col,tall){
 }
 /* 건물 한 동 (앞면 무늬 + 지붕 난간) */
 function bldg3(g,x,z,w,d,floors,style,seed,tall){
+  return; /* 2026-12-07: 주변 건물은 산만해서 그리지 않아요 (도로·보도·나무·차·가로등만) */
   var fh=3.1, h=floors*fh, ft=facadeTex3(style,floors,seed), side=lam3({stone:0xcfc7b8,tile:0xbfc1c2,brick:0x9a5440,white:0xe2e0da,villa:0xad6d53}[style]||0xcfc7b8), front=lam3(0xffffff,ft);
   var roof=lam3(0x9a9da0), b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side,side,roof,side,front,side]); b.position.set(x,h/2,z); b.castShadow=b.receiveShadow=true; g.add(b);
   var par=box3(w+0.1,0.25,d+0.1,lam3(0x8f9296),x,h+0.12,z); g.add(par); if(tall) tall.push(side,front,roof,par.material); return b;
@@ -3846,7 +3847,7 @@ function signWall3(walls){
 function facadeSign3(sc,walls,H){
   if(S.meta.sign===false) return; var FW=signWall3(walls); if(!FW) return;
   var len=FW.len, nx=FW.nx, nz=FW.nz, mx=FW.mx, mz=FW.mz, ry=Math.atan2(nx,nz);
-  var pw=Math.min(len*0.9,6.4), ph=Math.min(0.95,pw*0.16), cw=2000, chh=Math.round(cw*ph/pw);
+  var pw=Math.min(len*0.72,4.6), ph=Math.min(0.72,pw*0.16), cw=2000, chh=Math.round(cw*ph/pw);
   var c=document.createElement('canvas'); c.width=cw; c.height=chh; var q=c.getContext('2d');
   var lh=chh*0.94, lw=logoImg.naturalWidth?lh*logoImg.naturalWidth/logoImg.naturalHeight:0, x=0;
   if(lw) q.drawImage(logoImg,x,chh*0.03,lw,lh);
@@ -3863,9 +3864,9 @@ function facadeSign3(sc,walls,H){
   q2.drawImage(c,pad,pad);
   var pw2=pw*C2.width/cw, ph2=ph*C2.height/chh, t=new THREE.CanvasTexture(C2); t.anisotropy=8;
   var wm=new THREE.MeshBasicMaterial({color:0xf4f5f6}), fm=new THREE.MeshBasicMaterial({map:t});
-  var pl=new THREE.Mesh(new THREE.BoxGeometry(pw2,ph2,0.04),[wm,wm,wm,wm,fm,wm]); pl.position.set(mx+nx*(WT+0.04),H+0.06+ph2/2,mz+nz*(WT+0.04)); pl.rotation.y=ry; sc.add(pl);
-  /* 위에서 내려다볼 땐 이 벽과 함께 숨겨 안을 가리지 않고, 길에서 보는 높이로 낮추면 벽(매장 앞면)과 함께 나와요 */
-  wm.userData.op=1; fm.userData.op=1; FW.mats.push(wm,fm); FW.signWall=true;
+  var pl=new THREE.Mesh(new THREE.BoxGeometry(pw2,ph2,0.04),[wm,wm,wm,wm,fm,wm]); pl.position.set(mx+nx*(WT+0.04),H-ph2/2-0.04,mz+nz*(WT+0.04)); pl.rotation.y=ry; sc.add(pl);
+  /* 간판은 매장 앞(이 벽 쪽)에서 볼 때 늘 보여요. 벽은 길에서 보는 높이일 때만 같이 나와요 */
+  FW.signWall=true; FW.signMats=[wm,fm];
 }
 function scene3(low){
   lowFlag=!!low; var sc=new THREE.Scene(), G=roomGeom(), P=G.pts, L=lookOf(), H=low?1.0:(+S.meta.ceiling||2600)*M, out={scene:sc,items:{},walls:[],H:H};
@@ -3908,7 +3909,9 @@ function scene3(low){
 }
 function cut3(walls,cam,ghost){
   var dv=new THREE.Vector3(); cam.getWorldDirection(dv); var low=-dv.y<0.5;
-  walls.forEach(function(w){ var out=(cam.position.x-w.mx)*w.nx+(cam.position.z-w.mz)*w.nz>0&&!(low&&w.signWall); w.mats.forEach(function(m){var op=out?m.userData.op*ghost:m.userData.op;m.opacity=op;m.transparent=op<1||!!m.map;m.depthWrite=op>=1&&!m.userData.cut;m.visible=op>0.001}) });
+  var hl=Math.hypot(dv.x,dv.z)||1, hx=-dv.x/hl, hz=-dv.z/hl;
+  walls.forEach(function(w){ var out=(cam.position.x-w.mx)*w.nx+(cam.position.z-w.mz)*w.nz>0&&!(low&&w.signWall); w.mats.forEach(function(m){var op=out?m.userData.op*ghost:m.userData.op;m.opacity=op;m.transparent=op<1||!!m.map;m.depthWrite=op>=1&&!m.userData.cut;m.visible=op>0.001});
+    if(w.signMats){ var front=(cam.position.x-w.mx)*w.nx+(cam.position.z-w.mz)*w.nz>0, show=!front||(hx*w.nx+hz*w.nz>0.6&&-dv.y<0.9); w.signMats.forEach(function(m){m.visible=show}); } });
 }
 function build3(){
   if(V3.scene) free3(V3.scene);
