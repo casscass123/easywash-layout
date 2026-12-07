@@ -473,7 +473,7 @@ body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly
 <div id="shDlg" hidden><div class="asCard"><b>🔗 도면 링크가 준비됐어요</b><p class="shSub">이 링크를 받은 사람은 지금 이 도면을 2D·3D로 보고 제안서를 받을 수 있어요. 받은 사람이 만져도 내 도면은 바뀌지 않아요.</p><input id="shUrl" readonly aria-label="도면 링크"><div class="dlBtns"><button type="button" class="primary" id="shCopy">📋 링크 복사</button><button type="button" id="shNo">닫기</button></div><p class="dlTip">도면을 고친 뒤에는 링크를 새로 만들어 보내 주세요. 링크를 받은 사람은 누구나 이 도면을 볼 수 있어요.</p></div></div>
 <div id="dlDlg" hidden><div class="asCard"><b>파일이 준비됐어요</b><p id="dlName"></p><div class="dlBtns"><button type="button" class="primary" id="dlSave">📥 이 기기에 저장</button><button type="button" id="dlShare">📤 카톡·메일로 보내기</button><button type="button" id="dlNo">닫기</button></div><p class="dlTip">저장한 파일은 「내 파일 → 다운로드」에 있어요.</p></div></div>
 <div id="askStore" hidden><div class="asCard"><b>제안서 표지 확인</b><p>표지에 크게 들어가요. 맞는지 보고 만들어요.</p><label for="asIn" class="asL">매장 이름</label><input id="asIn" autocomplete="off" placeholder="예: 이지워시 용인동천점"><label for="asDate" class="asL">날짜</label><input id="asDate" autocomplete="off" placeholder="예: 2026. 12. 7."><div class="asBtns"><button type="button" id="asNo">취소</button><button type="button" class="primary" id="asOk">확인하고 제안서 만들기</button></div></div></div>
-<div id="prop" hidden><div id="propHead"><b>고객용 제안서 미리보기</b><span><button type="button" class="primary" id="propSave">PDF로 저장 (A3 5장)</button> <button type="button" id="propClose">닫기</button></span></div><div id="propBody"></div></div>
+<div id="prop" hidden><div id="propHead"><b>고객용 제안서 미리보기</b><span><button type="button" class="primary" id="propSave">PDF로 저장 (A3 4장)</button> <button type="button" id="propClose">닫기</button></span></div><div id="propBody"></div></div>
 <script>
 (function(){
 'use strict';
@@ -4026,7 +4026,7 @@ document.addEventListener('keydown',function(e){
   e.stopImmediatePropagation();
 },true);
 
-/* ---------- 고객용 제안서 (A3 가로 5장) ---------- */
+/* ---------- 고객용 제안서 (A3 가로 4장: 표지·완성 모습·배치 평면도·장비 구성) ---------- */
 function spot3(T,front,want){
   /* 방 안에서 잘 보이는 카메라 자리 고르기 */
   var G=roomGeom(),P=G.pts,bb=bboxPts(P),best=null,bs=-1e9;
@@ -4094,7 +4094,7 @@ function head3(x,no,title,sub){
   x.fillStyle=BLU3;x.fillRect(120,112,70,10); tx3(x,title,120,205,64,{w:700}); if(sub)tx3(x,sub,120,265,30,{c:GRY3});
   logo3(x,PW3-290,80,170);
   x.fillStyle='#dde3e7';x.fillRect(120,PH3-110,PW3-240,2);
-  tx3(x,(S.meta.store||S.name||'EASY WASH 24')+'   ·   '+(S.meta.date||''),120,PH3-62,26,{c:GRY3}); tx3(x,no+' / 5',PW3-120,PH3-62,26,{c:GRY3,a:'right'});
+  tx3(x,(S.meta.store||S.name||'EASY WASH 24')+'   ·   '+(S.meta.date||''),120,PH3-62,26,{c:GRY3}); tx3(x,no+' / 4',PW3-120,PH3-62,26,{c:GRY3,a:'right'});
 }
 function pic3(x,img,px,py,w,h,label){
   var s=Math.max(w/img.width,h/img.height),sw=w/s,sh=h/s; x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,px,py,w,h);
@@ -4102,7 +4102,7 @@ function pic3(x,img,px,py,w,h,label){
 }
 function groups3(){
   var map={},list=[];
-  S.items.forEach(function(it){if(!(it.k==='eq'||it.k==='fx')||!it.w)return;var k=[it.title,it.model,it.kg,it.w,it.d].join('|');if(!map[k]){map[k]={it:it,n:0,ids:[]};list.push(map[k])}map[k].n++;map[k].ids.push(it.id)});
+  S.items.forEach(function(it){if(!(it.k==='eq'||it.k==='fx')||!it.w||!isMachine(it))return;var k=[it.title,it.model,it.kg,it.w,it.d].join('|');if(!map[k]){map[k]={it:it,n:0,ids:[]};list.push(map[k])}map[k].n++;map[k].ids.push(it.id)});
   list.sort(function(a,b){var r=function(g){return isMachine(g.it)?0:1};return r(a)-r(b)});
   list.forEach(function(g,i){g.no=i+1}); return list;
 }
@@ -4125,7 +4125,7 @@ function plan3(x,ax,ay,aw,ah,groups){
       if(isMachine(it)){x.fillStyle='#33434f';x.fillRect(-w/2,d/2-Math.max(5,d*0.09),w,Math.max(5,d*0.09));x.lineWidth=2;circ(0,-d*0.04,Math.min(w,d)*0.31,'rgba(255,255,255,.75)')} }
     x.restore();
   });
-  groups.forEach(function(g){g.ids.forEach(function(id){var it=getItem(id),px=ox+it.x*s,py=oy+it.y*s;x.beginPath();x.arc(px,py,25,0,7);x.fillStyle=isMachine(it)?'#1180bd':'#8a6a43';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke();tx3(x,String(g.no),px,py+1,27,{w:700,c:'#fff',a:'center',base:'middle'})})});
+  groups.forEach(function(g){g.ids.forEach(function(id){var it=getItem(id),my=Math.max(0,it.d*s/2-44)/s,fv=rotPt(0,my,it.rot||0),px=ox+(it.x+fv.x)*s,py=oy+(it.y+fv.y)*s; /* 번호는 앞면에서 같은 거리에: 앞줄이 맞으면 번호도 한 줄 */x.beginPath();x.arc(px,py,25,0,7);x.fillStyle=isMachine(it)?'#1180bd':'#8a6a43';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke();tx3(x,String(g.no),px,py+1,27,{w:700,c:'#fff',a:'center',base:'middle'})})});
   S.items.forEach(function(it){if(it.k!=='door')return;var o=rotPt(0,-1,it.rot||0),dist=(it.flipY?it.w:0)+420,px=ox+(it.x+o.x*dist)*s,py=oy+(it.y+o.y*dist)*s;tx3(x,'입구',px,py,34,{w:700,c:'#1180bd',a:'center',base:'middle'})});
   /* 전체 크기 */
   x.strokeStyle='#8795a0';x.lineWidth=2;
@@ -4155,7 +4155,7 @@ function pages3(){
   plan3(x,90,290,1750,1290,g);
   x.fillStyle='#f3f6f8';x.fillRect(1880,340,480,1230);
   var yy=430; tx3(x,'공간 요약',1930,yy,40,{w:700}); yy+=90;
-  [['면적','약 '+area.toFixed(1)+'㎡ ('+(area/3.3058).toFixed(1)+'평)'],['2단 세탁건조기',cn.two+'대'],['세탁기',cn.w+'대'],['건조기',cn.d+'대'],['가구·매장용품',cn.etc+'개']].forEach(function(r){if(/^0(대|개)$/.test(r[1]))return;tx3(x,r[0],1930,yy,28,{c:GRY3});tx3(x,r[1],1930,yy+52,40,{w:700,max:400});yy+=128});
+  [['면적','약 '+area.toFixed(1)+'㎡ ('+(area/3.3058).toFixed(1)+'평)'],['2단 세탁건조기',cn.two+'대'],['세탁기',cn.w+'대'],['건조기',cn.d+'대']].forEach(function(r){if(/^0(대|개)$/.test(r[1]))return;tx3(x,r[0],1930,yy,28,{c:GRY3});tx3(x,r[1],1930,yy+52,40,{w:700,max:400});yy+=128});
   out.push(p.c);
   p=page3();x=p.x; head3(x,4,'장비 구성','');
   var cols=[['번호',120],['품목',240],['모델',860],['용량',1330],['수량',1480],['크기 가로×깊이×높이 (mm)',1620],['전기·연료',2060]], rh=Math.min(88,Math.floor(1200/Math.max(1,g.length+1))), fs=Math.min(30,rh*0.42), y=300;
@@ -4165,14 +4165,6 @@ function pages3(){
     var cell=function(k,t,w,b){tx3(x,t||'-',cols[k][1]+18,y+rh/2,fs,{base:'middle',max:w-30,w:b?700:400})};
     cell(1,it.title,620,true);cell(2,it.model,470);cell(3,it.kg?String(it.kg).replace(/kg$/i,'')+'kg':'',150);cell(4,q.n+(isMachine(it)?'대':'개'),140,true);cell(5,it.w+' × '+it.d+(it.h?' × '+it.h:''),440);cell(6,[it.elec,it.fuel].filter(Boolean).join(' · '),300); y+=rh; });
   x.fillStyle='#dde3e7';x.fillRect(120,y,2240,3);
-  out.push(p.c);
-  p=page3();x=p.x; head3(x,5,'마감 분위기와 다음 단계','');
-  tx3(x,'제안 마감 · '+L.n,120,390,40,{w:700});
-  var tex=document.createElement('canvas');tex.width=tex.height=512;(function(){var t=floorTex3(L);tex=t.image;t.dispose()})();
-  [['바닥',null],['벽',L.wall],['장비 가벽',L.panel],['가구 목재',L.wood],['장비','#c3c8cc']].forEach(function(s,i){var px=120+i*452;if(s[1]){x.fillStyle=s[1];x.fillRect(px,440,420,420)}else x.drawImage(tex,px,440,420,420);x.strokeStyle='#cfd7dd';x.lineWidth=2;x.strokeRect(px,440,420,420);tx3(x,s[0],px,915,32,{w:600})});
-  tx3(x,'진행 순서',120,1090,40,{w:700});
-  ['상담','현장 실측','배치·디자인 확정','공사','장비 설치','오픈'].forEach(function(t,i){var px=120+i*377;x.fillStyle=i===2?'#1180bd':'#e8f3fa';x.fillRect(px,1140,350,150);tx3(x,'0'+(i+1),px+26,1192,28,{w:700,c:i===2?'#cfeaf9':'#1180bd'});tx3(x,t,px+26,1252,34,{w:700,c:i===2?'#fff':INK3,max:300})});
-  if(S.meta.note){tx3(x,'안내',120,1390,34,{w:700});String(S.meta.note).split('\n').slice(0,4).forEach(function(t,i){tx3(x,t,120,1445+i*46,30,{c:'#33444f',max:2200})})}
   out.push(p.c);
   return out;
 }
