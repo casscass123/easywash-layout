@@ -3824,18 +3824,23 @@ function planterTree3(g,x,z){
   for(var k=0;k<5;k++){ var a=k*1.26, m=new THREE.Mesh(new THREE.IcosahedronGeometry(0.13,1),lam3(cols[k%3])); m.position.set(Math.cos(a)*0.3,ph+0.1,Math.sin(a)*0.3); t.add(m); }
   t.position.set(x,0,z); t.userData.tree=true; g.add(t); return t;
 }
-/* 통창 아래 시트지: 회색 바탕 + 흰 글자 띠 + 흰 그림(옷·수건·운동화·커피) */
-function filmTex3(w){ var px=Math.min(4096,Math.max(64,Math.round(w*320))), ph=282, key='film'+px; if(!ENVTX[key]){ var c=document.createElement('canvas'); c.width=px; c.height=ph; var q=c.getContext('2d');
-  q.fillStyle='#5d636b'; q.fillRect(0,0,px,ph); q.fillStyle='#f3f3f1'; q.fillRect(0,0,px,40);
-  q.fillStyle='#4a5058'; q.font='700 22px '+FONT; q.textBaseline='middle'; q.textAlign='center'; var words=['EASY WASH','셀프빨래방','24시','LAUNDRY SHOP'];
-  var seg=Math.max(1,Math.round(px/190)); for(var i=0;i<seg;i++) q.fillText(words[i%4],(i+0.5)*px/seg,21);
-  q.fillStyle='#fff'; q.strokeStyle='#fff'; q.lineWidth=7; q.lineJoin='round';
-  var ic=Math.max(1,Math.round(px/200)); for(var k=0;k<ic;k++){ var cx=(k+0.5)*px/ic, cy=165, t=k%4; q.save(); q.translate(cx,cy);
-    if(t===0){ q.beginPath(); q.moveTo(-22,-48); q.lineTo(-56,-28); q.lineTo(-44,-6); q.lineTo(-32,-12); q.lineTo(-32,50); q.lineTo(32,50); q.lineTo(32,-12); q.lineTo(44,-6); q.lineTo(56,-28); q.lineTo(22,-48); q.quadraticCurveTo(0,-30,-22,-48); q.fill(); }
-    else if(t===1){ q.beginPath(); q.moveTo(-50,40); q.lineTo(-50,-8); q.quadraticCurveTo(-48,-30,-28,-30); q.lineTo(-8,-30); q.quadraticCurveTo(10,-6,40,4); q.quadraticCurveTo(58,10,56,30); q.lineTo(56,40); q.closePath(); q.fill(); q.fillStyle='#5d636b'; q.fillRect(-52,30,110,4); }
-    else if(t===2){ q.beginPath(); q.moveTo(-50,-30); q.lineTo(50,-30); q.lineTo(44,46); q.lineTo(-44,46); q.closePath(); q.fill(); q.fillStyle='#5d636b'; q.fillRect(-50,-12,100,5); q.fillRect(-50,10,100,5); }
-    else { q.beginPath(); q.moveTo(-30,-40); q.lineTo(30,-40); q.lineTo(24,48); q.lineTo(-24,48); q.closePath(); q.fill(); q.fillRect(-36,-52,72,12); q.fillStyle='#5d636b'; q.fillRect(-28,-2,56,18); }
-    q.restore(); }
+/* 통창 아래 시트지 (실제 매장 사진 기준): 진회색 바탕, 위에 흰 글자 띠, 흰 그림(티셔츠·운동화·패딩·커피) */
+function filmIcon3(q,t){
+  q.fillStyle='#ffffff'; q.strokeStyle='#ffffff'; q.lineJoin='round'; q.lineCap='round';
+  if(t===0){ /* 티셔츠 */ q.beginPath(); q.moveTo(-18,-46); q.quadraticCurveTo(0,-34,18,-46); q.lineTo(52,-30); q.lineTo(42,-6); q.lineTo(30,-12); q.lineTo(30,48); q.lineTo(-30,48); q.lineTo(-30,-12); q.lineTo(-42,-6); q.lineTo(-52,-30); q.closePath(); q.fill(); }
+  else if(t===1){ /* 운동화 */ q.beginPath(); q.moveTo(-58,30); q.lineTo(-58,-6); q.quadraticCurveTo(-56,-26,-36,-28); q.lineTo(-20,-28); q.quadraticCurveTo(-10,-6,14,0); q.lineTo(40,8); q.quadraticCurveTo(60,14,60,30); q.closePath(); q.fill();
+    q.fillStyle='#50565d'; q.fillRect(-60,22,122,4); q.lineWidth=3; q.strokeStyle='#50565d'; for(var i=0;i<3;i++){ q.beginPath(); q.moveTo(-26+i*10,-20+i*6); q.lineTo(-14+i*10,-16+i*6); q.stroke(); } }
+  else if(t===2){ /* 패딩 */ q.beginPath(); q.moveTo(-14,-48); q.lineTo(14,-48); q.lineTo(40,-38); q.quadraticCurveTo(52,-30,54,-10); q.lineTo(56,40); q.lineTo(40,42); q.lineTo(38,0); q.lineTo(34,50); q.lineTo(-34,50); q.lineTo(-38,0); q.lineTo(-40,42); q.lineTo(-56,40); q.lineTo(-54,-10); q.quadraticCurveTo(-52,-30,-40,-38); q.closePath(); q.fill();
+    q.strokeStyle='#50565d'; q.lineWidth=3; [-24,-4,16,34].forEach(function(y){ q.beginPath(); q.moveTo(-34,y); q.lineTo(34,y); q.stroke(); }); q.beginPath(); q.moveTo(0,-46); q.lineTo(0,50); q.stroke(); }
+  else { /* 커피 */ q.beginPath(); q.moveTo(-30,-30); q.lineTo(30,-30); q.lineTo(24,48); q.lineTo(-24,48); q.closePath(); q.fill(); q.fillRect(-36,-44,72,12); q.fillRect(-28,-52,56,8);
+    q.fillStyle='#50565d'; q.fillRect(-29,0,58,18); }
+}
+function filmTex3(w,nb){ nb=nb||1; var px=Math.min(4096,Math.max(64,Math.round(w*320))), ph=282, key='film3_'+px+'_'+nb; if(!ENVTX[key]){ var c=document.createElement('canvas'); c.width=px; c.height=ph; var q=c.getContext('2d');
+  q.fillStyle='#50565d'; q.fillRect(0,0,px,ph); q.fillStyle='#f5f6f7'; q.fillRect(0,0,px,38);
+  q.fillStyle='#50565d'; q.font='700 20px '+FONT; q.textBaseline='middle'; q.textAlign='center'; var words=['EASY WASH','셀프빨래방','24시','LAUNDRY SHOP'];
+  /* 창틀 사이 칸마다 글자 2개·그림 2개를 칸 안에 맞춰 넣어요 (창틀에 잘리지 않게) */
+  var bw=px/nb, per=bw>260?2:1, n=0, m=0;
+  for(var j=0;j<nb;j++) for(var h=0;h<per;h++){ var cx=j*bw+(h+0.5)*bw/per; q.fillStyle='#50565d'; q.fillText(words[(n++)%4],cx,20); q.save(); q.translate(cx,166); q.scale(0.95,0.95); filmIcon3(q,(m++)%4); q.restore(); }
   ENVTX[key]=c; } var t2=new THREE.CanvasTexture(ENVTX[key]); t2.anisotropy=8; return t2; }
 /* 사각 보도블록: tiles×tiles 장, 모서리 빛·그늘로 도톰하게 */
 function paverTex3(kind){ return envTex3('pv_'+kind,1024,1024,function(q,w,h){
@@ -3994,31 +3999,33 @@ function signWall3(walls){
     if(sc>0&&(!best||sc>best.sc||(sc===best.sc&&W.len>best.W.len))) best={W:W,sc:sc}; });
   return best?best.W:frontWall3(walls);
 }
-/* 바깥 간판 (실제 매장 사진 기준): 천장 위 하늘색 간판판에 파란 방패 로고(흰 글자, 공식 CI 16번) + 흰 글자, 그 아래 얇은 차양.
+/* 바깥 간판 (실제 매장 사진 기준): 천장 위 진회색 간판판 + 가운데 큰 로고·흰 글자, 위아래 얇은 하늘색 조명 띠, 아래 회색 차양.
    매장 위에 있어서 안을 가리지 않아요 */
 function facadeSign3(sc,walls,H){
   if(S.meta.sign===false) return; var FW=walls.filter(function(w){return w.glass})[0]||signWall3(walls); if(!FW) return;
   var len=FW.len+WT*2, nx=FW.nx, nz=FW.nz, mx=FW.mx, mz=FW.mz, ry=Math.atan2(nx,nz), fh=0.95;
-  var cw=Math.min(4096,Math.round(len*380)), chh=Math.round(cw*fh/len), c=document.createElement('canvas'); c.width=cw; c.height=chh; var q=c.getContext('2d');
-  var bg=q.createLinearGradient(0,0,0,chh); bg.addColorStop(0,'#1f6db3'); bg.addColorStop(1,'#16568f'); q.fillStyle=bg; q.fillRect(0,0,cw,chh);
-  q.fillStyle='rgba(255,255,255,.35)'; q.fillRect(0,0,cw,Math.max(3,chh*0.025)); q.fillStyle='rgba(0,40,80,.18)'; q.fillRect(0,chh-Math.max(3,chh*0.025),cw,Math.max(3,chh*0.025));
-  var pxm=cw/len, bh=Math.min(chh*0.66,0.62*pxm), lw=signLogo.naturalWidth?bh*signLogo.naturalWidth/signLogo.naturalHeight:0;
-  var th=bh*0.5, enW=logoEn.naturalWidth?th*logoEn.naturalWidth/logoEn.naturalHeight:th*5.2; q.font='800 '+(th*0.92|0)+'px '+FONT; var korW=q.measureText('셀프빨래방').width;
-  var gap=bh*0.14, total=lw+gap+enW+bh*0.12+korW, sc2=Math.min(1,cw*0.9/total); bh*=sc2; lw*=sc2; th*=sc2; enW*=sc2; korW*=sc2; gap*=sc2; total*=sc2;
-  var x0=len>7?cw*0.05:(cw-total)/2, y0=(chh-bh)/2;
-  if(lw){ var wl=tintImg3(signLogo,'#ffffff'), ow=Math.max(2,bh*0.04); for(var a2=0;a2<24;a2++) q.drawImage(wl,x0+Math.cos(a2/24*6.283)*ow,y0+Math.sin(a2/24*6.283)*ow,lw,bh); q.drawImage(signLogo,x0,y0,lw,bh); }
-  var tx=x0+lw+gap; q.save(); q.shadowColor='rgba(0,50,100,.35)'; q.shadowBlur=bh*0.05; q.shadowOffsetY=bh*0.015;
-  if(logoEn.naturalWidth) q.drawImage(tintImg3(logoEn,'#ffffff'),tx,y0+bh*0.04,enW,th); else { q.fillStyle='#fff'; q.font='800 '+(th*0.92|0)+'px '+FONT; q.textBaseline='top'; q.fillText('EASY WASH 24',tx,y0); }
-  q.fillStyle='#ffffff'; q.font='800 '+(th*0.92|0)+'px '+FONT; q.textBaseline='bottom'; q.textAlign='left'; q.fillText('셀프빨래방',tx+enW+bh*0.12,y0+bh*0.04+th*1.02);
-  q.restore(); var sub=bh*0.2; q.fillStyle='#eaf5fd'; q.font='600 '+(sub|0)+'px '+FONT; q.textBaseline='middle'; q.fillText('이지워시 24시 프리미엄 셀프빨래방 & 무인카페',tx+bh*0.02,y0+bh*0.78,enW+korW);
-  var nm=storeLabel3(); if(nm){ q.textAlign='right'; q.fillStyle='#ffffff'; q.font='600 '+(sub*0.8|0)+'px '+FONT; q.fillText(nm,Math.min(cw-chh*0.15,tx+enW+bh*0.12+korW),y0+bh*0.98); }
+  var cw=Math.min(4096,Math.round(len*400)), chh=Math.round(cw*fh/len), c=document.createElement('canvas'); c.width=cw; c.height=chh; var q=c.getContext('2d');
+  var bg=q.createLinearGradient(0,0,0,chh); bg.addColorStop(0,'#4d535a'); bg.addColorStop(1,'#41474e'); q.fillStyle=bg; q.fillRect(0,0,cw,chh);
+  /* 얇은 하늘색 조명 띠 (위·아래) */
+  var ln=Math.max(3,chh*0.03); q.fillStyle='#7cc4ee'; q.fillRect(0,chh*0.05,cw,ln); q.fillRect(0,chh*0.95-ln,cw,ln);
+  var pxm=cw/len, bh=Math.min(chh*0.7,0.68*pxm), lw=signLogo.naturalWidth?bh*signLogo.naturalWidth/signLogo.naturalHeight:0;
+  var th=bh*0.52, enW=logoEn.naturalWidth?th*logoEn.naturalWidth/logoEn.naturalHeight:th*5.2; q.font='800 '+(th*0.95|0)+'px '+FONT; var korW=q.measureText('셀프빨래방').width;
+  var gap=bh*0.16, sp=bh*0.14, total=lw+gap+enW+sp+korW, k=Math.min(1,cw*0.86/total); bh*=k; lw*=k; th*=k; enW*=k; korW*=k; gap*=k; sp*=k; total*=k;
+  var x0=(cw-total)/2, y0=(chh-bh)/2;
+  if(lw){ var wl=tintImg3(signLogo,'#ffffff'), ow=Math.max(1.5,bh*0.018); for(var a2=0;a2<24;a2++) q.drawImage(wl,x0+Math.cos(a2/24*6.283)*ow,y0+Math.sin(a2/24*6.283)*ow,lw,bh); q.drawImage(signLogo,x0,y0,lw,bh); }
+  var tx=x0+lw+gap, ty=y0+bh*0.04; q.save(); q.shadowColor='rgba(255,255,255,.45)'; q.shadowBlur=bh*0.05;
+  if(logoEn.naturalWidth) q.drawImage(tintImg3(logoEn,'#ffffff'),tx,ty,enW,th); else { q.fillStyle='#fff'; q.font='800 '+(th*0.95|0)+'px '+FONT; q.textBaseline='top'; q.fillText('EASY WASH 24',tx,ty); }
+  q.fillStyle='#ffffff'; q.font='800 '+(th*0.95|0)+'px '+FONT; q.textBaseline='bottom'; q.textAlign='left'; q.fillText('셀프빨래방',tx+enW+sp,ty+th*1.02); q.restore();
+  var sub=bh*0.2; q.fillStyle='#ffffff'; q.font='600 '+(sub|0)+'px '+FONT; q.textBaseline='middle'; q.textAlign='left'; q.fillText('이지워시 24시 프리미엄 셀프빨래방 & 무인카페',tx+bh*0.02,y0+bh*0.8,enW+sp+korW);
+  var nm=storeLabel3(); if(nm){ q.textAlign='right'; q.fillStyle='#bfe3f8'; q.font='600 '+(sub*0.75|0)+'px '+FONT; q.fillText(nm,tx+enW+sp+korW,y0+bh*1.0); }
   var t=new THREE.CanvasTexture(c); t.anisotropy=8;
-  var dm=phong3(0x1c64a6,30,0x333333), fm=new THREE.MeshBasicMaterial({map:t});
-  var dep=WT+0.12, pl=new THREE.Mesh(new THREE.BoxGeometry(len,fh,dep),[dm,dm,dm,dm,fm,dm]); pl.position.set(mx+nx*(dep/2-0.0),H+fh/2,mz+nz*(dep/2)); pl.rotation.y=ry; pl.castShadow=true; sc.add(pl);
-  /* 얇은 차양 (오른쪽 끝에 작은 EASY WASH 24) */
-  var ac=document.createElement('canvas'); ac.width=Math.min(4096,Math.round(len*300)); ac.height=Math.round(ac.width*0.17/len); var aq=ac.getContext('2d');
-  aq.fillStyle='#8ccbef'; aq.fillRect(0,0,ac.width,ac.height); aq.fillStyle='#f2f4f5'; aq.font='700 '+(ac.height*0.56|0)+'px '+FONT; aq.textBaseline='middle'; aq.textAlign='right'; aq.fillText('EASY WASH 24',ac.width-ac.height*0.8,ac.height*0.54);
-  var at=new THREE.CanvasTexture(ac); at.anisotropy=8; var am=phong3(0x8ccbef,20), af=new THREE.MeshBasicMaterial({map:at});
+  var dm=phong3(0x464c53,20,0x222222), fm=new THREE.MeshBasicMaterial({map:t});
+  var dep=WT+0.12, pl=new THREE.Mesh(new THREE.BoxGeometry(len,fh,dep),[dm,dm,dm,dm,fm,dm]); pl.position.set(mx+nx*(dep/2),H+fh/2,mz+nz*(dep/2)); pl.rotation.y=ry; pl.castShadow=true; sc.add(pl);
+  /* 회색 차양 (오른쪽 끝에 작은 흰 EASY WASH 24) */
+  var ac=document.createElement('canvas'); ac.width=Math.min(4096,Math.round(len*300)); ac.height=Math.max(16,Math.round(ac.width*0.17/len)); var aq=ac.getContext('2d');
+  aq.fillStyle='#575d64'; aq.fillRect(0,0,ac.width,ac.height); aq.fillStyle='rgba(255,255,255,.12)'; aq.fillRect(0,0,ac.width,Math.max(1,ac.height*0.08));
+  aq.fillStyle='#ffffff'; aq.font='700 '+(ac.height*0.5|0)+'px '+FONT; aq.textBaseline='middle'; aq.textAlign='right'; aq.fillText('EASY WASH 24',ac.width-ac.height*0.9,ac.height*0.55);
+  var at=new THREE.CanvasTexture(ac); at.anisotropy=8; var am=phong3(0x575d64,20), af=new THREE.MeshBasicMaterial({map:at});
   var aw=new THREE.Mesh(new THREE.BoxGeometry(len,0.17,0.34),[am,am,am,am,af,am]); aw.position.set(mx+nx*(WT+0.17),H-0.1,mz+nz*(WT+0.17)); aw.rotation.y=ry; sc.add(aw);
   FW.signWall=true; FW.signMats=[dm,fm];
 }
@@ -4036,7 +4043,7 @@ function scene3(low){
   /* 간판 벽은 실제 매장처럼 통창(검은 창틀 + 아래 시트지)으로 */
   var gw=-1; if(!low&&H>2.2&&S.meta.sign!==false){ var stubs=[]; for(var k0=0;k0<n;k0++){ var A0=P[k0],B0=P[(k0+1)%P.length], l0=Math.hypot(B0.x-A0.x,B0.y-A0.y)*M; if(l0<0.02) continue; var iv0=inwardN(G,A0,B0); stubs.push({a:A0,b:B0,nx:-iv0.x,nz:-iv0.y,len:l0,mx:(A0.x+B0.x)/2*M,mz:(A0.y+B0.y)/2*M,k:k0}); }
     var fw0=signWall3(stubs); if(fw0&&fw0.len>=1.6) gw=fw0.k; }
-  var GLS=new THREE.MeshPhongMaterial({color:0xcfe0e8,transparent:true,opacity:0.14,shininess:120,specular:0xffffff,depthWrite:false}), FRM=phong3(0x2b3034,40,0x333333);
+  var GLS=new THREE.MeshPhongMaterial({color:0xcfe0e8,transparent:true,opacity:0.14,shininess:120,specular:0xffffff,depthWrite:false}), FRM=phong3(0x464c53,40,0x333333);
   for(var i=0;i<n;i++){
     var A=P[i], B=P[(i+1)%P.length], len=Math.hypot(B.x-A.x,B.y-A.y)*M; if(len<0.02) continue;
     var iv=inwardN(G,A,B), nx=-iv.x, nz=-iv.y, mx=(A.x+B.x)/2*M, mz=(A.y+B.y)/2*M, W={mx:mx,mz:mz,nx:nx,nz:nz,a:A,b:B,mats:[]};
@@ -4046,7 +4053,7 @@ function scene3(low){
       at(c,(y0+y1)/2,w,y1-y0,0.02,GLS);
       var nf=Math.max(1,Math.round(w/1.3)); for(var f=0;f<=nf;f++) at(a+w*f/nf,(y0+y1)/2,0.05,y1-y0,0.09,FRM);
       if(y1>H-0.01&&y0<H-0.6) at(c,H-0.45,w,0.05,0.09,FRM);
-      if(y0<0.01&&y1>1.1){ at(c,0.05,w,0.1,0.1,FRM); var fm2=new THREE.MeshLambertMaterial({map:filmTex3(w)}), sd=lam3(0x5d636b); var fl2=box3(w,0.88,0.008,[sd,sd,sd,sd,fm2,fm2],A.x*M+ux*c+nx*(o+0.016),0.56,A.y*M+uy*c+nz*(o+0.016)); fl2.rotation.y=rotY; sc.add(fl2); } };
+      if(y0<0.01&&y1>1.1){ at(c,0.05,w,0.1,0.1,FRM); var fm2=new THREE.MeshBasicMaterial({map:filmTex3(w,nf)}), sd=lam3(0x50565d); var fl2=box3(w,0.88,0.008,[sd,sd,sd,sd,fm2,fm2],A.x*M+ux*c+nx*(o+0.016),0.56,A.y*M+uy*c+nz*(o+0.016)); fl2.rotation.y=rotY; sc.add(fl2); } };
     var piece=function(a,b,y0,y1,skirt){ if(b-a<0.004||y1-y0<0.004)return; if(isG){ gpiece(a,b,y0,y1); return; } var c=(a+b)/2, wm=L.ply?plyMat3(L,b-a,y1-y0):phong3(L.wall,4,0x050505); if(L.ply) wm.map.offset.set(a/1.22,y0/2.44);
       var o=box3(b-a,y1-y0,WT,wm,A.x*M+ux*c+nx*WT/2,(y0+y1)/2,A.y*M+uy*c+nz*WT/2); o.rotation.y=rotY; o.receiveShadow=true; sc.add(o); W.mats.push(wm);
       if(skirt){var s0=Math.max(a,0),s1=Math.min(b,len); if(s1-s0>0.01){var sk=box3(s1-s0,0.08,0.012,bm,A.x*M+ux*(s0+s1)/2-nx*0.006,0.04,A.y*M+uy*(s0+s1)/2-nz*0.006); sk.rotation.y=rotY; sc.add(sk)}} };
