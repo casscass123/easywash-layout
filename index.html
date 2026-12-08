@@ -302,16 +302,19 @@ body.viewOnly .cloudBtn{display:none!important}
 #askStore .asL{display:block;margin:10px 0 4px;font-size:14px;color:var(--muted)}#askStore input{width:100%}
 #askStore .asBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 /* ---------- 처음 화면(도구 고르기) · 가로 화면 기준 ---------- */
-#home{position:fixed;inset:0;z-index:5000;overflow:auto;background:linear-gradient(180deg,#eaf5fd 0%,var(--bg) 62%);display:flex;color:var(--fg);word-break:keep-all}
+#home{position:fixed;inset:0;z-index:5000;overflow:auto;background:linear-gradient(180deg,#e6f3fd 0%,var(--bg) 70%);display:flex;flex-direction:column;color:var(--fg);word-break:keep-all}
 #home[hidden]{display:none}
-#home .hmIn{margin:auto;width:min(960px,100%);box-sizing:border-box;padding:clamp(16px,4vh,48px) 28px;text-align:center}
-#home .hmLogo{display:block;margin:0 auto;height:clamp(64px,15vh,128px);width:auto}
-#home h1{margin:clamp(8px,2vh,18px) 0 4px;font-size:clamp(22px,4.2vh,32px);font-weight:700}
+#hmTop{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-height:44px;padding:calc(12px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) 0 20px;font-size:14.5px}
+#hmTop .who{font-weight:600;margin-right:4px}
+#hmTop button{min-height:44px;font-size:14.5px;padding:0 16px;border-radius:99px}
+#home .hmIn{margin:auto;width:min(760px,100%);box-sizing:border-box;padding:8px 24px clamp(40px,9vh,96px);text-align:center}
+#home .hmLogo{display:block;margin:0 auto;height:clamp(60px,13vh,104px);width:auto}
+#home h1{margin:clamp(8px,1.8vh,14px) 0 4px;font-size:clamp(22px,3.8vh,30px);font-weight:700}
 #home p{margin:0;color:var(--muted);font-size:15px}
-#home .hmCards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,28px);margin-top:clamp(18px,5vh,44px)}
-#home .hmCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:clamp(190px,38vh,300px);padding:20px;border:2px solid var(--line);border-radius:22px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(27,111,168,.09);transition:transform .15s,border-color .15s,box-shadow .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#home .hmCard svg{width:clamp(66px,13vh,108px);height:auto;fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-#home .hmCard b{font-size:clamp(19px,3.4vh,26px);font-weight:700}
+#home .hmCards{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:clamp(18px,4vh,36px)}
+#home .hmCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:clamp(170px,30vh,230px);padding:18px;border:1.5px solid var(--line);border-radius:20px;background:var(--card,#fff);color:inherit;box-shadow:0 6px 20px rgba(27,111,168,.08);transition:transform .15s,box-shadow .15s,border-color .15s}
+#home .hmCard svg{width:clamp(60px,10vh,86px);height:auto;margin-bottom:4px;fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#home .hmCard b{font-size:clamp(18px,3vh,22px);font-weight:700}
 #home .hmCard small{font-size:14.5px;color:var(--muted)}
 #home .hmCard:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media (hover:hover){#home .hmCard:not([aria-disabled]):hover{transform:translateY(-4px);border-color:var(--brand);box-shadow:0 14px 34px rgba(27,111,168,.2)}}
@@ -320,17 +323,15 @@ body.viewOnly .cloudBtn{display:none!important}
 #home .hmCard[aria-disabled] svg{stroke:#8fa0ad}
 #home .hmCard .soon{font-style:normal;font-size:13px;font-weight:600;color:#8a5a00;background:#fff3d6;border-radius:99px;padding:3px 12px}
 @media (orientation:portrait) and (max-width:700px){#home .hmCards{grid-template-columns:1fr}}
-#hmAuth{margin:clamp(10px,2.4vh,20px) auto 0;max-width:560px;padding:12px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card,#fff);font-size:15px}
-#hmAuth[hidden]{display:none}
-#hmAuth:not([hidden])~.hmCards{margin-top:clamp(14px,3vh,28px)}
-#home #hmAuth:not([hidden])~.hmCards .hmCard{min-height:clamp(150px,30vh,260px)}
-#hmAuth .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px}
-#hmAuth button,#hmAuth input{min-height:44px;font-size:15px}
+#hmAuth,#hmBelow{box-sizing:border-box;margin:16px auto 0;padding:14px 18px;border:1.5px solid var(--line);border-radius:16px;background:var(--card,#fff);font-size:15px}
+#hmAuth{max-width:520px}
+#hmAuth[hidden],#hmBelow[hidden]{display:none}
+#home .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px}
+#hmAuth button,#hmAuth input,#hmBelow button{min-height:44px;font-size:15px}
 #hmAuth input{width:min(220px,60vw);padding:0 12px;text-align:center}
-#hmAuth .sub{display:block;margin-top:6px;font-size:13.5px;color:var(--muted)}
-#hmAuth .appr{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-#hmAuth .appr .row{justify-content:space-between;margin-top:6px;text-align:left}
-#hmAuth .appr small{color:var(--muted)}
+#home .sub{display:block;margin-top:6px;font-size:13.5px;color:var(--muted)}
+#hmBelow .row{justify-content:space-between;margin-top:8px;text-align:left}
+#hmBelow small{color:var(--muted)}
 #qWho{font-size:14px;color:var(--muted);white-space:nowrap}
 header.top .brand .goHome{font:inherit;font-size:13px;font-weight:600;white-space:nowrap;padding:6px 11px}
 body.viewOnly #goHome{display:none}
@@ -378,7 +379,9 @@ body.viewOnly #goHome{display:none}
   <p id="pjHelp" class="muted" style="margin:0 0 10px;font-size:13.5px">다른 기기로 옮길 땐 「지금 도면 파일로 저장」 → 그 기기에서 「파일 불러오기」.</p>
   <div id="cloudBox"></div>
   <div id="pjList2"></div></div></div>
-<div id="home" role="dialog" aria-label="이지워시 도구 고르기"><div class="hmIn">
+<div id="home" role="dialog" aria-label="이지워시 도구 고르기">
+  <div id="hmTop" aria-live="polite"></div>
+  <div class="hmIn">
   <img class="hmLogo" id="homeLogo" alt="EASY WASH 24">
   <h1>이지워시 도구</h1><p>사용할 도구를 눌러 주세요.</p>
   <div id="hmAuth" hidden aria-live="polite"></div>
@@ -386,6 +389,7 @@ body.viewOnly #goHome{display:none}
     <button type="button" class="hmCard" id="hmDraw"><svg viewBox="0 0 96 72" aria-hidden="true"><rect x="6" y="6" width="84" height="60" rx="3"/><path d="M58 6v24M58 44v22"/><rect x="14" y="14" width="16" height="16" rx="2"/><rect x="34" y="14" width="16" height="16" rx="2"/><circle cx="22" cy="22" r="4"/><circle cx="42" cy="22" r="4"/><rect x="14" y="48" width="36" height="10" rx="2"/></svg><b>이지워시 도면 그리기</b><small>매장 배치 도면 · 3D 보기 · 제안서</small></button>
     <button type="button" class="hmCard" id="hmQuote"><svg viewBox="0 0 96 72" aria-hidden="true"><path d="M26 4h34l14 14v50H26z"/><path d="M60 4v14h14M36 30h28M36 41h28M36 55h12M56 55h8"/></svg><b>이지워시 견적서</b><small>품목 고르기 · 자동 계산 · PDF</small></button>
   </div>
+  <div id="hmBelow" hidden aria-live="polite"></div>
 </div></div>
 <div id="quote" hidden>
   <div class="qTop"><button type="button" id="qHome">⌂ 처음</button><b>이지워시 견적서</b><span id="qWho"></span>
@@ -3087,22 +3091,28 @@ function cloudRender(){
   box.innerHTML=h;
 }
 /* 로그인은 첫 화면 한 곳에서만. 도면·견적서 화면은 상태만 보여 줘요 */
-var hmSig='';
+var hmSig={};
+function hmPut(id,h){ var el=$(id); if(id!=='#hmTop') el.hidden=!h; if(h===hmSig[id]) return; var old=el.querySelector('input'), typed=old&&old.value!==old.defaultValue?old.value:null; el.innerHTML=h; hmSig[id]=h; var i=el.querySelector('input'); if(typed!==null&&i) i.value=typed; }
+/* 계정은 오른쪽 위, 실명 입력·승인 대기는 가운데, 대표의 승인 목록은 카드 아래 */
 function hmAuth(){
-  var box=$('#hmAuth'), h='';
-  if(!cloudHost()||viewOnly){ box.hidden=true; return }
-  if(CL.offline) h='<span>☁ 연결 안 됨 · 인터넷을 확인해 주세요</span>';
-  else if(!CL.ready||(CL.user&&!CL.profile&&CL.status!=='error')) h='<span>☁ 로그인 확인 중…</span>';
-  else if(!CL.user) h='<div class="row"><button type="button" class="primary" data-a="in">☁ 구글로 로그인</button></div><span class="sub">로그인하면 도면을 함께 보고, 견적서를 만들 수 있어요.</span>';
-  else if(CL.status==='error') h='<div class="row"><span>연결하지 못했어요. 잠시 뒤 다시 열어 주세요.</span><button type="button" data-a="out">로그아웃</button></div>';
-  else {
-    if(!CL.realName||CL.editName) h='<form class="row"><label for="hmName"><b>실명</b></label><input id="hmName" maxlength="20" autocomplete="name" placeholder="예: 홍길동" value="'+esc(CL.realName)+'"><button type="submit" class="primary">저장</button>'+(CL.realName?'<button type="button" data-a="cancel">취소</button>':'<button type="button" data-a="out">로그아웃</button>')+'</form><span class="sub">'+(CL.realName?'도면 목록에 보이는 이름이 바뀌어요.':'처음 한 번만 입력해 주세요. 도면 목록에 이 이름이 보여요.')+'</span>';
-    else h='<div class="row"><b>👤 '+esc(CL.realName)+'님</b><button type="button" data-a="edit">이름 수정</button><button type="button" data-a="out">로그아웃</button></div>';
-    h+='<span class="sub">'+esc(CL.user.email||'')+(CL.status==='pending'?' · ⏳ 대표님 승인을 기다리고 있어요':CL.status==='rejected'?' · 승인되지 않은 계정이에요':' · 로그인됨')+'</span>';
-    if(CL.status==='approved') h+='<div class="row" style="margin-top:8px"><button type="button" data-a="copy">🔗 직원에게 보낼 주소 복사</button></div>';
-    if(CL.status==='approved'&&CL.pending.length) h+='<div class="appr"><b>승인 기다리는 사람</b>'+CL.pending.map(function(u){return '<div class="row"><span>'+esc(u.realName||u.name)+'<br><small>'+esc(u.email)+'</small></span><span><button type="button" class="primary" data-appr="'+esc(u.uid)+'">승인</button> <button type="button" class="danger" data-rej="'+esc(u.uid)+'">거절</button></span></div>'}).join('')+'</div>';
+  var top='', mid='', below='';
+  if(cloudHost()&&!viewOnly){
+    if(CL.offline) top='<span class="sub">☁ 연결 안 됨 · 인터넷을 확인해 주세요</span>';
+    else if(!CL.ready||(CL.user&&!CL.profile&&CL.status!=='error')) top='<span class="sub">☁ 로그인 확인 중…</span>';
+    else if(!CL.user) top='<button type="button" class="primary" data-a="in">☁ 구글로 로그인</button>';
+    else {
+      var named=CL.realName&&!CL.editName;
+      top='<span class="who" title="'+esc(CL.user.email||'')+'">👤 '+esc(meOf().name)+'님</span>'+(named?'<button type="button" data-a="edit">이름 수정</button>':'')+'<button type="button" data-a="out">로그아웃</button>';
+      if(CL.status==='error') mid='연결하지 못했어요. 잠시 뒤 다시 열어 주세요.';
+      else {
+        if(!named) mid='<form class="row"><label for="hmName"><b>실명</b></label><input id="hmName" maxlength="20" autocomplete="name" placeholder="예: 홍길동" value="'+esc(CL.realName)+'"><button type="submit" class="primary">저장</button>'+(CL.realName?'<button type="button" data-a="cancel">취소</button>':'')+'</form><span class="sub">'+(CL.realName?'도면 목록에 보이는 이름이 바뀌어요.':'처음 한 번만 입력해 주세요. 도면 목록에 이 이름이 보여요.')+'</span>';
+        if(CL.status==='pending') mid+='<span class="sub">⏳ 대표님 승인을 기다리고 있어요 ('+esc(CL.user.email||'')+')</span>';
+        else if(CL.status==='rejected') mid+='<span class="sub">승인되지 않은 계정이에요 ('+esc(CL.user.email||'')+')</span>';
+      }
+      if(CL.status==='approved'&&CL.pending.length) below='<b>승인 기다리는 사람</b>'+CL.pending.map(function(u){return '<div class="row"><span>'+esc(u.realName||u.name)+'<br><small>'+esc(u.email)+'</small></span><span><button type="button" class="primary" data-appr="'+esc(u.uid)+'">승인</button> <button type="button" class="danger" data-rej="'+esc(u.uid)+'">거절</button></span></div>'}).join('');
+    }
   }
-  box.hidden=false; if(h!==hmSig){ var old=$('#hmName'), typed=old&&old.value!==old.defaultValue?old.value:null; box.innerHTML=h; hmSig=h; if(typed!==null&&$('#hmName')) $('#hmName').value=typed; }
+  hmPut('#hmTop',top); hmPut('#hmAuth',mid); hmPut('#hmBelow',below);
 }
 function saveName(v){
   v=String(v||'').replace(/\s+/g,' ').trim(); if(!v){ toast('이름을 입력해 주세요'); return }
@@ -3120,11 +3130,9 @@ function renameMine(uid,v){
     if(u.createdBy||u.updatedBy) CL.db.collection('drawings').doc(m.id).set(u,{merge:true}).catch(function(e){console.warn(e)});
   });
 }
-function copyText(t,ok){ var fb=function(){ var i=document.createElement('textarea'); i.value=t; document.body.appendChild(i); i.select(); var done=false; try{done=document.execCommand('copy')}catch(e){} i.remove(); toast(done?ok:t,done?4000:9000) };
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){toast(ok,4000)},fb); else fb(); }
-$('#hmAuth').addEventListener('click',function(e){
-  var b=e.target.closest('button'); if(!b||b.type==='submit') return; var a=b.getAttribute('data-a');
-  if(a==='copy') copyText(SHARE_BASE,'주소를 복사했어요. 카톡에 붙여 넣어 보내세요'); else if(a==='in') cloudLogin(); else if(a==='out') cloudLogout(); else if(a==='edit'){ CL.editName=true; hmAuth(); $('#hmName').focus() } else if(a==='cancel'){ CL.editName=false; hmAuth() } else cloudClick(b);
+$('#home').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b||b.type==='submit'||b.classList.contains('hmCard')) return; var a=b.getAttribute('data-a');
+  if(a==='in') cloudLogin(); else if(a==='out') cloudLogout(); else if(a==='edit'){ CL.editName=true; hmAuth(); $('#hmName').focus() } else if(a==='cancel'){ CL.editName=false; hmAuth() } else cloudClick(b);
 });
 $('#hmAuth').addEventListener('submit',function(e){ e.preventDefault(); saveName($('#hmName').value) });
 function cloudUi(){
