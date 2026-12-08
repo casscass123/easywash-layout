@@ -4701,7 +4701,7 @@ function signFront3(walls){
    간판색은 「간판」 단추로 진회색 · 흰색 · 하늘색 중에서 골라요 */
 /* 바깥 간판: 실제 이지워시 매장 기준 (파란 방패 + 흰 입체 글자). 바탕만 두 가지
    dark = 진회색 간판판 (울산청량점·김해하나로마트점), wall = 회색 외벽에 글자만 (미사강변푸르지오점·대구사월점) */
-var SIGNS3={dark:{n:'진회색 간판판',board:'#3b3f44',text:'#ffffff',side:'#c9ced3',sub:'#e9ecef',canopy:0x2e3135,
+var SIGNS3={dark:{n:'진회색 간판판',board:'#33363b',text:'#ffffff',side:'#c9ced3',sub:'#e9ecef',canopy:0x2e3135,
     fa:{wall:0xd6d1c7,trim:0x2a2d31,canopyTx:'#ffffff',frame:0x2f3337,film:'#4a5057',ink:'#ffffff',strip:'#f4f5f5',stripTx:'#3a4046',filmSide:0x2f3337,pillar:'wood',step:0xb9b6af}},
   wall:{n:'회색 외벽에 글자만',board:'#62676d',text:'#ffffff',side:'#c9ced3',sub:'#eef0f2',canopy:0x34383c,siding:true,
     fa:{wall:0x62676d,trim:0x4f5459,canopyTx:'#ffffff',frame:0x2f3337,film:'#5b6168',ink:'#ffffff',strip:'#f4f5f5',stripTx:'#3a4046',filmSide:0x2f3337,pillar:'wood',step:0xb9b6af}}};
@@ -4730,37 +4730,37 @@ function facadeSign3(sc,walls,H){
   var tint=function(c,col){ var t=cv(c.width,c.height), q=t.getContext('2d'); q.drawImage(c,0,0); q.globalCompositeOperation='source-in'; q.fillStyle=col; q.fillRect(0,0,t.width,t.height); return t; };
   /* 입체: 옆면 그림을 얇게 여러 겹 + 앞면 */
   var solid=function(face,sideCol,w,h,x,y,z0,d,n){ var sd=tint(face,sideCol); for(var i=0;i<n;i++) flat(sd,w,h,x,y,z0+d*i/n); flat(face,w,h,x,y,z0+d); };
-  /* 1) 위 건물 외벽 */
+  /* 둘레에 여백을 두고 흐리게 (번짐·그림자가 네모로 잘리지 않게) */
+  var soft=function(c,blur,col){ var m=Math.ceil(blur*2.2), p=cv(c.width+m*2,c.height+m*2); p.getContext('2d').drawImage(c,m,m); return {c:blur3(p,blur,col),sx:p.width/c.width,sy:p.height/c.height}; };
+  var shadowOf=function(c,w,h,x,y,z,blur,op){ var b=soft(tint(c,'#000000'),blur,'rgba(0,0,0,1)'); flat(b.c,w*b.sx,h*b.sy,x+0.012,y-0.02,z,{cut:false,op:op}); };
+  var glowOf=function(c,w,h,x,y,z,blur,col,op){ var b=soft(c,blur,col); flat(b.c,w*b.sx,h*b.sy,x,y,z,{add:true,op:op}); };
+  /* 1) 위 건물 외벽: 한 가지 색 깔끔한 외장 (외벽형은 가로 줄) */
   var wc=cv(512,512), wq=wc.getContext('2d'); wq.fillStyle='#'+new THREE.Color(FA.wall).getHexString(); wq.fillRect(0,0,512,512);
-  if(siding){ for(var y=0;y<512;y+=32){ wq.fillStyle='rgba(0,0,0,.24)'; wq.fillRect(0,y,512,3); wq.fillStyle='rgba(255,255,255,.07)'; wq.fillRect(0,y+3,512,2); } }
-  else { for(var y2=0;y2<512;y2+=64){ wq.fillStyle='rgba(0,0,0,.07)'; wq.fillRect(0,y2,512,2); for(var x2=(y2/64)%2?0:128;x2<512;x2+=256) wq.fillRect(x2,y2,2,64); } }
-  var wt=tex(wc); wt.wrapS=wt.wrapT=THREE.RepeatWrapping; var wallH=siding?fh+top:top; wt.repeat.set(len/(siding?2:1.6),wallH/(siding?2:1.6));
-  var wm=lit(0xffffff,NT?0.05:0.26); wm.map=wt; box(len+0.1,wallH,WT+0.05,wm,0,H+(siding?0:fh)+wallH/2,(WT+0.05)/2);
-  /* 2) 간판판 (판형): 판 + 위아래 테 + 아래 그림자 줄 */
-  if(!siding){ var bm=lit(new THREE.Color(st.board).getHex(),NT?0.02:0.16), tm=phong3(FA.trim,60,0x444444);
-    box(len,fh,dep,bm,0,H+fh/2,dep/2); box(len+0.02,0.035,dep+0.014,tm,0,H+fh-0.0175,(dep+0.014)/2); box(len+0.02,0.035,dep+0.014,tm,0,H+0.0175,(dep+0.014)/2); }
-  /* 3) 글자·방패 크기 (실제 간판 비율) */
-  var shH=fh*1.22, shW=signShield.naturalWidth?shH*signShield.naturalWidth/signShield.naturalHeight:shH*1.4, th=fh*0.4, subH=fh*0.105;
+  if(siding){ for(var y=0;y<512;y+=32){ wq.fillStyle='rgba(0,0,0,.16)'; wq.fillRect(0,y,512,2); } }
+  var wt=tex(wc); wt.wrapS=wt.wrapT=THREE.RepeatWrapping; var wallH=siding?fh+top:top; wt.repeat.set(len/2,wallH/2);
+  var wm=lit(0xffffff,NT?0.04:0.22); wm.map=wt; box(len+0.1,wallH,WT+0.05,wm,0,H+(siding?0:fh)+wallH/2,(WT+0.05)/2);
+  /* 2) 간판판: 한 덩어리 무광 진회색 (테·줄 없음) */
+  var boardHex=new THREE.Color(st.board).getHex();
+  if(!siding){ var bm=lit(boardHex,NT?0.03:0.12); box(len,fh,dep,bm,0,H+fh/2,dep/2); }
+  /* 3) 글자·방패: 한 장짜리 선명한 그림 + 부드러운 그림자로 띄워 보이게 */
+  var shH=fh*1.06, shW=signShield.naturalWidth?shH*signShield.naturalWidth/signShield.naturalHeight:shH*1.4, th=fh*0.36, subH=fh*0.1;
   var enA=logoEn.naturalWidth?logoEn.naturalWidth/logoEn.naturalHeight:5.2, mq=cv(8,8).getContext('2d'); mq.font='800 100px '+FONT; var korA=mq.measureText('셀프빨래방').width/100;
-  var enW=th*enA, korW=th*0.98*korA, gap=th*0.42, sp=th*0.3, total=shW+gap+enW+sp+korW, k=Math.min(1,len*0.88/total); shH*=k; shW*=k; th*=k; subH*=k; enW*=k; korW*=k; gap*=k; sp*=k; total*=k;
-  var xL=-total/2, cy=H+fh*0.5, zF=dep+0.005;
-  /* 글자 그림 (글자 영역만, 고해상도) */
-  var tw=enW+sp+korW, txW=tw+0.1, txH=th+subH*2.4, ppm=Math.min(900,4000/txW), tc=cv(txW*ppm,txH*ppm), tq=tc.getContext('2d'), P2=function(m){return m*ppm};
-  if(logoEn.naturalWidth) tq.drawImage(tintImg3(logoEn,'#ffffff'),P2(0.05),0,P2(enW),P2(th));
-  tq.fillStyle='#ffffff'; tq.font='800 '+(P2(th)*0.98|0)+'px '+FONT; tq.textBaseline='bottom'; tq.textAlign='left'; tq.fillText('셀프빨래방',P2(0.05+enW+sp),P2(th)*1.02);
-  var sc2=cv(tc.width,tc.height), sq2=sc2.getContext('2d'), right=P2(0.05+tw), nm=storeLabel3(), nw=0, sy=P2(th+subH*1.35); sq2.fillStyle=st.sub; sq2.textBaseline='middle';
-  if(nm){ sq2.font='600 '+(P2(subH)*0.8|0)+'px '+FONT; nw=Math.min(sq2.measureText(nm).width,(right-P2(0.05))*0.3); sq2.textAlign='right'; sq2.fillText(nm,right,sy,nw); }
-  sq2.textAlign='left'; sq2.font='700 '+(P2(subH)|0)+'px '+FONT; sq2.fillText('이지워시  프리미엄   SELF LAUNDRY',P2(0.05),sy,right-P2(0.05)-(nw?nw+P2(subH)*1.4:0));
-  var txX=xL+shW+gap-0.05+txW/2, txY=cy+txH/2-th*1.02-0.01+0.02;
-  /* 흰 채널 글자: 은색 옆면 12겹, 설명 줄은 판에 붙은 얇은 글자 */
-  solid(tc,'#b9c0c7',txW,txH,txX,txY,zF,0.05,12); flat(sc2,txW,txH,txX,txY,zF+0.004);
-  /* 파란 방패 상자 간판: 진한 파랑 옆면 14겹 + 앞면, 판보다 더 튀어나옴 */
-  var shc=cv(shW*600,shH*600); if(signShield.naturalWidth) shc.getContext('2d').drawImage(signShield,0,0,shc.width,shc.height);
-  var shX=xL+shW/2, shY=cy+fh*0.03; solid(shc,'#165a98',shW,shH,shX,shY,zF,0.085,14);
-  /* 밤: 글자·방패 번짐 빛 */
-  if(NT){ var hb=Math.max(8,ppm*0.06|0); flat(blur3(tc,hb,'rgba(255,255,255,1)'),txW,txH,txX,txY,zF+0.002,{add:true,op:0.85}); flat(blur3(tc,hb,'rgba(255,255,255,1)'),txW,txH,txX,txY,zF+0.0025,{add:true,op:0.6});
-    flat(blur3(tc,hb*3,'rgba(200,225,255,1)'),txW*1.03,txH*1.12,txX,txY,zF+0.001,{add:true,op:0.55});
-    flat(blur3(shc,46,'rgba(70,160,255,1)'),shW*1.25,shH*1.25,shX,shY,zF+0.002,{add:true,op:0.9}); flat(blur3(shc,90,'rgba(60,140,255,1)'),shW*1.5,shH*1.5,shX,shY,zF+0.001,{add:true,op:0.6}); }
+  var enW=th*enA, korW=th*0.98*korA, gap=th*0.5, sp=th*0.32, total=shW+gap+enW+sp+korW, k=Math.min(1,len*0.84/total); shH*=k; shW*=k; th*=k; subH*=k; enW*=k; korW*=k; gap*=k; sp*=k; total*=k;
+  var xL=-total/2, zF=dep+0.004;
+  var tw=enW+sp+korW, pad=0.04, txW=tw+pad*2, txH=th+subH*2.3, ppm=Math.min(1000,4096/txW), tc=cv(txW*ppm,txH*ppm), tq=tc.getContext('2d'), P2=function(m){return m*ppm};
+  if(logoEn.naturalWidth) tq.drawImage(tintImg3(logoEn,'#ffffff'),P2(pad),0,P2(enW),P2(th));
+  tq.fillStyle='#ffffff'; tq.font='800 '+(P2(th)*0.98|0)+'px '+FONT; tq.textBaseline='bottom'; tq.textAlign='left'; tq.fillText('셀프빨래방',P2(pad+enW+sp),P2(th)*1.02);
+  var right=P2(pad+tw), nm=storeLabel3(), nw=0, sy=P2(th+subH*1.4); tq.fillStyle=st.sub; tq.textBaseline='middle';
+  if(nm){ tq.font='600 '+(P2(subH)*0.8|0)+'px '+FONT; nw=Math.min(tq.measureText(nm).width,(right-P2(pad))*0.3); tq.textAlign='right'; tq.fillText(nm,right,sy,nw); }
+  tq.textAlign='left'; tq.font='700 '+(P2(subH)|0)+'px '+FONT; tq.fillText('이지워시  프리미엄   SELF LAUNDRY',P2(pad),sy,right-P2(pad)-(nw?nw+P2(subH)*1.4:0));
+  var blockMid=H+fh*0.5, txX=xL+shW+gap-pad+txW/2, txY=blockMid+txH/2-(th+subH*1.4)/2-th*0.02;
+  shadowOf(tc,txW,txH,txX,txY,zF+0.002,Math.max(6,ppm*0.012),NT?0.25:0.38); flat(tc,txW,txH,txX,txY,zF+0.04);
+  /* 파란 방패: 판 안에서 시작해 위로만 살짝 튀어나옴 (차양에 안 묻힘) */
+  var shc=cv(shW*700,shH*700); if(signShield.naturalWidth) shc.getContext('2d').drawImage(signShield,0,0,shc.width,shc.height);
+  var shX=xL+shW/2, shY=H+fh*0.08+shH/2; shadowOf(shc,shW,shH,shX,shY,zF+0.003,14,NT?0.25:0.4); flat(shc,shW,shH,shX,shY,zF+0.07);
+  var cy=blockMid;
+  /* 밤: 글자·방패 둘레만 은은하게 빛 (네모 자국 없음) */
+  if(NT){ glowOf(tc,txW,txH,txX,txY,zF+0.035,Math.max(8,ppm*0.02),'rgba(235,245,255,1)',0.75); glowOf(shc,shW,shH,shX,shY,zF+0.065,26,'rgba(80,170,255,1)',0.8); }
   /* 4) 오른쪽 끝 둥근 파란 돌출 간판 (양면) */
   var rr=Math.min(0.34,fh*0.38), dc=cv(512,512), dq=dc.getContext('2d');
   dq.fillStyle='#ffffff'; dq.beginPath(); dq.arc(256,256,254,0,Math.PI*2); dq.fill(); dq.fillStyle='#1f7fd0'; dq.beginPath(); dq.arc(256,256,238,0,Math.PI*2); dq.fill();
@@ -4771,12 +4771,12 @@ function facadeSign3(sc,walls,H){
   box(0.05,0.05,bz-rr-WT+0.02,phong3(0x2b2f33,40),bx,by+rr*0.55,WT+(bz-rr-WT)/2); box(0.05,0.05,bz-rr-WT+0.02,phong3(0x2b2f33,40),bx,by-rr*0.55,WT+(bz-rr-WT)/2);
   var rim=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,0.07,48),phong3(0xf2f4f6,40,0x555555)); rim.rotation.z=Math.PI/2; rim.position.set(bx,by,bz); G.add(rim);
   [1,-1].forEach(function(sg){ var d=new THREE.Mesh(new THREE.CircleGeometry(rr*0.985,48),new THREE.MeshBasicMaterial({map:tex(dc)})); d.position.set(bx+sg*0.0355,by,bz); d.rotation.y=sg*Math.PI/2; G.add(d); });
-  if(NT){ var dg=flat(blur3(dc,30,'rgba(60,150,255,1)'),rr*2.8,rr*2.8,bx+0.04,by,bz,{add:true,op:0.5,ry:Math.PI/2}); }
+  if(NT){ var db=soft(dc,40,'rgba(60,150,255,1)'); flat(db.c,rr*2*db.sx,rr*2*db.sy,bx+0.04,by,bz,{add:true,op:0.45,ry:Math.PI/2}); flat(db.c,rr*2*db.sx,rr*2*db.sy,bx-0.04,by,bz,{add:true,op:0.45,ry:-Math.PI/2}); }
   /* 5) 차양: 얇은 진회색 + 오른쪽 끝 EASY WASH 24 + 아래 조명 줄 */
-  var am=phong3(st.canopy,40,0x333333), cz=0.36; box(len+0.04,0.07,cz,am,0,H-0.035,WT+cz/2); box(len+0.04,0.1,0.02,am,0,H-0.06,WT+cz);
+  var am=lit(siding?new THREE.Color(st.canopy).getHex():boardHex,NT?0.03:0.12), cz=0.34; box(len,0.09,cz,am,0,H-0.045,WT+cz/2);
   var ac=cv(512,64), aq=ac.getContext('2d'); aq.fillStyle=FA.canopyTx; aq.font='700 38px '+FONT; aq.textBaseline='middle'; aq.textAlign='right'; aq.fillText('EASY WASH 24',504,34);
-  flat(ac,0.6,0.075,len/2-0.45,H-0.06,WT+cz+0.012,{cut:false});
-  var lm=new THREE.MeshBasicMaterial({color:NT?0xffe7b5:0xfff3d8}); box(len-0.2,0.012,0.03,lm,0,H-0.112,WT+cz-0.04);
+  flat(ac,0.6,0.075,len/2-0.45,H-0.045,WT+cz+0.003,{cut:false});
+  var lm=new THREE.MeshBasicMaterial({color:NT?0xffe7b5:0xfff3d8}); box(len-0.2,0.01,0.025,lm,0,H-0.092,WT+cz-0.04);
   if(NT){ flat(gradTex3c(),len-0.2,1.2,0,H-0.7,WT+0.1,{add:true,op:0.35,cut:false});
     var gc=cv(256,128), gq=gc.getContext('2d'), rg=gq.createRadialGradient(128,0,4,128,0,128); rg.addColorStop(0,'rgba(255,205,140,.85)'); rg.addColorStop(1,'rgba(255,205,140,0)'); gq.fillStyle=rg; gq.fillRect(0,0,256,128);
     var spill=flat(gc,len*1.1,3.2,0,0.03,WT+1.6,{add:true,op:0.55,cut:false}); spill.rotation.x=-Math.PI/2; }
