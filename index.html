@@ -520,7 +520,8 @@ body.viewOnly #goHome{display:none}
           <p class="clrNote">최소 20mm · 장비를 놓을 때 벽·옆 장비와 이만큼 띄워요</p>
           <div class="clrRow setSw"><button type="button" id="tClr" class="swb" aria-pressed="false"><span>틈 표시</span><i class="sw" aria-hidden="true"></i></button><select id="tClrV" hidden title="기계 사이 틈을 한 번에 바꿔요 (놓은 기계도 다시 맞춰요)"><option value="20">틈 20mm</option><option value="30">틈 30mm</option><option value="40">틈 40mm</option><option value="50">틈 50mm</option><option value="custom">직접 입력…</option></select>
           <button type="button" id="tSnap" class="swb sw-on" aria-pressed="true" title="켜면 벽·옆 장비에 붙고 틈·줄을 맞춰 줘요. 끄면 놓은 자리에 그대로 놓여요 (컴퓨터는 Alt 키를 누르고 끌면 잠깐 꺼져요)"><span>정렬 자석</span><i class="sw" aria-hidden="true"></i></button></div>
-          <p class="clrNote">틈 표시: 위 기준과 <b>다른</b> 틈만 도면에 숫자로 보여요</p>
+          <div class="clrRow setSw"><button type="button" id="tClrStd" class="swb" aria-pressed="false" title="켜면 기준 틈(예: 20)도 장비 가로 치수 사이에 작게 보여요"><span>기준 틈도 작게</span><i class="sw" aria-hidden="true"></i></button></div>
+          <p class="clrNote">틈 표시: 위 기준과 <b>다른</b> 틈만 도면에 숫자로 보여요. 「기준 틈도 작게」를 켜면 기준 틈도 가로 치수 사이에 작게 보여요</p>
           <div class="clrRow bkRow"><label class="check" style="margin:0"><input type="checkbox" id="bkOn"> <b>기계 뒤 기계실 공간</b></label><span class="mm">최소</span><input id="bkIn" inputmode="numeric" autocomplete="off" aria-label="기계 뒤 공간 (mm)"><span class="mm">mm</span></div>
         </div></details>
         <label for="q">찾기</label>
@@ -1068,7 +1069,9 @@ function itemSVG(it,k,ui,G){
   else out+='<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'" rx="'+(it.k==='blk'?0:18)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
   var r90=Math.abs(((rot%180)+180)%180-90)<1, vw=r90?d:w, vh=r90?w:d;
   var net=(vh>vw*1.25)?-90:0, fitW=net?vh:vw, fitH=net?vw:vh;
-  layUI=!!ui; var L=itemLayout(it,fitW,fitH,k); layUI=false;
+  var sideLb=it.shape==='circle'&&it.k==='fx'&&Math.max(w,d)<=250&&!!it.title;
+  if(sideLb){ var sfs=100*k; out+='<g transform="rotate('+(-rot)+')" pointer-events="none"><text x="'+(Math.max(w,d)/2+sfs*0.35)+'" y="'+(sfs*0.35)+'" font-size="'+sfs+'" font-weight="700" fill="#111" stroke="#fff" stroke-width="'+(sfs*0.2)+'" stroke-linejoin="round" paint-order="stroke" font-family=\''+FONT+'\'>'+esc(it.title)+'</text></g>'; }
+  layUI=!!ui; var L=sideLb?{}:itemLayout(it,fitW,fitH,k); layUI=false;
   if(L.fs){
     var fs2=L.fs, rows=L.V.length, lh=1.3*fs2, t='<g transform="rotate('+(net-rot)+')" font-family=\''+FONT+'\' fill="#111" text-anchor="middle">';
     var dLet=0,dNum=0;
@@ -1179,11 +1182,17 @@ function clrMarks(k,G,ui){
     var tw=estW(t,fs,false), bw=Math.max(tw+60*k,24/view.sc), bh=Math.max(fs+50*k,20/view.sc);
     return '<g data-t="a" data-id="'+key+'">'+(selA(key)?'<rect x="'+(lx-bw/2)+'" y="'+(ly-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="'+(30*k)+'" fill="'+ACC+'" opacity=".25"/>':'')+inner+'<rect x="'+(lx-bw/2)+'" y="'+(ly-bh/2)+'" width="'+bw+'" height="'+bh+'" fill="transparent"/></g>';
   }
+  function stdMark(key,x,y,t){
+    if(hidden(key)) return ''; var sf=fs*0.7, ty=y+sf*1.05;
+    var inner='<text x="'+x+'" y="'+(ty+sf*0.36)+'" text-anchor="middle" font-size="'+sf+'" font-weight="600" fill="'+col+'" stroke="#fff" stroke-width="'+(sf*0.25)+'" stroke-linejoin="round" paint-order="stroke" font-family=\''+FONT+'\'>'+t+'</text>';
+    if(!ui) return inner; autoSeen[key]=1; var bw=Math.max(estW(t,sf,false)+40*k,20/view.sc), bh=Math.max(sf+40*k,18/view.sc);
+    return '<g data-t="a" data-id="'+key+'">'+(selA(key)?'<rect x="'+(x-bw/2)+'" y="'+(ty-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="'+(30*k)+'" fill="'+ACC+'" opacity=".25"/>':'')+inner+'<rect x="'+(x-bw/2)+'" y="'+(ty-bh/2)+'" width="'+bw+'" height="'+bh+'" fill="transparent"/></g>';
+  }
   for(var i=0;i<cand.length;i++) for(var j=i+1;j<cand.length;j++){
     var a=aabb(cand[i]), b=aabb(cand[j]); if(!a||!b) continue;
     var lo,hi,gap, key='c:'+[cand[i].id,cand[j].id].sort().join('~');
     lo=Math.max(a.t,b.t); hi=Math.min(a.b,b.b);
-    if(hi-lo>=100){ gap=a.r<=b.l+0.5?b.l-a.r:(b.r<=a.l+0.5?a.l-b.r:-1); if(gap>=Math.max(5,c*0.5)&&gap<=c*2+10){ var mx=a.r<=b.l+0.5?(a.r+b.l)/2:(b.r+a.l)/2; o+=mark(key,mx,lo-50*k,mx,lo+60*k,mx,lo-50*k-fs*0.75,fmt(gap)); continue; } }
+    if(hi-lo>=100){ gap=a.r<=b.l+0.5?b.l-a.r:(b.r<=a.l+0.5?a.l-b.r:-1); if(gap>=Math.max(5,c*0.5)&&gap<=c*2+10){ var mx=a.r<=b.l+0.5?(a.r+b.l)/2:(b.r+a.l)/2; if(Math.abs(gap-c)<1){ if(S.meta.clrStd===true&&!isBase(cand[i])&&!isBase(cand[j])) o+=stdMark(key,mx,Math.max(a.b,b.b)+150*k,fmt(gap)); continue; } o+=mark(key,mx,lo-50*k,mx,lo+60*k,mx,lo-50*k-fs*0.75,fmt(gap)); continue; } }
     lo=Math.max(a.l,b.l); hi=Math.min(a.r,b.r);
     if(hi-lo>=100){ gap=a.b<=b.t+0.5?b.t-a.b:(b.b<=a.t+0.5?a.t-b.b:-1); if(gap>=Math.max(5,c*0.5)&&gap<=c*2+10){ var my=a.b<=b.t+0.5?(a.b+b.t)/2:(b.b+a.t)/2; o+=mark(key,lo-50*k,my,lo+60*k,my,lo-50*k-estW(fmt(gap),fs,false)/2-fs*0.25,my,fmt(gap)); }}
   }
@@ -3252,7 +3261,7 @@ $('#zout').addEventListener('click',function(){zoomAt(1/1.3);render()});
 $('#zfit').addEventListener('click',function(){fitView();render()});
 $('#tDim').addEventListener('click',function(){multiMode=false;startTool('dim')});
 $('#tPipe').addEventListener('click',function(){startTool('pipe')});
-function syncMoreSw(){[['tFront','frontMark'],['tBack','backDim'],['tWin','winAlign']].forEach(function(a){var on=S.meta[a[1]]!==false,b=$('#'+a[0]);if(b){b.classList.toggle('sw-on',on);b.setAttribute('aria-pressed',on?'true':'false')}})}
+function syncMoreSw(){var cs=$('#tClrStd'); if(cs&&S.meta){var con=S.meta.clrStd===true; cs.classList.toggle('sw-on',con); cs.setAttribute('aria-pressed',con?'true':'false')}[['tFront','frontMark'],['tBack','backDim'],['tWin','winAlign']].forEach(function(a){var on=S.meta[a[1]]!==false,b=$('#'+a[0]);if(b){b.classList.toggle('sw-on',on);b.setAttribute('aria-pressed',on?'true':'false')}})}
 function syncClrBtn(){setSum();syncMoreSw();var on=S.meta.clrMark!==false;$('#tClr').classList.toggle('sw-on',on);$('#tClr').setAttribute('aria-pressed',on?'true':'false');}
 function updTools(){
   var n=Object.keys(S.hid||{}).length, b=$('#tRestore'); if(!b) return;
@@ -3319,6 +3328,7 @@ $('#tRestore').addEventListener('click',function(){S.hid={};sel=null;commit();re
 [['tFront','frontMark','장비 앞쪽 표시'],['tBack','backDim','장비 뒤 치수선'],['tWin','winAlign','맞은편 창문 맞추기']].forEach(function(a){$('#'+a[0]).addEventListener('click',function(){S.meta[a[1]]=S.meta[a[1]]===false;commit();syncMoreSw();render();updatePreview();toast(a[2]+(S.meta[a[1]]===false?'를 껐어요':'를 켰어요'))})});
 function setClrAll(v){ v=Math.round(v); if(!(v>0)) return; if(v<CLR_MIN){v=CLR_MIN;toast('기계 사이 틈은 최소 '+CLR_MIN+'mm예요')} S.meta.clr=Math.min(300,v); if(S.meta.clrMark===false){S.meta.clrMark=true;syncClrBtn()} commit(); syncClrPic(); render(); toast('기계 사이 틈을 모두 '+S.meta.clr+'mm로 맞춰요'); relayout(); }
 $('#tClrV').addEventListener('change',function(){ if(this.value==='custom'){ syncClrPic(); closeWallEdit(); closeGaps(); editMode='clrAll'; $('#weLbl').textContent='기계 사이 틈 전체 (mm)'; $('#weIn').value=clrMm(); $('#wallEdit').style.display='flex'; setTimeout(function(){$('#weIn').focus();$('#weIn').select()},30); return; } setClrAll(+this.value); });
+$('#tClrStd').addEventListener('click',function(){S.meta.clrStd=S.meta.clrStd!==true; if(S.meta.clrStd&&S.meta.clrMark===false){S.meta.clrMark=true;syncClrBtn()} commit();syncMoreSw();render();updatePreview();toast(S.meta.clrStd?'기준 틈도 작게 보여요':'기준 틈은 숨겼어요');});
 $('#tClr').addEventListener('click',function(){S.meta.clrMark=S.meta.clrMark===false;commit();syncClrBtn();render();updatePreview();});
 $('#hintCancel').addEventListener('click',function(){endTool();render()});
 function setFull(on,keepDoc,noApi){
