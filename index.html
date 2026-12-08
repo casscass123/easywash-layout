@@ -555,6 +555,23 @@ header.top .brand .ic{display:inline-block}
 #home .hmIn>p{color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(0,0,0,.4)}
 #home .hmCard{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.7);box-shadow:0 12px 36px rgba(0,0,0,.25)}
 #hmTop .who{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+
+/* v128 시안 공통: 제목·안내 글 숨김(읽기용으로만), 흐림 없음, 위·아래만 살짝 어둡게 */
+#home .hmIn>h1,#home .hmIn>p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#hmVeil{background:radial-gradient(ellipse 38% 32% at 50% 50%,rgba(0,0,0,.3),rgba(0,0,0,0) 100%),linear-gradient(180deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,.08) 25%,rgba(0,0,0,.08) 60%,rgba(0,0,0,.55) 100%)}
+#home .hmCard{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* 시안 C: 가운데 로고 + 작은 버튼 두 개 (테슬라·애플 첫 화면처럼) */
+#home.hmC .hmIn{margin:0 auto;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(8px,4vh,40px) 24px calc(clamp(36px,8vh,80px) + env(safe-area-inset-bottom,0px))}
+#home.hmC .hmLogo{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;height:clamp(150px,26vh,230px);filter:drop-shadow(0 0 22px rgba(0,0,0,.5)) drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+#home.hmC .hmLogo.dk{filter:none}
+#home.hmC .hmCards{display:flex;justify-content:center;gap:14px;margin-top:0}
+#home.hmC .hmCard{flex-direction:row;min-height:0;width:auto;min-width:200px;height:56px;padding:0 26px;gap:10px;border-radius:99px;background:#fff;border:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#home.hmC .hmCard+.hmCard{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.85);color:#fff;box-shadow:none}
+#home.hmC .hmCard+.hmCard svg{stroke:#fff}
+#home.hmC .hmCard svg{width:26px;margin:0}
+#home.hmC .hmCard b{font-size:17px}
+#home.hmC .hmCard small{display:none}
+@media (orientation:portrait) and (max-width:700px){#home.hmC .hmCards{flex-direction:column;align-items:center}}
 </style>
 
 <div id="pjDlg" hidden><div class="pjCard" role="dialog" aria-modal="true" aria-labelledby="pjDlgT">
@@ -564,7 +581,7 @@ header.top .brand .ic{display:inline-block}
   <p id="pjHelp" class="muted" style="margin:0 0 10px;font-size:13.5px">다른 기기로 옮길 땐 「지금 도면 파일로 저장」 → 그 기기에서 「파일 불러오기」.</p>
   <div id="cloudBox"></div>
   <div id="pjList2"></div></div></div>
-<div id="home" role="dialog" aria-label="이지워시 도구 고르기">
+<div id="home" class="hmC" role="dialog" aria-label="이지워시 도구 고르기">
   <video id="hmBg" muted loop playsinline preload="none" poster="home_bg.jpg" aria-hidden="true" tabindex="-1"></video><div id="hmVeil" aria-hidden="true"></div>
   <div id="hmTop" aria-live="polite"></div>
   <div class="hmIn">
