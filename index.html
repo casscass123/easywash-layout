@@ -71,6 +71,7 @@ body.full{padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(
 body.full #app{padding-block:6px}
 @media (any-pointer:coarse){#tools .touchonly{display:inline-flex}}
 #keyhint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:9px;padding:5px 10px;pointer-events:none}
+body.seen #keyhint,body.seen #eqLead{display:none!important}
 #keyhint kbd{font:600 11px var(--font);border:1px solid var(--line-2);border-radius:5px;padding:0 5px;color:var(--fg);background:var(--card)}
 @media (pointer:coarse),(max-width:899px){#keyhint{display:none}}
 #hint{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;max-width:calc(100% - 20px);bottom:12px;flex-wrap:wrap;justify-content:center;display:none;gap:8px;align-items:center;background:#16252f;color:#fff;padding:8px 10px 8px 14px;border-radius:12px;font-weight:500;font-size:13.5px;box-shadow:var(--float)}
@@ -104,6 +105,7 @@ body.full #app{padding-block:6px}
 .okc{color:var(--ok);font-weight:600}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .check{display:flex;gap:9px;align-items:center;margin:9px 0 0;color:var(--fg);font-size:13.5px;font-weight:400}
+.setSw{margin-top:8px;gap:8px}.setSw .swb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:14px;font-weight:600}
 .clrbox{background:var(--chip);border-radius:12px;padding:9px 10px;margin:0 0 10px}
 .clrbox .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .clrbox .line label{margin:0;color:var(--fg);font-size:13.5px;font-weight:600}
@@ -289,7 +291,7 @@ body.full main{flex-direction:row;position:relative}body.full.peek #panel{displa
 body.viewOnly #viewTag{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#e8f2fb;color:#1f5f99;font-weight:700;font-size:14px;white-space:nowrap}
 body.viewOnly #viewKeep{display:inline-block}
 body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly #btnUndo,body.viewOnly #btnRedo,body.viewOnly .shareBtn,body.viewOnly #saveSt,body.viewOnly #tools .grp:not(:first-child):not(.fullOnly),body.viewOnly #fUndo,body.viewOnly #fList,body.viewOnly #selbar,body.viewOnly #keyhint,body.viewOnly #hint,body.viewOnly #v3Edit,body.viewOnly #tRestore,body.viewOnly #cv g[data-t="c"],body.viewOnly #pages [data-pg="add"],body.viewOnly #pages [data-pg="del"]{display:none!important}
-.cloudBtn{white-space:nowrap}.cloudBtn.on{border-color:#9cc9e8;color:#14598e;background:#eef6fc}.cloudBtn.wait{border-color:#f0c36d;color:#8a5a00;background:#fff7e6}.cloudBtn .bdg{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#d62d20;color:#fff;font-size:12px;line-height:20px}
+.cloudBtn{white-space:nowrap}.cloudBtn.on{border-color:#9cc9e8;color:#14598e;background:#eef6fc}.cloudBtn.wait{border-color:#f0c36d;color:#8a5a00;background:#fff7e6}.cloudBtn .bdg,#btnList .bdg{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#d62d20;color:#fff;font-size:12px;line-height:20px}
 .pjSec{margin:14px 0 4px;font-size:14px;font-weight:700;color:#33434f;display:flex;align-items:center;gap:8px}.pjSec small{font-weight:400;color:var(--muted)}
 .cloudNote{border:1px solid #cfe3f2;background:#f3f9fd;border-radius:12px;padding:10px 12px;font-size:13.8px;line-height:1.5;margin:6px 0}.cloudNote.wait{border-color:#f0d9a8;background:#fffaf0}
 .pj .who{font-size:12.3px;color:var(--muted);font-weight:400}.pj .live{color:#c0570b;font-weight:700}
@@ -450,8 +452,6 @@ body.viewOnly #goHome{display:none}
           <button type="button" id="tMulti" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6V3h3M9 3h2M14 3h3v3M17 9v2M17 14v3h-3M11 17H9M6 17H3v-3M3 11V9"/></svg>여러 개 선택</button>
           <button type="button" id="tMore" aria-expanded="false" style="display:none">⋯ 더보기</button>
           <button type="button" id="tDim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5v10M18 5v10M2 10h16M5 7.5 2 10l3 2.5M15 7.5l3 2.5-3 2.5"/></svg>치수선 넣기</button>
-                    <button type="button" id="tClr" class="swb" aria-pressed="false"><span>틈 표시</span><i class="sw" aria-hidden="true"></i></button><select id="tClrV" title="기계 사이 틈을 한 번에 바꿔요 (놓은 기계도 다시 맞춰요)"><option value="20">틈 20mm</option><option value="30">틈 30mm</option><option value="40">틈 40mm</option><option value="50">틈 50mm</option><option value="custom">직접 입력…</option></select>
-          <button type="button" id="tSnap" class="swb sw-on" aria-pressed="true" title="켜면 벽·옆 장비에 붙고 틈·줄을 맞춰 줘요. 끄면 놓은 자리에 그대로 놓여요 (컴퓨터는 Alt 키를 누르고 끌면 잠깐 꺼져요)"><span>정렬 자석</span><i class="sw" aria-hidden="true"></i></button>
         </div>
         <div class="grp more" style="display:none!important"><button type="button" id="tPipe" hidden></button>
           <button type="button" id="tFront" class="swb" aria-pressed="true" title="장비·가구의 앞쪽에 작은 ▼ 표시"><span>앞 표시</span><i class="sw" aria-hidden="true"></i></button>
@@ -511,11 +511,14 @@ body.viewOnly #goHome{display:none}
       </div>
 
       <div class="pane" id="pane-eq" hidden>
-        <p class="lead">아래 목록에서 <b>넣기</b>를 누르면 도면에 놓여요. 두 번째부터는 옆에 붙어요.</p>
-        <details class="setBox"><summary>간격 설정 <small>(보통은 그대로 두세요 · 옆 20mm, 뒤 600mm)</small></summary>
+        <p class="lead" id="eqLead">아래 목록에서 <b>넣기</b>를 누르면 도면에 놓여요. 두 번째부터는 옆에 붙어요.</p>
+        <details class="setBox"><summary>간격 설정 <small>(옆 20mm · 뒤 600mm · 틈 표시 · 정렬 자석)</small></summary>
         <div class="clrbox">
           <div class="clrRow"><b>장비 사이 틈</b><div class="chips clrChips" id="clrChips"><button type="button" class="chip" data-gap="20">20</button><button type="button" class="chip" data-gap="30">30</button></div><input id="clrIn" inputmode="numeric" autocomplete="off" placeholder="직접" aria-label="장비 사이 틈 직접 입력 (mm)"><span class="mm">mm</span></div>
           <p class="clrNote">최소 20mm · 장비를 놓을 때 벽·옆 장비와 이만큼 띄워요</p>
+          <div class="clrRow setSw"><button type="button" id="tClr" class="swb" aria-pressed="false"><span>틈 표시</span><i class="sw" aria-hidden="true"></i></button><select id="tClrV" hidden title="기계 사이 틈을 한 번에 바꿔요 (놓은 기계도 다시 맞춰요)"><option value="20">틈 20mm</option><option value="30">틈 30mm</option><option value="40">틈 40mm</option><option value="50">틈 50mm</option><option value="custom">직접 입력…</option></select>
+          <button type="button" id="tSnap" class="swb sw-on" aria-pressed="true" title="켜면 벽·옆 장비에 붙고 틈·줄을 맞춰 줘요. 끄면 놓은 자리에 그대로 놓여요 (컴퓨터는 Alt 키를 누르고 끌면 잠깐 꺼져요)"><span>정렬 자석</span><i class="sw" aria-hidden="true"></i></button></div>
+          <p class="clrNote">틈 표시: 위 기준과 <b>다른</b> 틈만 도면에 숫자로 보여요</p>
           <div class="clrRow bkRow"><label class="check" style="margin:0"><input type="checkbox" id="bkOn"> <b>기계 뒤 기계실 공간</b></label><span class="mm">최소</span><input id="bkIn" inputmode="numeric" autocomplete="off" aria-label="기계 뒤 공간 (mm)"><span class="mm">mm</span></div>
         </div></details>
         <label for="q">찾기</label>
@@ -523,7 +526,6 @@ body.viewOnly #goHome{display:none}
         <div class="chips" id="catChips" style="margin-top:8px"></div>
         
         <div class="list" id="eqList"></div>
-        <button type="button" class="primary nextBtn stick" id="eqProp">⭐ 다 놓았으면 제안서 만들기</button>
         <div class="btns" style="margin-top:10px"><button type="button" class="small danger" data-clr="items">놓은 장비 전부 지우기</button></div>
         <details id="customBox">
           <summary>찾는 게 없나요? 직접 만들기</summary>
@@ -1167,7 +1169,7 @@ function clrMarks(k,G,ui){
   var cand=S.items.filter(function(i){return (i.k==='eq'||i.k==='fx'||i.k==='blk')&&i.shape!=='circle'&&i.shape!=='tset'}), o='', fs=80*k, col='#c25b00';
   function lab(x,y,t){return '<text x="'+x+'" y="'+(y+fs*0.36)+'" text-anchor="middle" font-size="'+fs+'" font-weight="600" fill="'+col+'" stroke="#fff" stroke-width="'+(fs*0.25)+'" stroke-linejoin="round" paint-order="stroke" font-family=\''+FONT+'\'>'+t+'</text>'}
   function mark(key,x1,y1,x2,y2,lx,ly,t){
-    if(hidden(key)) return '';
+    if(hidden(key)||Math.abs(parseFloat(t)-c)<1) return '';
     var inner='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+(9*k)+'"/>'+lab(lx,ly,t);
     if(!ui) return inner; autoSeen[key]=1;
     var tw=estW(t,fs,false), bw=Math.max(tw+60*k,24/view.sc), bh=Math.max(fs+50*k,20/view.sc);
@@ -3027,6 +3029,7 @@ function lockUi(){
   if(roDoc){ clearTimeout(saveTimer); saveTimer=null; clearTimeout(CL.saveT); CL.dirty=false; }
   document.body.classList.toggle('roDoc',roDoc); $('#projName').readOnly=roDoc||viewOnly;
   b.hidden=!m; $('#lockCopy').hidden=!roDoc; b.className=roDoc?'ro':'';
+  var ss=$('#saveSt'); if(ss&&/^c_/.test(curId)&&/새 도면|자동 저장 켜짐/.test(ss.textContent)){ ss.className='ok'; ss.textContent='☁ 함께 저장됨'; ss.title='함께 쓰는 사람 모두에게 저장돼요'; }
   if(m){ var shared=m.share==='all', who=(m.createdBy&&m.createdBy.name)||'다른 사람';
     b.textContent=roDoc?'🔒 '+who+'님 도면 · 보기만':shared?'👥 같이 수정':'🔒 나만 수정';
     b.title=canManage(m)?'누르면 「나만 수정」과 「같이 수정」을 바꿔요':shared?'만든 사람이 같이 고칠 수 있게 열어 둔 도면이에요':'만든 사람만 고칠 수 있어요';
@@ -3177,11 +3180,12 @@ $('#home').addEventListener('click',function(e){
 });
 $('#hmAuth').addEventListener('submit',function(e){ e.preventDefault(); saveName($('#hmName').value) });
 function cloudUi(){
+  var bl=$('#btnList'); if(bl) bl.innerHTML='📂 도면 목록'+(CL.status==='approved'&&CL.pending.length?'<span class="bdg">승인 '+CL.pending.length+'</span>':'');
   if(Q.d) qDraw(); hmAuth(); qWho(); qRender();
   var b=$('#cloudBtn'); if(!b) return; if(!cloudHost()||viewOnly){b.hidden=true;return} b.hidden=false; b.className='cloudBtn';
   if(!CL.user&&!CL.ready){ b.textContent='☁ 확인 중…'; b.title='로그인 상태를 확인하고 있어요'; }
   else if(!CL.user){ b.textContent='☁ 로그인 안 됨'; b.title='누르면 첫 화면에서 로그인할 수 있어요'; }
-  else if(CL.status==='approved'){ b.classList.add('on'); b.innerHTML='☁ '+esc(meOf().name)+(CL.pending.length?'<span class="bdg">승인 '+CL.pending.length+'</span>':''); b.title='함께 쓰는 도면 목록 보기'; }
+  else if(CL.status==='approved'){ b.hidden=true; b.classList.add('on'); b.innerHTML='☁ '+esc(meOf().name)+(CL.pending.length?'<span class="bdg">승인 '+CL.pending.length+'</span>':''); b.title='함께 쓰는 도면 목록 보기'; }
   else { b.classList.add('wait'); b.textContent=CL.status==='rejected'?'☁ 승인 안 됨':'⏳ 승인 기다리는 중'; b.title='관리자가 승인하면 함께 쓰는 목록이 보여요'; }
 }
 $('#cloudBtn').addEventListener('click',function(){ if(!CL.ready) return; if(!CL.user) goHome(); else openPjDlg(); });
@@ -4645,7 +4649,6 @@ function saveProposal(){
 }
 
 document.addEventListener('click',function(e){var b=e.target.closest('.nextBtn');if(b&&b.hasAttribute('data-go'))setTab(b.getAttribute('data-go'))});
-$('#eqProp').addEventListener('click',function(){makeProposal()});
 $('#propSave').addEventListener('click',saveProposal);
 $('#propClose').addEventListener('click',function(){$('#prop').hidden=true;$('#propBody').innerHTML='';propPages=null});
 $('#v3Prop').addEventListener('click',function(){close3();makeProposal()});
@@ -4885,6 +4888,7 @@ window.addEventListener('popstate',function(){ if(!/^#v=/.test(location.hash)) r
   $('#sbTipX').addEventListener('click',function(){$('#sbTip').hidden=true;lsSet('ewl.sbtip',1)});
   if(!(window.claude&&window.claude.use)){ var skb=$('#skBox'); if(skb) skb.hidden=true; }
   (function(){var ss=$('#saveSt'); if(ss){ss.className='ok';ss.textContent='✓ 자동 저장 켜짐';ss.title='바꿀 때마다 이 기기에 바로 저장돼요. 창이 닫혀도 다시 열면 그대로 있어요.'}})();
+  (function(){ var n=(lsGet('ewl.visits',0)|0)+1; lsSet('ewl.visits',n); if(n>3){ document.body.classList.add('seen') } })();
   curSnap=ser(); route(routeOf()); renderCatChips(); renderList(); syncRoomUI(); resize(); afterLoad(true); refreshButtons(); renderProjects();
   setTimeout(function(){resize();fitView();render()},60);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){resize();render()});
