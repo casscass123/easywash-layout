@@ -1311,7 +1311,7 @@ function sceneSVG(k,ui){
       out+='<g pointer-events="none">'+dimLine(ax,ay,ax+v.x*b.L,ay+v.y*b.L,fmt(b.L),k,{col:'#7a4fb0'})+'</g>'; });
   }
   var order={blk:0,eq:1,fx:1,door:2,win:2,text:3};
-  S.items.slice().sort(function(a,b){return (isBase(a)?0.5:order[a.k])-(isBase(b)?0.5:order[b.k])}).forEach(function(it){out+=itemSVG(it,k,ui,G)});
+  S.items.slice().sort(function(a,b){var oa=isBase(a)?0.5:isPost(a)?1.5:order[a.k], ob=isBase(b)?0.5:isPost(b)?1.5:order[b.k]; return oa-ob}).forEach(function(it){out+=itemSVG(it,k,ui,G)});
   out+=blkDims(G,k,ui)+clrMarks(k,G,ui);
   if(ui&&!tool) out+=autoDoorSVG();
   if(ui) out+=clashSVG(G);
