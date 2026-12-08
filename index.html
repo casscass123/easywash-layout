@@ -1004,7 +1004,7 @@ function zoneDoorW(it){var dw=(it.doorW>=0&&it.doorW!=='')?+it.doorW:(it.zone===
 function zoneSVG(it,w,d,rot,k,ui){
   var o='', INK='#2a3742', t=100, fs=Math.min(150*Math.max(k,1),w*0.2,d*0.22);
   if(it.col){ var sh=it.round?'<ellipse cx="0" cy="0" rx="'+(w/2)+'" ry="'+(d/2)+'"':'<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'"';
-    o+=sh+' fill="#9aa3aa" stroke="'+INK+'" stroke-width="14"/>'; var a=it.round?0.35:0.5; o+='<path d="M'+(-w*a)+' '+(-d*a)+'L'+(w*a)+' '+(d*a)+'M'+(w*a)+' '+(-d*a)+'L'+(-w*a)+' '+(d*a)+'" stroke="'+INK+'" stroke-width="8" fill="none"/>';
+    o+=sh+' fill="#6b747c" stroke="'+INK+'" stroke-width="14"/>'; var a=it.round?0.35:0.5; o+='<path d="M'+(-w*a)+' '+(-d*a)+'L'+(w*a)+' '+(d*a)+'M'+(w*a)+' '+(-d*a)+'L'+(-w*a)+' '+(d*a)+'" stroke="#e6eaed" stroke-width="8" fill="none"/>';
     var cf=Math.min(110*Math.max(k,1),w*0.32); if(cf*view.sc>7||!ui) o+='<text transform="rotate('+(-rot)+')" y="'+(d/2+cf*1.25)+'" font-size="'+cf+'" text-anchor="middle" fill="#111" font-family=\''+FONT+'\'>기둥</text>';
     return o; }
   var dw=zoneDoorW(it), fl=it.zone==='toilet'?'#eef2f4':'#f6f4ef';
