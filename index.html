@@ -770,7 +770,7 @@ function autosave(){
   saveTimer=setTimeout(function(){
     saveTimer=null; var p=lsGet('ewl.projects',{});
     if(!p[curId]&&!hasContent()) return;
-    p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S};
+    p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),base:(/^c_/.test(curId)&&CL.lastApplied)||0,data:S};
     var ok=lsSet('ewl.projects',p); lsSet('ewl.cur',curId);
     saveState(ok);
     if(cloudReady()&&!/^c_/.test(curId)&&hasContent()) cloudAdopt(); else { renderProjects(); cloudSchedule(); }
