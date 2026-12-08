@@ -973,7 +973,7 @@ function itemLayout(it,vw,vh,k){
   var fs0=114*k, base=[];
   var nums=fmt(it.w)+' * '+fmt(it.d)+' * '+(it.h?fmt(it.h):'?');
   var variants=[];
-  if(it.lines){variants=[it.lines.slice(),[it.title]];}
+  if(it.lines){var le=it.elec?'전기용량 : '+it.elec:null; variants=[it.lines.concat(le?[le]:[]),it.lines.slice()]; if(le) variants.push([it.title,le]); variants.push([it.title]);}
   else if(it.k==='eq'&&it.model){
     var e=it.elec?'전기용량 : '+it.elec:null;
     variants=[[it.title,it.model+'|b',nums+'|n','|l',e],[it.title,it.model+'|b',nums+'|n','|l'],[it.model+'|b',nums+'|n','|l'],[it.model+'|b',nums+'|n'],[it.model+'|b']];
@@ -1056,7 +1056,8 @@ function itemSVG(it,k,ui,G){
   if(it.k==='blk'&&(it.zone||it.col)) return g+zoneSVG(it,w,d,rot,k,ui)+'</g>';
   if(isBase(it)){ var cm=function(v){return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}, bt='콘크리트(w*d*h) '+cm(it.w)+'*'+cm(it.d)+'*'+cm(it.h||200), bfs=Math.min(150*Math.max(k,1),d*0.16,0.9*w/Math.max(1,estW(bt,1,false)));
     out=g+'<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'" fill="#b9bcbf" stroke="#5f666c" stroke-width="10"/>';
-    if(bfs*view.sc>5||!ui) out+='<g transform="translate(0 '+(-d/2+bfs*1.1)+') rotate('+(-rot)+')"><text y="'+(bfs*0.35)+'" font-size="'+bfs+'" text-anchor="middle" fill="#4a5056" font-family=\''+FONT+'\'>'+bt+'</text></g>';
+    var blk='bl:'+it.id, bly=-d/2+bfs*1.1+dpos(blk), blw=estW(bt,1,false)*bfs;
+    if(!S.hid[blk]&&(bfs*view.sc>5||!ui)) out+='<g data-t="a" data-id="'+blk+'" transform="translate(0 '+bly+') rotate('+(-rot)+')">'+(ui&&selA(blk)?'<rect x="'+(-blw/2-40)+'" y="'+(-bfs*0.75)+'" width="'+(blw+80)+'" height="'+(bfs*1.5)+'" rx="'+(30*k)+'" fill="'+ACC+'" opacity=".25"/>':'')+'<text y="'+(bfs*0.35)+'" font-size="'+bfs+'" text-anchor="middle" fill="#4a5056" font-family=\''+FONT+'\'>'+bt+'</text>'+(ui?'<rect x="'+(-blw/2-40)+'" y="'+(-bfs*0.75)+'" width="'+(blw+80)+'" height="'+(bfs*1.5)+'" fill="transparent"/>':'')+'</g>';
     var bc=colClip(it); if(bc) return out.replace(g,g+bc.def+'<g clip-path="url(#'+bc.id+')">')+'</g></g>';
     return out+'</g>'; }
   if(G&&G.pts.length&&it.k!=='blk'){
@@ -1845,6 +1846,7 @@ function movKey(h){
   if(h.t==='w') return 'w:'+h.id;
   if(h.t==='g'){var g=lastGaps[+h.id];return g?gapKey(g):null}
   if(h.t==='a'&&/^(w|o|bw|bd|g):/.test(h.id)) return h.id;
+  if(h.t==='a'&&/^bl:/.test(h.id)){var bi=getItem(h.id.slice(3)); if(!bi) return null; var br=(bi.rot||0)*Math.PI/180; dimNorm[h.id]={x:-Math.sin(br),y:Math.cos(br)}; return h.id}
   return null;
 }
 function nearC(v,list,pt){var thr=(pt==='touch'?20:11)/view.sc,best=null;list.forEach(function(c){if(Math.abs(c-v)<thr&&(best===null||Math.abs(c-v)<Math.abs(best-v)))best=c});return best}
@@ -2015,7 +2017,7 @@ function endTool(){tool=null;toolPts=[];magFx=[];$('#hintBack').hidden=true;$('#
 
 /* ---------- 선택 막대 ---------- */
 function select(s){ if(memoId&&!(s&&s.id===memoId)) closeMemo(); if(gapId&&!(s&&(s.id===gapId||s.t==='a'))) closeGaps(); sel=s; if(!s||s.t!=='a') closeWallEdit(); render(); updSel(); renderEdit(); }
-function autoName(k){var p=k.split(':')[0];return p==='w'?'벽 치수':p==='o'?'전체 치수':p==='g'?'간격 치수':p==='iw'?'장비 가로 치수':(p==='bw'||p==='bd')?'막힌 공간 치수':'띄움 숫자'}
+function autoName(k){var p=k.split(':')[0];return p==='w'?'벽 치수':p==='o'?'전체 치수':p==='g'?'간격 치수':p==='iw'?'장비 가로 치수':(p==='bw'||p==='bd')?'막힌 공간 치수':p==='bl'?'콘크리트 글자 (끌어서 위아래로 옮겨요)':'띄움 숫자'}
 function hideAllLike(key){
   var p=key.split(':')[0], grp=(p==='bw'||p==='bd')?['bw','bd']:(p==='c'||p==='cw')?['c','cw']:[p], n=0;
   Object.keys(autoSeen).forEach(function(k){ if(grp.indexOf(k.split(':')[0])>=0&&!S.hid[k]){S.hid[k]=1;n++} });
@@ -2043,7 +2045,7 @@ function updSel(){
   } else if(sel.t==='c'){
     h+='<span class="nm keep">점 '+(sel.id+1)+'</span>'+B('cut','귀퉁이 자르기')+B('del','점 지우기','danger')+'<span class="nm">끌면 점이 움직여요</span>';
   } else if(sel.t==='a'){
-    h+='<span class="nm keep">'+autoName(sel.id)+'</span>'+(S.dpos[sel.id]!==undefined?B('home','위치 처음대로'):'')+B('del','치수선 지우기','danger')+B('delall','이런 치수 모두 지우기','danger')+B('none','닫기')+(/^cw?:/.test(sel.id)?'':'<span class="nm">끌면 옮겨져요</span>');
+    h+='<span class="nm keep">'+autoName(sel.id)+'</span>'+(S.dpos[sel.id]!==undefined?B('home','위치 처음대로'):'')+(/^bl:/.test(sel.id)?B('del','글자 지우기','danger'):B('del','치수선 지우기','danger')+B('delall','이런 치수 모두 지우기','danger'))+B('none','닫기')+(/^cw?:/.test(sel.id)?'':'<span class="nm">끌면 옮겨져요</span>');
   } else h+='<span class="nm keep">'+(sel.t==='d'?'치수선':'배관선')+'</span>'+B('del',(sel.t==='d'?'치수선':'배관선')+' 지우기','danger')+(sel.t==='d'?'<span class="nm">눌러서 숫자 고치기 · 끌어서 옮기기</span>':'');
   bar.innerHTML=h; bar.style.display='flex'; placeSelbar();
 }
