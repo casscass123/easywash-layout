@@ -782,7 +782,7 @@ function saveState(ok){ var el=$('#saveSt'); if(!el) return; var d=new Date(), h
   el.className=ok?'ok':'bad'; el.textContent=ok?'✓ 자동 저장됨 '+hm:'⚠ 저장 안 됨';
   el.title=ok?'바꿀 때마다 이 기기에 바로 저장돼요. 창이 닫혀도 다시 열면 그대로 있어요.':'이 기기 저장 공간이 모자라요. 「저장하기 → 도면 파일로 저장」으로 꼭 파일을 받아 두세요.';
   if(!ok&&!saveWarned){ saveWarned=true; toast('⚠ 이 기기에 저장이 안 돼요. 「저장하기 → 도면 파일로 저장」으로 파일을 받아 두세요',6000); } }
-function saveNow(){ if(viewOnly||roDoc||!saveTimer) return; clearTimeout(saveTimer); saveTimer=null; var p=lsGet('ewl.projects',{}); if(!p[curId]&&!hasContent()) return; p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S}; saveState(lsSet('ewl.projects',p)); lsSet('ewl.cur',curId); cloudSchedule(); }
+function saveNow(){ if(viewOnly||roDoc||!saveTimer) return; clearTimeout(saveTimer); saveTimer=null; var p=lsGet('ewl.projects',{}); if(!p[curId]&&!hasContent()) return; p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),base:(/^c_/.test(curId)&&CL.lastApplied)||0,data:S}; saveState(lsSet('ewl.projects',p)); lsSet('ewl.cur',curId); cloudSchedule(); }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') saveNow(); });
 window.addEventListener('pagehide',saveNow);
 function renderProjects(){
@@ -3083,14 +3083,14 @@ function cloudFlush(){ clearTimeout(CL.saveT); if(roDoc){CL.dirty=false;return} 
 function cloudSaved(st){ var el=$('#saveSt'); if(!el||!/^c_/.test(curId)) return; var d=new Date(), hm=d.getHours()+':'+('0'+d.getMinutes()).slice(-2);
   el.className=st==='bad'?'bad':'ok'; el.textContent=st==='saving'?'☁ 올리는 중…':st==='ok'?'☁ 함께 저장됨 '+hm:'⚠ 공동 저장 안 됨 (이 기기엔 저장됨)';
   el.title=st==='bad'?'인터넷 연결을 확인해 주세요. 다시 연결되면 고칠 때 같이 올라가요.':'함께 쓰는 사람 모두에게 저장돼요'; }
-function cacheCur(){ var p=lsGet('ewl.projects',{}); p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S}; lsSet('ewl.projects',p); lsSet('ewl.cur',curId); }
+function cacheCur(){ var p=lsGet('ewl.projects',{}); p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),base:CL.lastApplied||0,data:S}; lsSet('ewl.projects',p); lsSet('ewl.cur',curId); }
 /* 지금 연 공동 도면을 지켜보다가 다른 사람이 고치면 바로 받아요 */
 function watchDoc(sync){
   if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null;
   if(!cloudReady()||!/^c_/.test(curId)) return; var id=curId.slice(2), mine=curId;
   CL.unDoc=CL.db.collection('drawData').doc(id).onSnapshot(function(d){
     if(curId!==mine||!d.exists||d.metadata.hasPendingWrites) return; var v=d.data(); if(!(v.at>CL.lastApplied)) return;
-    if(sync){ sync=false; if(roDoc){CL.lastApplied=0} var loc=(lsGet('ewl.projects',{})[curId]||{}).updated||0; if(!roDoc&&loc>v.at&&v.data!==JSON.stringify(S)){ CL.lastApplied=v.at; cloudSchedule(); return; } }
+    if(sync){ sync=false; if(roDoc){CL.lastApplied=0} var rec=lsGet('ewl.projects',{})[curId]||{}, loc=rec.updated||0; /* 이 기기에서 고치고 못 보낸 것만 올려요. 그 사이 클라우드가 바뀌었으면(또는 기준을 모르면) 클라우드 것을 받아요 */ if(!roDoc&&loc>v.at&&rec.base&&rec.base===v.at&&v.data!==JSON.stringify(S)){ CL.lastApplied=v.at; cloudSchedule(); return; } }
     var apply=function(){ if(curId!==mine) return; if(drag||pinch||CL.dirty){ setTimeout(apply,900); return; }
       if(v.data===JSON.stringify(S)){CL.lastApplied=v.at;return}
       CL.lastApplied=v.at; var pg=S.pg; S=JSON.parse(v.data); fixState(); if(S.pages&&S.pages[pg]!==undefined&&pg!==S.pg){} sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); cacheCur(); afterLoad(false);
