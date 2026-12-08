@@ -209,7 +209,7 @@ table.walls tr.flag td{background:var(--warn-bg)}
 .lkList{display:grid;gap:8px}#v3 .lkItem{display:flex;gap:10px;align-items:center;text-align:left;white-space:normal;padding:8px;min-height:0;border:2px solid #e3e7ea;border-radius:12px;background:#fff;color:#16252f}
 #v3 .lkItem[aria-pressed=true]{border-color:#0f7a45;background:#f0f8f3}
 .sgPosT{font-size:13px;font-weight:700;margin:4px 0 6px}.sgPosT small{font-weight:500;color:#5d6870;margin-left:4px}
-.sgPos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}#v3 .sgPos button{min-height:44px;padding:0 4px;border:2px solid #e3e7ea;border-radius:10px;background:#fff;color:#16252f;font-size:14.5px;font-weight:600}#v3 .sgPos button[aria-pressed=true]{border-color:#0f7a45;background:#f0f8f3;color:#0f5e36}
+.sgPos.sgMood{grid-template-columns:1fr 1fr}.sgPos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}#v3 .sgPos button{min-height:44px;padding:0 4px;border:2px solid #e3e7ea;border-radius:10px;background:#fff;color:#16252f;font-size:14.5px;font-weight:600}#v3 .sgPos button[aria-pressed=true]{border-color:#0f7a45;background:#f0f8f3;color:#0f5e36}
 .lkList.sgDim{opacity:.55}
 .lkSw.sgSw{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:6px 0 0}.lkSw.sgSw i{flex:0 0 22px;height:22px;margin:0 4px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}.lkSw.sgSw i strong{position:absolute;left:4px;top:3px;width:12px;height:16px;background:#2a8ad6;border-radius:1px 1px 3px 3px}.lkSw.sgSw i b{left:20px;right:auto;top:6px;width:52%;height:5px;border-radius:2px}.lkSw.sgSw i em{position:absolute;left:20px;top:14px;width:30%;height:2px;border-radius:2px;opacity:.8}.lkSw.sgSw u{display:block;height:4px;margin:2px 2px 0;border-radius:1px}.lkSw.sgSw s{display:flex;flex-direction:column;justify-content:flex-end;flex:1;margin:0 6px;border:2px solid;border-bottom:0;background:linear-gradient(160deg,#dfe9ee,#c3d3db)}.lkSw.sgSw s span{display:block;height:9px}
 .lkSw{flex:0 0 66px;height:66px;border-radius:8px;overflow:hidden;display:grid;grid-template-rows:12px 1fr 20px;border:1px solid #d5dadd}.lkSw i{display:block;position:relative}.lkSw i b{position:absolute;left:8px;right:8px;top:0;height:55%}
@@ -4680,6 +4680,7 @@ function outside3(sc,walls){
 /* 바깥 간판 (최신 매장 기준): 짙은 회색 외벽판 + 방패 로고 + EASY WASH 24 셀프빨래방, 아래 줄에 매장 이름 */
 function storeLabel3(){ var n=(S.meta.store||S.name||'').trim().replace(/^(이지워시|EASY ?WASH ?24?)\s*/i,''); if(!n||n==='예시 매장'||/도면/.test(n)) return ''; return /점$/.test(n)?n:n+'점'; }
 function tintImg3(img,col){ var c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight; var q=c.getContext('2d'); q.drawImage(img,0,0); q.globalCompositeOperation='source-in'; q.fillStyle=col; q.fillRect(0,0,c.width,c.height); return c; }
+var NIGHT3=false; /* 밤 분위기: 3D 화면에서만 (제안서 사진은 낮) */
 /* 간판 위치: 앞(기본) · 왼쪽 · 오른쪽. 왼쪽·오른쪽은 가게 앞에서 앞 벽을 바라볼 때 기준. 통창도 간판 벽을 따라가요 */
 var SIGNPOS={front:'앞',left:'왼쪽',right:'오른쪽'};
 function signPos3(){return SIGNPOS[S.meta.signPos]?S.meta.signPos:'front'}
@@ -4710,63 +4711,103 @@ function signKey3(){return SIGNS3[S.meta.signStyle]?S.meta.signStyle:'dark'}
 function blur3(src,blur,col){ var c=document.createElement('canvas'); c.width=src.width; c.height=src.height; var q=c.getContext('2d'); q.shadowColor=col; q.shadowBlur=blur; q.shadowOffsetX=src.width*2; q.drawImage(src,-src.width*2,0); return c; }
 function gradPlane3(w,h,stops,add){ var c=document.createElement('canvas'); c.width=4; c.height=128; var q=c.getContext('2d'), g=q.createLinearGradient(0,0,0,128); stops.forEach(function(s){g.addColorStop(s[0],s[1])}); q.fillStyle=g; q.fillRect(0,0,4,128);
   var m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}); return new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); }
+/* 바깥 간판 (매장 100곳 사진 기준, 2026-12-08 다시 만듦)
+   - 파란 방패(CI 16)는 간판판보다 크게, 위아래로 튀어나온 상자 간판
+   - 흰 입체 채널 글자 + 아래 작은 설명 줄, 오른쪽 끝 매장 이름
+   - 오른쪽 끝 둥근 파란 돌출 간판, 얇은 차양, 세움 배너, 인조잔디
+   - 밤이면 글자·방패가 빛나고 가게 안이 따뜻하게 밝아요 */
 function facadeSign3(sc,walls,H){
   if(S.meta.sign===false) return; var FW=walls.filter(function(w){return w.glass})[0]||signWall3(walls); if(!FW) return;
-  var key=signKey3(), st=SIGNS3[key], FA=st.fa, siding=!!st.siding, len=FW.len+WT*2, nx=FW.nx, nz=FW.nz, fh=1.0, top=0.55, dep=siding?WT+0.06:WT+0.13;
+  var key=signKey3(), st=SIGNS3[key], FA=st.fa, siding=!!st.siding, NT=!!sc.userData.night, len=FW.len+WT*2, nx=FW.nx, nz=FW.nz, fh=0.8, top=0.7, dep=siding?WT+0.05:WT+0.12;
   var G=new THREE.Group(); G.position.set(FW.mx,0,FW.mz); G.rotation.y=Math.atan2(nx,nz); sc.add(G);
   /* 이 안에서는 x=벽을 따라, z=바깥쪽 */
   var box=function(w,h,d,m,x,y,z){ var o=box3(w,h,d,m,x,y,z); o.castShadow=o.receiveShadow=true; G.add(o); return o; };
   var lit=function(col,k){ var m=lam3(col); if(m.emissive) m.emissive=new THREE.Color(col).multiplyScalar(k||0.3); return m; };
-  /* 위 건물 외벽: 판형은 밝은 외장재, 외벽형은 가로 줄 회색 외장 패널 */
-  var wc=document.createElement('canvas'); wc.width=512; wc.height=512; var wq=wc.getContext('2d'), wcol=new THREE.Color(FA.wall);
-  wq.fillStyle='#'+wcol.getHexString(); wq.fillRect(0,0,512,512);
-  if(siding){ for(var y=0;y<512;y+=32){ wq.fillStyle='rgba(0,0,0,.22)'; wq.fillRect(0,y,512,3); wq.fillStyle='rgba(255,255,255,.08)'; wq.fillRect(0,y+3,512,2); } }
-  else { for(var y2=0;y2<512;y2+=64){ wq.fillStyle='rgba(0,0,0,.06)'; wq.fillRect(0,y2,512,2); for(var x2=(y2/64)%2?0:128;x2<512;x2+=256){ wq.fillRect(x2,y2,2,64); } } }
-  var wt=new THREE.CanvasTexture(wc); wt.wrapS=wt.wrapT=THREE.RepeatWrapping; var wallH=siding?fh+top:top; wt.repeat.set(len/(siding?2:1.6),wallH/(siding?2:1.6));
-  var wm=lit(0xffffff,0.28); wm.map=wt; box(len+0.1,wallH,WT+0.05,wm,0,H+(siding?0:fh)+wallH/2,(WT+0.05)/2);
-  /* 간판판 (진회색 판형만): 판 + 위아래 얇은 테 */
-  if(!siding){ var bm=lit(new THREE.Color(st.board).getHex(),0.18), tm=lam3(FA.trim);
-    box(len,fh,dep,bm,0,H+fh/2,dep/2); box(len+0.02,0.03,dep+0.012,tm,0,H+fh-0.015,(dep+0.012)/2); box(len+0.02,0.03,dep+0.012,tm,0,H+0.015,(dep+0.012)/2); }
-  /* 글자·로고 그림: 판 높이에 맞춰 크게, 실제 간판 비율 (방패 ≈ 판 높이 70%, 영문 글자 ≈ 34%) */
-  var cw=Math.min(4096,Math.round(len*460)), chh=Math.round(cw*fh/len), pxm=cw/len, mk=function(){var c=document.createElement('canvas'); c.width=cw; c.height=chh; return c;};
-  var sh=0.72*fh*pxm, shw=signShield.naturalWidth?sh*signShield.naturalWidth/signShield.naturalHeight:0, th=0.34*fh*pxm, sub=0.105*fh*pxm;
-  var lq=mk().getContext('2d'), enW=logoEn.naturalWidth?th*logoEn.naturalWidth/logoEn.naturalHeight:th*5.2, kf=function(h){return '800 '+(h|0)+'px '+FONT}; lq.font=kf(th*0.98); var korW=lq.measureText('셀프빨래방').width;
-  var gap=th*0.36, sp=th*0.26, total=shw+gap+enW+sp+korW, k=Math.min(1,cw*0.86/total); sh*=k; shw*=k; th*=k; sub*=k; enW*=k; korW*=k; gap*=k; sp*=k; total*=k;
-  var x0=(cw-total)/2, sy0=(chh-sh)/2, tx=x0+shw+gap, blockH=th+sub*1.9, ty=(chh-blockH)/2-chh*0.01;
-  var drawText=function(q,col,subCol){
-    if(logoEn.naturalWidth) q.drawImage(tintImg3(logoEn,col),tx,ty,enW,th);
-    q.fillStyle=col; q.font=kf(th*0.98); q.textBaseline='bottom'; q.textAlign='left'; q.fillText('셀프빨래방',tx+enW+sp,ty+th*1.02);
-    if(subCol){ var right=tx+enW+sp+korW, nm=storeLabel3(), nw=0, sy=ty+th+sub*1.25; q.fillStyle=subCol; q.textBaseline='middle';
-      if(nm){ q.font='600 '+(sub*0.78|0)+'px '+FONT; nw=Math.min(q.measureText(nm).width,(right-tx)*0.3); q.textAlign='right'; q.fillText(nm,right,sy,nw); }
-      q.textAlign='left'; q.font='700 '+(sub|0)+'px '+FONT; q.fillText('이지워시  프리미엄   SELF LAUNDRY',tx,sy,right-tx-(nw?nw+sub*1.4:0)); } };
-  var plane=function(canvas,z,cut,op){ var t=new THREE.CanvasTexture(canvas); t.anisotropy=8; var m=new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:cut?0.4:0.01,depthWrite:!!cut,opacity:op||1}); var o=new THREE.Mesh(new THREE.PlaneGeometry(len,fh),m); o.position.set(0,H+fh/2,z); G.add(o); return o; };
-  /* 흰 입체 글자: 앞면 + 옆면(밝은 회색) 여러 겹 */
-  var face=mk(), fq=face.getContext('2d'); drawText(fq,st.text,st.sub);
-  var side=mk(), sq=side.getContext('2d'); drawText(sq,st.side,null);
-  var lz=dep+0.004; for(var i=0;i<7;i++) plane(side,lz+0.006*i,true); plane(face,lz+0.045,true);
-  /* 파란 방패: 글자보다 더 튀어나온 상자 간판 (공식 CI 16번 그대로) */
-  if(shw){ var shc=mk(), shq=shc.getContext('2d'); shq.drawImage(signShield,x0,sy0,shw,sh);
-    var ssd=mk(), ssq=ssd.getContext('2d'); ssq.drawImage(signShield,x0,sy0,shw,sh); ssq.globalCompositeOperation='source-in'; ssq.fillStyle='#1b5e98'; ssq.fillRect(0,0,cw,chh);
-    for(var j2=0;j2<10;j2++) plane(ssd,lz+0.006*j2,true); plane(shc,lz+0.066,true); }
-  /* 차양: 얇은 진회색 + 오른쪽 끝 EASY WASH 24 + 아래 조명 줄 */
-  var am=phong3(st.canopy,30,0x333333), cz=0.34; box(len+0.04,0.07,cz,am,0,H-0.035,WT+cz/2);
-  var ac=document.createElement('canvas'); ac.width=512; ac.height=64; var aq=ac.getContext('2d'); aq.fillStyle=FA.canopyTx; aq.font='700 38px '+FONT; aq.textBaseline='middle'; aq.textAlign='right'; aq.fillText('EASY WASH 24',504,34);
-  var an=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.075),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ac),transparent:true,depthWrite:false})); an.position.set(len/2-0.45,H-0.035,WT+cz+0.002); G.add(an);
-  box(len-0.2,0.01,0.03,new THREE.MeshBasicMaterial({color:0xfff0cf}),0,H-0.074,WT+cz-0.05);
-  /* 양끝 기둥 */
+  var cv=function(w,h){ var c=document.createElement('canvas'); c.width=Math.max(2,Math.round(w)); c.height=Math.max(2,Math.round(h)); return c; };
+  var tex=function(c){ var t=new THREE.CanvasTexture(c); t.anisotropy=8; return t; };
+  var flat=function(c,w,h,x,y,z,o){ o=o||{}; var m=new THREE.MeshBasicMaterial({map:tex(c),transparent:true,alphaTest:o.add?0:(o.cut===false?0.01:0.4),depthWrite:!o.add&&o.cut!==false,opacity:o.op||1,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,side:o.two?THREE.DoubleSide:THREE.FrontSide});
+    var me=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); me.position.set(x,y,z); if(o.ry) me.rotation.y=o.ry; G.add(me); return me; };
+  var tint=function(c,col){ var t=cv(c.width,c.height), q=t.getContext('2d'); q.drawImage(c,0,0); q.globalCompositeOperation='source-in'; q.fillStyle=col; q.fillRect(0,0,t.width,t.height); return t; };
+  /* 입체: 옆면 그림을 얇게 여러 겹 + 앞면 */
+  var solid=function(face,sideCol,w,h,x,y,z0,d,n){ var sd=tint(face,sideCol); for(var i=0;i<n;i++) flat(sd,w,h,x,y,z0+d*i/n); flat(face,w,h,x,y,z0+d); };
+  /* 1) 위 건물 외벽 */
+  var wc=cv(512,512), wq=wc.getContext('2d'); wq.fillStyle='#'+new THREE.Color(FA.wall).getHexString(); wq.fillRect(0,0,512,512);
+  if(siding){ for(var y=0;y<512;y+=32){ wq.fillStyle='rgba(0,0,0,.24)'; wq.fillRect(0,y,512,3); wq.fillStyle='rgba(255,255,255,.07)'; wq.fillRect(0,y+3,512,2); } }
+  else { for(var y2=0;y2<512;y2+=64){ wq.fillStyle='rgba(0,0,0,.07)'; wq.fillRect(0,y2,512,2); for(var x2=(y2/64)%2?0:128;x2<512;x2+=256) wq.fillRect(x2,y2,2,64); } }
+  var wt=tex(wc); wt.wrapS=wt.wrapT=THREE.RepeatWrapping; var wallH=siding?fh+top:top; wt.repeat.set(len/(siding?2:1.6),wallH/(siding?2:1.6));
+  var wm=lit(0xffffff,NT?0.05:0.26); wm.map=wt; box(len+0.1,wallH,WT+0.05,wm,0,H+(siding?0:fh)+wallH/2,(WT+0.05)/2);
+  /* 2) 간판판 (판형): 판 + 위아래 테 + 아래 그림자 줄 */
+  if(!siding){ var bm=lit(new THREE.Color(st.board).getHex(),NT?0.02:0.16), tm=phong3(FA.trim,60,0x444444);
+    box(len,fh,dep,bm,0,H+fh/2,dep/2); box(len+0.02,0.035,dep+0.014,tm,0,H+fh-0.0175,(dep+0.014)/2); box(len+0.02,0.035,dep+0.014,tm,0,H+0.0175,(dep+0.014)/2); }
+  /* 3) 글자·방패 크기 (실제 간판 비율) */
+  var shH=fh*1.22, shW=signShield.naturalWidth?shH*signShield.naturalWidth/signShield.naturalHeight:shH*1.4, th=fh*0.4, subH=fh*0.105;
+  var enA=logoEn.naturalWidth?logoEn.naturalWidth/logoEn.naturalHeight:5.2, mq=cv(8,8).getContext('2d'); mq.font='800 100px '+FONT; var korA=mq.measureText('셀프빨래방').width/100;
+  var enW=th*enA, korW=th*0.98*korA, gap=th*0.42, sp=th*0.3, total=shW+gap+enW+sp+korW, k=Math.min(1,len*0.88/total); shH*=k; shW*=k; th*=k; subH*=k; enW*=k; korW*=k; gap*=k; sp*=k; total*=k;
+  var xL=-total/2, cy=H+fh*0.5, zF=dep+0.005;
+  /* 글자 그림 (글자 영역만, 고해상도) */
+  var tw=enW+sp+korW, txW=tw+0.1, txH=th+subH*2.4, ppm=Math.min(900,4000/txW), tc=cv(txW*ppm,txH*ppm), tq=tc.getContext('2d'), P2=function(m){return m*ppm};
+  if(logoEn.naturalWidth) tq.drawImage(tintImg3(logoEn,'#ffffff'),P2(0.05),0,P2(enW),P2(th));
+  tq.fillStyle='#ffffff'; tq.font='800 '+(P2(th)*0.98|0)+'px '+FONT; tq.textBaseline='bottom'; tq.textAlign='left'; tq.fillText('셀프빨래방',P2(0.05+enW+sp),P2(th)*1.02);
+  var sc2=cv(tc.width,tc.height), sq2=sc2.getContext('2d'), right=P2(0.05+tw), nm=storeLabel3(), nw=0, sy=P2(th+subH*1.35); sq2.fillStyle=st.sub; sq2.textBaseline='middle';
+  if(nm){ sq2.font='600 '+(P2(subH)*0.8|0)+'px '+FONT; nw=Math.min(sq2.measureText(nm).width,(right-P2(0.05))*0.3); sq2.textAlign='right'; sq2.fillText(nm,right,sy,nw); }
+  sq2.textAlign='left'; sq2.font='700 '+(P2(subH)|0)+'px '+FONT; sq2.fillText('이지워시  프리미엄   SELF LAUNDRY',P2(0.05),sy,right-P2(0.05)-(nw?nw+P2(subH)*1.4:0));
+  var txX=xL+shW+gap-0.05+txW/2, txY=cy+txH/2-th*1.02-0.01+0.02;
+  /* 흰 채널 글자: 은색 옆면 12겹, 설명 줄은 판에 붙은 얇은 글자 */
+  solid(tc,'#b9c0c7',txW,txH,txX,txY,zF,0.05,12); flat(sc2,txW,txH,txX,txY,zF+0.004);
+  /* 파란 방패 상자 간판: 진한 파랑 옆면 14겹 + 앞면, 판보다 더 튀어나옴 */
+  var shc=cv(shW*600,shH*600); if(signShield.naturalWidth) shc.getContext('2d').drawImage(signShield,0,0,shc.width,shc.height);
+  var shX=xL+shW/2, shY=cy+fh*0.03; solid(shc,'#165a98',shW,shH,shX,shY,zF,0.085,14);
+  /* 밤: 글자·방패 번짐 빛 */
+  if(NT){ var hb=Math.max(8,ppm*0.06|0); flat(blur3(tc,hb,'rgba(255,255,255,1)'),txW,txH,txX,txY,zF+0.002,{add:true,op:0.85}); flat(blur3(tc,hb,'rgba(255,255,255,1)'),txW,txH,txX,txY,zF+0.0025,{add:true,op:0.6});
+    flat(blur3(tc,hb*3,'rgba(200,225,255,1)'),txW*1.03,txH*1.12,txX,txY,zF+0.001,{add:true,op:0.55});
+    flat(blur3(shc,46,'rgba(70,160,255,1)'),shW*1.25,shH*1.25,shX,shY,zF+0.002,{add:true,op:0.9}); flat(blur3(shc,90,'rgba(60,140,255,1)'),shW*1.5,shH*1.5,shX,shY,zF+0.001,{add:true,op:0.6}); }
+  /* 4) 오른쪽 끝 둥근 파란 돌출 간판 (양면) */
+  var rr=Math.min(0.34,fh*0.38), dc=cv(512,512), dq=dc.getContext('2d');
+  dq.fillStyle='#ffffff'; dq.beginPath(); dq.arc(256,256,254,0,Math.PI*2); dq.fill(); dq.fillStyle='#1f7fd0'; dq.beginPath(); dq.arc(256,256,238,0,Math.PI*2); dq.fill();
+  var gg=dq.createRadialGradient(200,150,20,256,256,240); gg.addColorStop(0,'rgba(255,255,255,.18)'); gg.addColorStop(1,'rgba(0,0,0,.08)'); dq.fillStyle=gg; dq.beginPath(); dq.arc(256,256,238,0,Math.PI*2); dq.fill();
+  if(signLogo.naturalWidth){ var lw=190, lh=lw*signLogo.naturalHeight/signLogo.naturalWidth; dq.drawImage(tintImg3(signLogo,'#ffffff'),256-lw/2,70,lw,lh); }
+  dq.fillStyle='#ffffff'; dq.textAlign='center'; dq.textBaseline='middle'; dq.font='800 104px '+FONT; dq.fillText('빨래방',256,300); dq.font='700 50px '+FONT; dq.fillText('24시 셀프',256,392);
+  var bx=len/2-0.04, bz=dep+0.18+rr, by=cy;
+  box(0.05,0.05,bz-rr-WT+0.02,phong3(0x2b2f33,40),bx,by+rr*0.55,WT+(bz-rr-WT)/2); box(0.05,0.05,bz-rr-WT+0.02,phong3(0x2b2f33,40),bx,by-rr*0.55,WT+(bz-rr-WT)/2);
+  var rim=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,0.07,48),phong3(0xf2f4f6,40,0x555555)); rim.rotation.z=Math.PI/2; rim.position.set(bx,by,bz); G.add(rim);
+  [1,-1].forEach(function(sg){ var d=new THREE.Mesh(new THREE.CircleGeometry(rr*0.985,48),new THREE.MeshBasicMaterial({map:tex(dc)})); d.position.set(bx+sg*0.0355,by,bz); d.rotation.y=sg*Math.PI/2; G.add(d); });
+  if(NT){ var dg=flat(blur3(dc,30,'rgba(60,150,255,1)'),rr*2.8,rr*2.8,bx+0.04,by,bz,{add:true,op:0.5,ry:Math.PI/2}); }
+  /* 5) 차양: 얇은 진회색 + 오른쪽 끝 EASY WASH 24 + 아래 조명 줄 */
+  var am=phong3(st.canopy,40,0x333333), cz=0.36; box(len+0.04,0.07,cz,am,0,H-0.035,WT+cz/2); box(len+0.04,0.1,0.02,am,0,H-0.06,WT+cz);
+  var ac=cv(512,64), aq=ac.getContext('2d'); aq.fillStyle=FA.canopyTx; aq.font='700 38px '+FONT; aq.textBaseline='middle'; aq.textAlign='right'; aq.fillText('EASY WASH 24',504,34);
+  flat(ac,0.6,0.075,len/2-0.45,H-0.06,WT+cz+0.012,{cut:false});
+  var lm=new THREE.MeshBasicMaterial({color:NT?0xffe7b5:0xfff3d8}); box(len-0.2,0.012,0.03,lm,0,H-0.112,WT+cz-0.04);
+  if(NT){ flat(gradTex3c(),len-0.2,1.2,0,H-0.7,WT+0.1,{add:true,op:0.35,cut:false});
+    var gc=cv(256,128), gq=gc.getContext('2d'), rg=gq.createRadialGradient(128,0,4,128,0,128); rg.addColorStop(0,'rgba(255,205,140,.85)'); rg.addColorStop(1,'rgba(255,205,140,0)'); gq.fillStyle=rg; gq.fillRect(0,0,256,128);
+    var spill=flat(gc,len*1.1,3.2,0,0.03,WT+1.6,{add:true,op:0.55,cut:false}); spill.rotation.x=-Math.PI/2; }
+  /* 6) 양끝 기둥 */
   var wd=FA.pillar==='wood'?woodMat3(lookOf().wood,true):phong3(FA.pillar,20,0x222222); [-1,1].forEach(function(s){ box(0.2,H-0.07,WT+0.06,wd,s*(len/2-0.06),(H-0.07)/2,(WT+0.06)/2+0.02); });
-  /* 돌계단 + 화단 */
+  /* 7) 돌계단 + 인조잔디 매트 */
   var sm=lam3(FA.step); box(len+0.1,0.07,0.42,sm,0,0.035,WT+0.21);
-  var gr=lam3(0x6f8f4e); box(len-0.3,0.012,0.14,gr,0,0.076,WT+0.3);
+  var tc2=envTex3('turf',512,512,function(q,w,h){ q.fillStyle='#4f8a34'; q.fillRect(0,0,w,h); for(var i=0;i<26000;i++){ var v=rnd3(i*1.7), u=rnd3(i*2.3+5); q.fillStyle=v>0.6?'rgba(120,180,70,.55)':v>0.3?'rgba(40,90,30,.5)':'rgba(160,205,100,.35)'; q.fillRect(rnd3(i*.7)*w,u*h,1.4,3.2); } });
+  var tt=tc2.isTexture?tc2:new THREE.CanvasTexture(tc2); tt.wrapS=tt.wrapT=THREE.RepeatWrapping; tt.repeat.set((len-0.4)/0.8,1.1/0.8);
+  var turf=new THREE.Mesh(new THREE.BoxGeometry(len-0.4,0.02,1.1),lam3(0xffffff,tt)); turf.position.set(0,0.011,WT+0.42+0.55); turf.receiveShadow=true; G.add(turf);
+  /* 8) 세움 배너 (왼쪽, 문 옆) */
+  var bn=cv(300,900), bq=bn.getContext('2d'), bgr=bq.createLinearGradient(0,0,0,900); bgr.addColorStop(0,'#2a8fe0'); bgr.addColorStop(1,'#1c6fbf'); bq.fillStyle=bgr; bq.fillRect(0,0,300,900);
+  bq.fillStyle='#ffffff'; bq.textAlign='center'; bq.textBaseline='middle'; bq.font='700 30px '+FONT; bq.fillText('가격 쉬운 빨래방',150,70); bq.font='900 70px '+FONT; bq.fillText('이지워시',150,150);
+  if(signLogo.naturalWidth){ var bw2=150, bh2=bw2*signLogo.naturalHeight/signLogo.naturalWidth; bq.drawImage(tintImg3(signLogo,'#ffffff'),75,210,bw2,bh2); }
+  ['신용카드 결제','카카오톡 알림','세제 자동 투입','운동화·패딩 세탁'].forEach(function(t,i){ var yy=440+i*100; bq.fillStyle='rgba(255,255,255,.95)'; bq.fillRect(26,yy-34,248,68); bq.fillStyle='#1c6fbf'; bq.font='800 30px '+FONT; bq.fillText(t,150,yy); });
+  bq.fillStyle='#ffffff'; bq.font='700 28px '+FONT; bq.fillText('24시 셀프빨래방',150,860);
+  var bxn=-len/2+0.6, bzn=WT+0.75; var bf=flat(bn,0.52,1.56,bxn,0.86,bzn,{cut:false}); bf.rotation.y=0.35;
+  var pole=phong3(0x9aa1a7,60,0x666666); var st1=box3(0.02,1.66,0.02,pole,bxn,0.83,bzn-0.04); st1.rotation.y=0.35; G.add(st1); var ft=box3(0.46,0.03,0.3,pole,bxn,0.015,bzn-0.08); ft.rotation.y=0.35; G.add(ft);
   FW.signWall=true; FW.signGroup=G;
 }
+/* 밤 차양 아래 빛 번짐 (위가 밝고 아래로 사라짐) */
+function gradTex3c(){ var c=document.createElement('canvas'); c.width=8; c.height=128; var q=c.getContext('2d'), g=q.createLinearGradient(0,0,0,128); g.addColorStop(0,'rgba(255,214,150,.9)'); g.addColorStop(1,'rgba(255,214,150,0)'); q.fillStyle=g; q.fillRect(0,0,8,128); return c; }
 function scene3(low){
   lowFlag=!!low; var sc=new THREE.Scene(), G=roomGeom(), P=G.pts, L=lookOf(), H=low?1.0:(+S.meta.ceiling||2600)*M, out={scene:sc,items:{},walls:[],H:H};
   var bb=bboxPts(P), cx=(bb.l+bb.r)/2*M, cz=(bb.t+bb.b)/2*M, R=Math.max(bb.r-bb.l,bb.b-bb.t)*M*0.75+1;
-  sc.add(new THREE.HemisphereLight(0xfffaf0,0xb3a58f,0.6)); sc.add(new THREE.AmbientLight(0xfff6e8,0.14));
-  var dl=new THREE.DirectionalLight(0xfff4e4,0.34); dl.position.set(cx+R*0.45,H+R*1.5,cz+R*0.7); dl.target.position.set(cx,0,cz); dl.castShadow=true;
+  var NT=!low&&NIGHT3; sc.userData.night=NT; if(NT) sc.background=new THREE.Color(0x0e141d);
+  sc.add(new THREE.HemisphereLight(NT?0xc9d6ff:0xfffaf0,NT?0x3a3530:0xb3a58f,NT?0.34:0.6)); sc.add(new THREE.AmbientLight(0xfff6e8,NT?0.08:0.14));
+  if(NT){ var pl=new THREE.PointLight(0xffd59a,1.35,R*2.8,1.2); pl.position.set(cx,H*0.85,cz); sc.add(pl); }
+  var dl=new THREE.DirectionalLight(NT?0x9fb4ff:0xfff4e4,NT?0.06:0.34); dl.position.set(cx+R*0.45,H+R*1.5,cz+R*0.7); dl.target.position.set(cx,0,cz); dl.castShadow=true;
   dl.shadow.mapSize.set(2048,2048); var c=dl.shadow.camera; c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=0.5;c.far=R*4+8; dl.shadow.bias=-0.0006; dl.shadow.radius=4; sc.add(dl); sc.add(dl.target);
-  var fill=new THREE.DirectionalLight(0xdcecff,0.16); fill.position.set(cx-R,H,cz-R*0.4); sc.add(fill);
+  var fill=new THREE.DirectionalLight(0xdcecff,NT?0.04:0.16); fill.position.set(cx-R,H,cz-R*0.4); sc.add(fill);
   var shp=new THREE.Shape(P.map(function(p){return new THREE.Vector2(p.x*M,-p.y*M)}));
   var fm=new THREE.MeshPhongMaterial({map:floorTex3(L),shininess:L.kind==='epoxy'?110:L.kind==='terrazzo'?45:35,specular:L.kind==='epoxy'?0x555555:0x1a1a1a}); if(L.kind==='epoxy'){fm.envMap=env3();fm.combine=THREE.MixOperation;fm.reflectivity=0.12} fm.userData.op=1;
   var fl=new THREE.Mesh(new THREE.ShapeGeometry(shp),fm); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl);
@@ -4774,7 +4815,7 @@ function scene3(low){
   /* 간판 벽은 실제 매장처럼 통창(검은 창틀 + 아래 시트지)으로 */
   var gw=-1; if(!low&&H>2.2&&S.meta.sign!==false){ var stubs=[]; for(var k0=0;k0<n;k0++){ var A0=P[k0],B0=P[(k0+1)%P.length], l0=Math.hypot(B0.x-A0.x,B0.y-A0.y)*M; if(l0<0.02) continue; var iv0=inwardN(G,A0,B0); stubs.push({a:A0,b:B0,nx:-iv0.x,nz:-iv0.y,len:l0,mx:(A0.x+B0.x)/2*M,mz:(A0.y+B0.y)/2*M,k:k0}); }
     var fw0=signWall3(stubs); if(fw0&&fw0.len>=1.6) gw=fw0.k; }
-  var GLS=new THREE.MeshPhongMaterial({color:0xcfe0e8,transparent:true,opacity:0.14,shininess:120,specular:0xffffff,depthWrite:false}), FRM=phong3(facade3().frame,40,0x333333);
+  var GLS=new THREE.MeshPhongMaterial({color:NT?0xffe2b4:0xcfe0e8,emissive:NT?0x2a1e10:0x000000,transparent:true,opacity:NT?0.16:0.14,shininess:120,specular:0xffffff,depthWrite:false}), FRM=phong3(facade3().frame,40,0x333333);
   for(var i=0;i<n;i++){
     var A=P[i], B=P[(i+1)%P.length], len=Math.hypot(B.x-A.x,B.y-A.y)*M; if(len<0.02) continue;
     var iv=inwardN(G,A,B), nx=-iv.x, nz=-iv.y, mx=(A.x+B.x)/2*M, mz=(A.y+B.y)/2*M, W={mx:mx,mz:mz,nx:nx,nz:nz,a:A,b:B,mats:[]};
@@ -4817,10 +4858,10 @@ function cut3(walls,cam,ghost,sc,live){
 }
 function build3(){
   if(V3.scene) free3(V3.scene);
-  var o=scene3(V3.low); V3.scene=o.scene; V3.items=o.items; V3.walls=o.walls; V3.marks=null;
+  NIGHT3=S.meta.night===true&&S.meta.sign!==false; var o; try{ o=scene3(V3.low); } finally { NIGHT3=false; } V3.scene=o.scene; V3.items=o.items; V3.walls=o.walls; V3.marks=null;
   if(V3.sel&&!getItem(V3.sel)) V3.sel=null;
   marks3(); $('#v3Page').textContent=(S.pages&&S.pages.length>1)?(S.pg+1)+'쪽':'';
-  $('#v3Look').innerHTML='<small>인테리어</small><b>'+esc(lookOf().n)+'</b>'; $('#v3Fin').innerHTML='<small>장비 설치</small><b>'+(S.meta.built===false?'단독 설치':'가벽에 매립')+'</b>'; $('#v3Decor').innerHTML='<small>소품</small><b>'+(S.meta.decor===false?'꺼짐':'켜짐')+'</b>'; $('#v3Sign').innerHTML='<small>바깥 간판</small><b>'+(S.meta.sign===false?'꺼짐':SIGNPOS[signPos3()]+' · '+SIGNS3[signKey3()].n)+'</b>'; }
+  $('#v3Look').innerHTML='<small>인테리어</small><b>'+esc(lookOf().n)+'</b>'; $('#v3Fin').innerHTML='<small>장비 설치</small><b>'+(S.meta.built===false?'단독 설치':'가벽에 매립')+'</b>'; $('#v3Decor').innerHTML='<small>소품</small><b>'+(S.meta.decor===false?'꺼짐':'켜짐')+'</b>'; $('#v3Sign').innerHTML='<small>바깥 간판</small><b>'+(S.meta.sign===false?'꺼짐':SIGNPOS[signPos3()]+(S.meta.night===true?' · 밤':''))+'</b>'; }
 /* 고른 장비: 바닥 표시와 사방 거리 */
 function text3(t){
   var c=document.createElement('canvas'), g=c.getContext('2d'); c.width=192; c.height=64;
@@ -5128,11 +5169,13 @@ function openSign(){ var box=$('#v3LookPop'), off=S.meta.sign===false, cur=off?'
   var it=function(k,n,d){return '<button type="button" class="lkItem" data-sign="'+k+'" aria-pressed="'+(k===cur)+'">'+signSw(k)+'<span class="lkTx"><b>'+esc(n)+'</b><small>'+esc(d)+'</small></span></button>'};
   box.innerHTML='<div class="lkHead"><b>바깥 간판 고르기</b><button type="button" id="lkClose" aria-label="닫기">✕</button></div><p class="lkNote">매장 외벽에 다는 간판이에요. 실제 이지워시 매장처럼 파란 방패 로고와 흰 입체 글자예요.'+(storeLabel3()?'':' 매장 이름을 적으면 간판에 나와요.')+'</p>'+
     '<div class="sgPosT">위치 <small>가게 앞에서 볼 때</small></div><div class="sgPos" role="group" aria-label="간판 위치">'+['front','left','right','off'].map(function(k){return '<button type="button" data-spos="'+k+'" aria-pressed="'+(k===pos)+'">'+(k==='off'?'끄기':SIGNPOS[k])+'</button>'}).join('')+'</div>'+
+    '<div class="sgPosT">분위기</div><div class="sgPos sgMood" role="group" aria-label="분위기">'+[['day','낮'],['night','밤 (불 켜짐)']].map(function(a){return '<button type="button" data-snight="'+a[0]+'" aria-pressed="'+((a[0]==='night')===(S.meta.night===true))+'">'+a[1]+'</button>'}).join('')+'</div>'+
     '<div class="sgPosT">모양</div><div class="lkList'+(off?' sgDim':'')+'">'+Object.keys(SIGNS3).map(function(k){return it(k,SIGNS3[k].n,SIGNDESC[k]||'')}).join('')+'</div>';
   box.hidden=false; }
 $('#v3Look').addEventListener('click',function(){var b=$('#v3LookPop'); if(!b.hidden&&b.dataset.kind==='look'){b.hidden=true;return} openLook()});
 $('#v3LookPop').addEventListener('click',function(e){ if(e.target.closest('#lkClose')){this.hidden=true;return}
   var sp=e.target.closest('[data-spos]'); if(sp){ var q=sp.getAttribute('data-spos'); if(q==='off') S.meta.sign=false; else { S.meta.sign=true; S.meta.signPos=q; } commit(); redraw3(); openSign(); toast(S.meta.sign===false?'바깥 간판을 껐어요':'간판 위치: '+SIGNPOS[signPos3()]); return }
+  var sn=e.target.closest('[data-snight]'); if(sn){ S.meta.night=sn.getAttribute('data-snight')==='night'; if(S.meta.night) S.meta.sign=S.meta.sign===false?true:S.meta.sign; commit(); redraw3(); openSign(); toast(S.meta.night?'밤 분위기: 간판 불을 켰어요':'낮 분위기로 바꿨어요'); return }
   var sg=e.target.closest('[data-sign]'); if(sg){ S.meta.sign=true; S.meta.signStyle=sg.getAttribute('data-sign'); commit(); redraw3(); openSign(); toast('간판: '+SIGNS3[signKey3()].n); return }
   var it=e.target.closest('[data-look]'); if(!it)return; S.meta.look=it.getAttribute('data-look'); commit(); redraw3(); openLook(); toast(lookOf().n+' 인테리어로 바꿨어요') });
 $('#v3Fin').addEventListener('click',function(){S.meta.built=S.meta.built===false;commit();redraw3()});
