@@ -1063,7 +1063,7 @@ function itemSVG(it,k,ui,G){
   if(isBase(it)){ var cm=function(v){return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}, bt='콘크리트(w*d*h) '+cm(it.w)+'*'+cm(it.d)+'*'+cm(it.h||200), bfs=Math.min(150*Math.max(k,1),d*0.16,0.9*w/Math.max(1,estW(bt,1,false)));
     out=g+'<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'" fill="#b9bcbf" stroke="#5f666c" stroke-width="10"/>';
     var blk='bl:'+it.id, bly=-d/2+bfs*1.1+dpos(blk), blw=estW(bt,1,false)*bfs;
-    if(!S.hid[blk]&&(bfs*view.sc>5||!ui)) out+='<g data-t="a" data-id="'+blk+'" transform="translate(0 '+bly+') rotate('+(-rot)+')">'+(ui&&selA(blk)?'<rect x="'+(-blw/2-40)+'" y="'+(-bfs*0.75)+'" width="'+(blw+80)+'" height="'+(bfs*1.5)+'" rx="'+(30*k)+'" fill="'+ACC+'" opacity=".25"/>':'')+'<text y="'+(bfs*0.35)+'" font-size="'+bfs+'" text-anchor="middle" fill="#4a5056" font-family=\''+FONT+'\'>'+bt+'</text>'+(ui?'<rect x="'+(-blw/2-40)+'" y="'+(-bfs*0.75)+'" width="'+(blw+80)+'" height="'+(bfs*1.5)+'" fill="transparent"/>':'')+'</g>';
+    if(!S.hid[blk]&&(bfs*view.sc>2.5||!ui)) out+='<g data-t="a" data-id="'+blk+'" transform="translate(0 '+bly+') rotate('+(-rot)+')">'+(ui&&selA(blk)?'<rect x="'+(-blw/2-40)+'" y="'+(-bfs*0.75)+'" width="'+(blw+80)+'" height="'+(bfs*1.5)+'" rx="'+(30*k)+'" fill="'+ACC+'" opacity=".25"/>':'')+'<text y="'+(bfs*0.35)+'" font-size="'+bfs+'" text-anchor="middle" fill="#4a5056" font-family=\''+FONT+'\'>'+bt+'</text>'+(ui?'<rect x="'+(-blw/2-40)+'" y="'+(-bfs*0.75)+'" width="'+(blw+80)+'" height="'+(bfs*1.5)+'" fill="transparent"/>':'')+'</g>';
     var bc=colClip(it); if(bc) return out.replace(g,g+bc.def+'<g clip-path="url(#'+bc.id+')">')+'</g></g>';
     return out+'</g>'; }
   if(G&&G.pts.length&&it.k!=='blk'){
@@ -1310,10 +1310,10 @@ function sceneSVG(k,ui){
     S.items.forEach(function(it){ if(!(it.k==='eq'||it.k==='fx')||isMdoor(it)||isBase(it)||it.shape==='circle'||it.shape==='tset'||!(it.w>0)) return; var v=backVec(it); if(!v) return;
       var m=measureDir(it,v,G); if(!(m.wb<1e8&&m.wb<=m.ib+0.5&&m.wb>=5&&m.wb<=3000)) return;
       var q=aabb(it), bx=v.y?(q.l+q.r)/2:(v.x>0?q.r:q.l), by=v.x?(q.t+q.b)/2:(v.y>0?q.b:q.t), key=v.x+','+v.y+','+Math.round(v.y?by:bx)+','+Math.round(m.wb), al=v.y?bx:by;
-      if(!bseen[key]||al<bseen[key].al) bseen[key]={al:al,x:bx,y:by,v:v,L:m.wb,q:q}; });
+      if(hidden('bk:'+it.id)) return; if(!bseen[key]||al<bseen[key].al) bseen[key]={al:al,x:bx,y:by,v:v,L:m.wb,q:q,id:it.id}; });
     Object.keys(bseen).forEach(function(kk){ var b=bseen[kk], v=b.v, q=b.q, ax, ay;
       if(v.y){ ax=q.l+Math.min((q.r-q.l)*0.25,300); ay=b.y; } else { ax=b.x; ay=q.t+Math.min((q.b-q.t)*0.25,300); }
-      out+='<g pointer-events="none">'+dimLine(ax,ay,ax+v.x*b.L,ay+v.y*b.L,fmt(b.L),k,{col:'#7a4fb0'})+'</g>'; });
+      var bkk='bk:'+b.id, bdl=dimLine(ax,ay,ax+v.x*b.L,ay+v.y*b.L,fmt(b.L),k,{col:'#7a4fb0'}); out+=ui?autoWrap(bkk,bdl,ax,ay,ax+v.x*b.L,ay+v.y*b.L,k,ui):'<g pointer-events="none">'+bdl+'</g>'; });
   }
   var order={blk:0,eq:1,fx:1,door:2,win:2,text:3};
   S.items.slice().sort(function(a,b){var oa=isBase(a)?0.5:isPost(a)?1.5:order[a.k], ob=isBase(b)?0.5:isPost(b)?1.5:order[b.k]; return oa-ob}).forEach(function(it){out+=itemSVG(it,k,ui,G)});
@@ -2031,7 +2031,7 @@ function endTool(){tool=null;toolPts=[];magFx=[];$('#hintBack').hidden=true;$('#
 
 /* ---------- 선택 막대 ---------- */
 function select(s){ if(memoId&&!(s&&s.id===memoId)) closeMemo(); if(gapId&&!(s&&(s.id===gapId||s.t==='a'))) closeGaps(); sel=s; if(!s||s.t!=='a') closeWallEdit(); render(); updSel(); renderEdit(); }
-function autoName(k){var p=k.split(':')[0];return p==='w'?'벽 치수':p==='o'?'전체 치수':p==='g'?'간격 치수':p==='iw'?'장비 가로 치수':(p==='bw'||p==='bd')?'막힌 공간 치수':p==='bl'?'콘크리트 글자 (끌어서 위아래로 옮겨요)':'띄움 숫자'}
+function autoName(k){var p=k.split(':')[0];return p==='w'?'벽 치수':p==='o'?'전체 치수':p==='g'?'간격 치수':p==='iw'?'장비 가로 치수':(p==='bw'||p==='bd')?'막힌 공간 치수':p==='bl'?'콘크리트 글자 (끌어서 위아래로 옮겨요)':p==='bk'?'벽까지 거리':'띄움 숫자'}
 function hideAllLike(key){
   var p=key.split(':')[0], grp=(p==='bw'||p==='bd')?['bw','bd']:(p==='c'||p==='cw')?['c','cw']:[p], n=0;
   Object.keys(autoSeen).forEach(function(k){ if(grp.indexOf(k.split(':')[0])>=0&&!S.hid[k]){S.hid[k]=1;n++} });
