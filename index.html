@@ -3152,7 +3152,7 @@ function hmAuth(){
       if(CL.status==='error') mid='연결하지 못했어요. 잠시 뒤 다시 열어 주세요.';
       else {
         if(!named) mid='<form class="row"><label for="hmName"><b>실명</b></label><input id="hmName" maxlength="20" autocomplete="name" placeholder="예: 홍길동" value="'+esc(CL.realName)+'"><button type="submit" class="primary">저장</button>'+(CL.realName?'<button type="button" data-a="cancel">취소</button>':'')+'</form><span class="sub">'+(CL.realName?'도면 목록에 보이는 이름이 바뀌어요.':'처음 한 번만 입력해 주세요. 도면 목록에 이 이름이 보여요.')+'</span>';
-        if(CL.status==='pending') mid+='<span class="sub">⏳ 대표님 승인을 기다리고 있어요 ('+esc(CL.user.email||'')+')</span>';
+        if(CL.status==='pending') mid+='<span class="sub">⏳ 승인을 기다리고 있어요</span>';
         else if(CL.status==='rejected') mid+='<span class="sub">승인되지 않은 계정이에요 ('+esc(CL.user.email||'')+')</span>';
       }
       if(CL.status==='approved'&&CL.pending.length) below='<b>승인 기다리는 사람</b>'+CL.pending.map(function(u){return '<div class="row"><span>'+esc(u.realName||u.name)+'<br><small>'+esc(u.email)+'</small></span><span><button type="button" class="primary" data-appr="'+esc(u.uid)+'">승인</button> <button type="button" class="danger" data-rej="'+esc(u.uid)+'">거절</button></span></div>'}).join('');
@@ -4714,7 +4714,7 @@ function qRender(){
   var ok=cloudReady(), msg='';
   if(!cloudHost()) msg='<b>견적서는 직원용 주소에서 쓸 수 있어요.</b><p>casscass123.github.io/easywash-layout</p>';
   else if(!CL.user) msg='<b>로그인이 안 돼 있어요.</b><p>승인된 사람만 견적서를 만들 수 있어요.</p><button type="button" class="primary" id="qLogin">첫 화면에서 로그인</button>';
-  else if(CL.status==='pending') msg='<b>⏳ 승인을 기다리고 있어요.</b><p>대표님이 승인하면 바로 열려요.</p>';
+  else if(CL.status==='pending') msg='<b>⏳ 승인을 기다리고 있어요.</b>';
   else if(!ok) msg='<b>견적서를 열 수 없어요.</b><p>승인된 계정인지 확인해 주세요.</p>';
   $('#qGate').hidden=!msg; $('#qGate').innerHTML=msg; $('#qBody').hidden=!!msg; $('#qBtns').hidden=!!msg;
   if(msg){ document.querySelectorAll('#quote .qDlg').forEach(function(d){d.hidden=true}); $('#qPages').innerHTML=''; return; }
