@@ -3852,9 +3852,9 @@ function draw3(dry){
   if(!V3||!V3.scene) return; var c=V3.cam, s=Math.sin(V3.ph);
   c.position.set(V3.tg.x+V3.dist*s*Math.sin(V3.th),V3.tg.y+V3.dist*Math.cos(V3.ph),V3.tg.z+V3.dist*s*Math.cos(V3.th)); c.lookAt(V3.tg); c.updateMatrixWorld(); if(dry) return;
   cut3(V3.walls,c,0,V3.scene,true);
-  if(V3.fx){ try{ var f=V3.fx, nt=!!V3.scene.userData.night, u=f.grade.uniforms; f.rp.scene=V3.scene; f.rp.camera=c;
-      var T=window.FX3T||{}; f.bloom.strength=nt?(T.ns||0.42):(T.ds||0.18); f.bloom.threshold=nt?(T.nt||0.88):(T.dt||0.94); f.bloom.radius=nt?(T.nr||0.45):0.3;
-      u.sat.value=nt?1.12:1.06; u.con.value=nt?1.1:1.06; u.vig.value=nt?0.38:0.16; u.warm.value=nt?0.0:0.5; f.comp.render(); return; }catch(e){ console.warn(e); V3.fx=null; } }
+  if(V3.fx&&!window.FX3OFF){ try{ var f=V3.fx, nt=!!V3.scene.userData.night, u=f.grade.uniforms; f.rp.scene=V3.scene; f.rp.camera=c;
+      var T=window.FX3T||{}; f.bloom.strength=nt?(T.ns||0.42):(T.ds||0.2); f.bloom.threshold=nt?(T.nt||0.88):(T.dt||0.93); f.bloom.radius=nt?(T.nr||0.45):0.3;
+      u.sat.value=nt?1.14:1.14; u.con.value=nt?1.1:1.1; u.vig.value=nt?0.4:0.3; u.warm.value=nt?0.0:0.7; f.comp.render(); return; }catch(e){ console.warn(e); V3.fx=null; } }
   V3.r.render(V3.scene,c);
 }
 function mat3(col,op){var m=new THREE.MeshLambertMaterial({color:col,transparent:op<1,opacity:op===undefined?1:op});m.userData.op=op===undefined?1:op;return m}
@@ -4722,9 +4722,9 @@ function signFront3(walls){
    간판색은 「간판」 단추로 진회색 · 흰색 · 하늘색 중에서 골라요 */
 /* 바깥 간판: 실제 이지워시 매장 기준 (파란 방패 + 흰 입체 글자). 바탕만 두 가지
    dark = 진회색 간판판 (울산청량점·김해하나로마트점), wall = 회색 외벽에 글자만 (미사강변푸르지오점·대구사월점) */
-var SIGNS3={dark:{n:'진회색 간판판',board:'#33363b',text:'#ffffff',side:'#c9ced3',sub:'#e9ecef',canopy:0x2e3135,
+var SIGNS3={dark:{n:'진회색 간판판',board:'#33363b',band:'#202226',text:'#ffffff',side:'#c9ced3',sub:'#e9ecef',canopy:0x2e3135,
     fa:{wall:0xd6d1c7,trim:0x2a2d31,canopyTx:'#ffffff',frame:0x2f3337,film:'#4a5057',ink:'#ffffff',strip:'#f4f5f5',stripTx:'#3a4046',filmSide:0x2f3337,pillar:'wood',step:0xb9b6af}},
-  wall:{n:'회색 외벽에 글자만',board:'#62676d',text:'#ffffff',side:'#c9ced3',sub:'#eef0f2',canopy:0x34383c,siding:true,
+  wall:{n:'회색 외벽에 글자만',board:'#62676d',band:'#1f2124',text:'#ffffff',side:'#c9ced3',sub:'#eef0f2',canopy:0x34383c,siding:true,
     fa:{wall:0x62676d,trim:0x4f5459,canopyTx:'#ffffff',frame:0x2f3337,film:'#5b6168',ink:'#ffffff',strip:'#f4f5f5',stripTx:'#3a4046',filmSide:0x2f3337,pillar:'wood',step:0xb9b6af}}};
 function facade3(){ return SIGNS3[S.meta.sign===false?'dark':signKey3()].fa }
 function signKey3(){return SIGNS3[S.meta.signStyle]?S.meta.signStyle:'dark'}
@@ -4738,7 +4738,7 @@ function gradPlane3(w,h,stops,add){ var c=document.createElement('canvas'); c.wi
    - 오른쪽 끝 둥근 파란 돌출 간판, 얇은 차양, 세움 배너, 인조잔디
    - 밤이면 글자·방패가 빛나고 가게 안이 따뜻하게 밝아요 */
 function facadeSign3(sc,walls,H){
-  if(S.meta.sign===false) return; var FW=walls.filter(function(w){return w.glass})[0]||signWall3(walls); if(!FW) return;
+  if(S.meta.sign===false) return; var FW=walls.filter(function(w){return w.signSide})[0]||signWall3(walls); if(!FW) return;
   var key=signKey3(), st=SIGNS3[key], FA=st.fa, siding=!!st.siding, NT=!!sc.userData.night, len=FW.len+WT*2, nx=FW.nx, nz=FW.nz, fh=0.8, top=0.7, dep=siding?WT+0.05:WT+0.12;
   var G=new THREE.Group(); G.position.set(FW.mx,0,FW.mz); G.rotation.y=Math.atan2(nx,nz); sc.add(G);
   /* 이 안에서는 x=벽을 따라, z=바깥쪽 */
@@ -4764,21 +4764,34 @@ function facadeSign3(sc,walls,H){
   var boardHex=new THREE.Color(st.board).getHex();
   if(!siding){ var bm=lit(boardHex,NT?0.03:0.12); box(len,fh,dep,bm,0,H+fh/2,dep/2); }
   /* 3) 글자·방패: 한 장짜리 선명한 그림 + 부드러운 그림자로 띄워 보이게 */
-  var shH=fh*1.06, shW=signShield.naturalWidth?shH*signShield.naturalWidth/signShield.naturalHeight:shH*1.4, th=fh*0.36, subH=fh*0.1;
-  var enA=logoEn.naturalWidth?logoEn.naturalWidth/logoEn.naturalHeight:5.2, mq=cv(8,8).getContext('2d'); mq.font='800 100px '+FONT; var korA=mq.measureText('셀프빨래방').width/100;
-  var enW=th*enA, korW=th*0.98*korA, gap=th*0.5, sp=th*0.32, total=shW+gap+enW+sp+korW, k=Math.min(1,len*0.84/total); shH*=k; shW*=k; th*=k; subH*=k; enW*=k; korW*=k; gap*=k; sp*=k; total*=k;
+  /* 글자 배치 = 실제 매장(김해하나로마트점·울산청량점) 그대로:
+     [방패] EASY WASH 24 (CI 글자, 24 앞 동그라미 없이 띄어 씀)  셀프빨래방(작게, 아래 줄 맞춤)
+            └ 짙은 띠: 이지워시 프리미엄 SELF LAUNDRY (굵게, 영문 폭 거의 다)      매장 이름(작게, 셀프빨래방 끝에 맞춤) */
+  var shH=fh*0.94, shW=signShield.naturalWidth?shH*signShield.naturalWidth/signShield.naturalHeight:shH*1.4, th=fh*0.32;
+  var ENA=[0,33,541,114], ENB=[584,33,116,114], enGapU=0.26, mq=cv(8,8).getContext('2d');
+  var enW=th*((ENA[2]+ENB[2])/114+enGapU), korH=th*0.64, korF=korH/0.84; mq.font='800 100px '+FONT; var korW=mq.measureText('셀프빨래방').width/100*korF;
+  var SUB='이지워시  프리미엄  SELF LAUNDRY', subF=th*0.46, subW=mq.measureText(SUB).width/100*subF; if(subW>enW*0.9){ subF*=enW*0.9/subW; subW=enW*0.9; }
+  var sp=th*0.38, gap=th*0.42, lineGap=th*0.16, bandH=subF*1.6, total=shW+gap+enW+sp+korW, k=Math.min(1,len*0.84/total);
+  shH*=k; shW*=k; th*=k; enW*=k; korH*=k; korF*=k; korW*=k; subF*=k; subW*=k; sp*=k; gap*=k; lineGap*=k; bandH*=k; total*=k;
   var xL=-total/2, zF=dep+0.004;
-  var tw=enW+sp+korW, pad=0.04, txW=tw+pad*2, txH=th+subH*2.3, ppm=Math.min(1000,4096/txW), tc=cv(txW*ppm,txH*ppm), tq=tc.getContext('2d'), P2=function(m){return m*ppm};
-  if(logoEn.naturalWidth) tq.drawImage(tintImg3(logoEn,'#ffffff'),P2(pad),0,P2(enW),P2(th));
-  tq.fillStyle='#ffffff'; tq.font='800 '+(P2(th)*0.98|0)+'px '+FONT; tq.textBaseline='bottom'; tq.textAlign='left'; tq.fillText('셀프빨래방',P2(pad+enW+sp),P2(th)*1.02);
-  var right=P2(pad+tw), nm=storeLabel3(), nw=0, sy=P2(th+subH*1.4); tq.fillStyle=st.sub; tq.textBaseline='middle';
-  if(nm){ tq.font='600 '+(P2(subH)*0.8|0)+'px '+FONT; nw=Math.min(tq.measureText(nm).width,(right-P2(pad))*0.3); tq.textAlign='right'; tq.fillText(nm,right,sy,nw); }
-  tq.textAlign='left'; tq.font='700 '+(P2(subH)|0)+'px '+FONT; tq.fillText('이지워시  프리미엄   SELF LAUNDRY',P2(pad),sy,right-P2(pad)-(nw?nw+P2(subH)*1.4:0));
-  var blockMid=H+fh*0.5, txX=xL+shW+gap-pad+txW/2, txY=blockMid+txH/2-(th+subH*1.4)/2-th*0.02;
+  var tw=enW+sp+korW, pad=0.04, txW=tw+pad*2, txH=th+lineGap+bandH, ppm=Math.min(1000,4096/txW), tc=cv(txW*ppm,txH*ppm), tq=tc.getContext('2d'), P2=function(m){return m*ppm};
+  if(logoEn.naturalWidth){ var le=tintImg3(logoEn,'#ffffff'), sc2=th/114;
+    tq.drawImage(le,ENA[0],ENA[1],ENA[2],ENA[3],P2(pad),0,P2(ENA[2]*sc2),P2(th));
+    tq.drawImage(le,ENB[0],ENB[1],ENB[2],ENB[3],P2(pad+ENA[2]*sc2+th*enGapU),0,P2(ENB[2]*sc2),P2(th)); }
+  var right=P2(pad+tw); tq.fillStyle='#ffffff'; tq.font='800 '+(P2(korF)|0)+'px '+FONT; tq.textBaseline='alphabetic'; tq.textAlign='right'; tq.fillText('셀프빨래방',right,P2(th-korF*0.07));
+  var by0=th+lineGap, bmid=P2(by0+bandH/2); tq.textBaseline='middle'; tq.textAlign='left'; tq.fillStyle=st.sub; tq.font='800 '+(P2(subF)|0)+'px '+FONT; tq.fillText(SUB,P2(pad+th*0.02),bmid+P2(subF)*0.04);
+  var nm=storeLabel3(); if(nm){ tq.textAlign='right'; tq.font='600 '+(P2(th*0.19)|0)+'px '+FONT; tq.fillText(nm,right,bmid+P2(bandH*0.12),P2(korW*1.25)); }
+  var txX=xL+shW+gap-pad+txW/2, txY=H+fh*0.5;
+  /* 짙은 띠: 방패 가운데부터 글자 끝까지 */
+  var bandL=xL+shW*0.5, bandR=txX+txW/2-pad*0.2, bandY=txY+txH/2-by0-bandH/2;
+  box(bandR-bandL,bandH,0.012,lit(new THREE.Color(st.band||'#1e2023').getHex(),NT?0.02:0.06),(bandL+bandR)/2,bandY,zF+0.006);
   shadowOf(tc,txW,txH,txX,txY,zF+0.002,Math.max(6,ppm*0.012),NT?0.25:0.38); flat(tc,txW,txH,txX,txY,zF+0.04);
-  /* 파란 방패: 판 안에서 시작해 위로만 살짝 튀어나옴 (차양에 안 묻힘) */
+  /* 파란 방패: 위로 살짝 튀어나옴 (차양에 안 묻힘) */
   var shc=cv(shW*700,shH*700); if(signShield.naturalWidth) shc.getContext('2d').drawImage(signShield,0,0,shc.width,shc.height);
-  var shX=xL+shW/2, shY=H+fh*0.08+shH/2; shadowOf(shc,shW,shH,shX,shY,zF+0.003,14,NT?0.25:0.4); flat(shc,shW,shH,shX,shY,zF+0.07);
+  var shX=xL+shW/2, shY=Math.max(H+0.06+shH/2,txY+txH/2+th*0.22-shH/2); shadowOf(shc,shW,shH,shX,shY,zF+0.003,14,NT?0.25:0.4); flat(shc,shW,shH,shX,shY,zF+0.07);
+  var blockMid=txY;
+  /* 밤: 글자·방패 둘레만 은은하게 빛 (네모 자국 없음) */
+  if(NT){ glowOf(tc,txW,txH,txX,txY,zF+0.035,Math.max(8,ppm*0.02),'rgba(235,245,255,1)',0.75); glowOf(shc,shW,shH,shX,shY,zF+0.065,26,'rgba(80,170,255,1)',0.8); }
   var cy=blockMid;
   /* 밤: 글자·방패 둘레만 은은하게 빛 (네모 자국 없음) */
   if(NT){ glowOf(tc,txW,txH,txX,txY,zF+0.035,Math.max(8,ppm*0.02),'rgba(235,245,255,1)',0.75); glowOf(shc,shW,shH,shX,shY,zF+0.065,26,'rgba(80,170,255,1)',0.8); }
@@ -4834,14 +4847,14 @@ function scene3(low){
   var fl=new THREE.Mesh(new THREE.ShapeGeometry(shp),fm); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl);
   var n=G.closed?P.length:P.length-1;
   /* 간판 벽은 실제 매장처럼 통창(검은 창틀 + 아래 시트지)으로 */
-  var gw=-1; if(!low&&H>2.2&&S.meta.sign!==false){ var stubs=[]; for(var k0=0;k0<n;k0++){ var A0=P[k0],B0=P[(k0+1)%P.length], l0=Math.hypot(B0.x-A0.x,B0.y-A0.y)*M; if(l0<0.02) continue; var iv0=inwardN(G,A0,B0); stubs.push({a:A0,b:B0,nx:-iv0.x,nz:-iv0.y,len:l0,mx:(A0.x+B0.x)/2*M,mz:(A0.y+B0.y)/2*M,k:k0}); }
-    var fw0=signWall3(stubs); if(fw0&&fw0.len>=1.6) gw=fw0.k; }
+  var gw=-1, gf=-1; /* 간판 벽 + 앞 벽(간판을 옆에 달아도 앞은 통창 그대로) */ if(!low&&H>2.2&&S.meta.sign!==false){ var stubs=[]; for(var k0=0;k0<n;k0++){ var A0=P[k0],B0=P[(k0+1)%P.length], l0=Math.hypot(B0.x-A0.x,B0.y-A0.y)*M; if(l0<0.02) continue; var iv0=inwardN(G,A0,B0); stubs.push({a:A0,b:B0,nx:-iv0.x,nz:-iv0.y,len:l0,mx:(A0.x+B0.x)/2*M,mz:(A0.y+B0.y)/2*M,k:k0}); }
+    var fw0=signWall3(stubs), ff0=signFront3(stubs); if(fw0&&fw0.len>=1.6) gw=fw0.k; if(ff0&&ff0.len>=1.6) gf=ff0.k; }
   var GLS=new THREE.MeshPhongMaterial({color:NT?0xffe2b4:0xcfe0e8,emissive:NT?0x2a1e10:0x000000,transparent:true,opacity:NT?0.16:0.14,shininess:120,specular:0xffffff,depthWrite:false}), FRM=phong3(facade3().frame,40,0x333333);
   for(var i=0;i<n;i++){
     var A=P[i], B=P[(i+1)%P.length], len=Math.hypot(B.x-A.x,B.y-A.y)*M; if(len<0.02) continue;
     var iv=inwardN(G,A,B), nx=-iv.x, nz=-iv.y, mx=(A.x+B.x)/2*M, mz=(A.y+B.y)/2*M, W={mx:mx,mz:mz,nx:nx,nz:nz,a:A,b:B,mats:[]};
     var rotY=-Math.atan2(B.y-A.y,B.x-A.x), ux=(B.x-A.x)/(len/M), uy=(B.y-A.y)/(len/M), holes=wallHoles3(A,B,len/M,H), bm=phong3(0x8d9296,10); W.holes=holes; W.ux=ux; W.uy=uy; W.len=len;
-    var isG=i===gw; W.glass=isG;
+    var isG=i===gw||i===gf; W.glass=isG; W.signSide=i===gw;
     var gpiece=function(a,b,y0,y1){ var w=b-a, c=(a+b)/2, o=WT*0.55, at=function(cc,y,ww,hh,dd,mat){ var m=box3(ww,hh,dd,mat,A.x*M+ux*cc+nx*o,y,A.y*M+uy*cc+nz*o); m.rotation.y=rotY; sc.add(m); return m; };
       at(c,(y0+y1)/2,w,y1-y0,0.02,GLS);
       var nf=Math.max(1,Math.round(w/1.9)); for(var f=0;f<=nf;f++) at(a+w*f/nf,(y0+y1)/2,0.035,y1-y0,0.07,FRM);
@@ -4882,7 +4895,7 @@ function build3(){
   NIGHT3=S.meta.night===true&&S.meta.sign!==false; var o; try{ o=scene3(V3.low); } finally { NIGHT3=false; } V3.scene=o.scene; V3.items=o.items; V3.walls=o.walls; V3.marks=null;
   if(V3.sel&&!getItem(V3.sel)) V3.sel=null;
   marks3(); $('#v3Page').textContent=(S.pages&&S.pages.length>1)?(S.pg+1)+'쪽':'';
-  $('#v3Look').innerHTML='<small>인테리어</small><b>'+esc(lookOf().n)+'</b>'; $('#v3Fin').innerHTML='<small>장비 설치</small><b>'+(S.meta.built===false?'단독 설치':'가벽에 매립')+'</b>'; $('#v3Decor').innerHTML='<small>소품</small><b>'+(S.meta.decor===false?'꺼짐':'켜짐')+'</b>'; $('#v3Sign').innerHTML='<small>바깥 간판</small><b>'+(S.meta.sign===false?'꺼짐':SIGNPOS[signPos3()]+(S.meta.night===true?' · 밤':''))+'</b>'; }
+  $('#v3Look').innerHTML='<small>인테리어</small><b>'+esc(lookOf().n)+'</b>'; $('#v3Fin').innerHTML='<small>장비 설치</small><b>'+(S.meta.built===false?'단독 설치':'가벽에 매립')+'</b>'; $('#v3Decor').innerHTML='<small>소품</small><b>'+(S.meta.decor===false?'꺼짐':'켜짐')+'</b>'; $('#v3Sign').innerHTML='<small>간판</small><b>'+(S.meta.sign===false?'꺼짐':SIGNPOS[signPos3()]+(S.meta.night===true?' · 밤':''))+'</b>'; }
 /* 고른 장비: 바닥 표시와 사방 거리 */
 function text3(t){
   var c=document.createElement('canvas'), g=c.getContext('2d'); c.width=192; c.height=64;
@@ -4982,7 +4995,7 @@ $('#v3Close').addEventListener('click',close3);
 $('#v3Home').addEventListener('click',function(){if(V3)home3()});
 $('#v3Top').addEventListener('click',function(){if(V3)home3(true)});
 $('#v3Street').addEventListener('click',function(){ if(!V3) return; var w=(V3.walls||[]).filter(function(x){return x.signWall})[0];
-  if(!w){ toast(S.meta.sign===false?'바깥 간판이 꺼져 있어요. 위 「간판」에서 켜 주세요':'간판을 달 벽이 없어요'); return; }
+  if(!w){ toast(S.meta.sign===false?'간판이 꺼져 있어요. 위 「간판」에서 켜 주세요':'간판을 달 벽이 없어요'); return; }
   V3.th=Math.atan2(w.nx,w.nz); V3.ph=1.4; V3.dist=Math.min(V3.maxD||1e9,V3.dist*0.98); draw3(); });
 $('#v3In').addEventListener('click',function(){if(V3){V3.dist=clamp3(V3.dist/1.2,1,V3.maxD||80);draw3()}});
 $('#v3Out').addEventListener('click',function(){if(V3){V3.dist=clamp3(V3.dist*1.2,1,V3.maxD||80);draw3()}});
@@ -5188,7 +5201,7 @@ function signSw(k){ if(k==='off') return '<span class="lkSw sgSw off" aria-hidde
   return '<span class="lkSw sgSw" aria-hidden="true" style="background:'+hx(f.wall)+'"><i style="background:'+g.board+(g.siding?';box-shadow:none':'')+'"><strong></strong><b style="background:'+g.text+'"></b><em style="background:'+g.sub+'"></em></i><u style="background:'+hx(g.canopy)+'"></u><s style="border-color:'+hx(f.frame)+'"><span style="background:'+f.film+'"></span></s></span>'}
 function openSign(){ var box=$('#v3LookPop'), off=S.meta.sign===false, cur=off?'':signKey3(), pos=off?'off':signPos3(); box.dataset.kind='sign';
   var it=function(k,n,d){return '<button type="button" class="lkItem" data-sign="'+k+'" aria-pressed="'+(k===cur)+'">'+signSw(k)+'<span class="lkTx"><b>'+esc(n)+'</b><small>'+esc(d)+'</small></span></button>'};
-  box.innerHTML='<div class="lkHead"><b>바깥 간판 고르기</b><button type="button" id="lkClose" aria-label="닫기">✕</button></div><p class="lkNote">매장 외벽에 다는 간판이에요. 실제 이지워시 매장처럼 파란 방패 로고와 흰 입체 글자예요.'+(storeLabel3()?'':' 매장 이름을 적으면 간판에 나와요.')+'</p>'+
+  box.innerHTML='<div class="lkHead"><b>간판 고르기</b><button type="button" id="lkClose" aria-label="닫기">✕</button></div><p class="lkNote">매장 외벽에 다는 간판이에요. 실제 이지워시 매장처럼 파란 방패 로고와 흰 입체 글자예요.'+(storeLabel3()?'':' 매장 이름을 적으면 간판에 나와요.')+'</p>'+
     '<div class="sgPosT">위치 <small>가게 앞에서 볼 때</small></div><div class="sgPos" role="group" aria-label="간판 위치">'+['front','left','right','off'].map(function(k){return '<button type="button" data-spos="'+k+'" aria-pressed="'+(k===pos)+'">'+(k==='off'?'끄기':SIGNPOS[k])+'</button>'}).join('')+'</div>'+
     '<div class="sgPosT">분위기</div><div class="sgPos sgMood" role="group" aria-label="분위기">'+[['day','낮'],['night','밤 (불 켜짐)']].map(function(a){return '<button type="button" data-snight="'+a[0]+'" aria-pressed="'+((a[0]==='night')===(S.meta.night===true))+'">'+a[1]+'</button>'}).join('')+'</div>'+
     '<div class="sgPosT">모양</div><div class="lkList'+(off?' sgDim':'')+'">'+Object.keys(SIGNS3).map(function(k){return it(k,SIGNS3[k].n,SIGNDESC[k]||'')}).join('')+'</div>';
