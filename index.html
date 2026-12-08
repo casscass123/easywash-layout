@@ -3910,11 +3910,17 @@ function vending3(g,w,d,h,t,it){
 function furniture3(g,it,w,d,h){
   var t=it.title||'', L=lookOf(), wood=woodMat3(L.wood,false), white=phong3(0xf4f3ef,35), dark=phong3(0x23282c,60,0x555555), steel=chrome3(0xd5dade,0.5), deco=S.meta.decor!==false;
   if(/정리대|작업대|멀티/.test(t)){ /* 이지워시 매장식: 옆이 막힌 나무 박스 테이블 */
-    var pn=woodMat3(L.wood,true);
-    rbox3(g,w-0.06,0.06,d-0.06,phong3(0x2b2f33,20),0,0.03,0);
-    rbox3(g,w-0.01,h-0.1,d-0.01,pn,0,0.06+(h-0.1)/2,0);
-    slab3(g,w,0.04,d,0.006,wood,0,h-0.02,0);
-    var nb=Math.max(1,Math.round(w/0.6)); for(var i=1;i<nb;i++){ [-1,1].forEach(function(s){ g.add(box3(0.004,h-0.16,0.003,phong3(0x8a6a45,5),-w/2+w*i/nb,0.06+(h-0.1)/2,s*(d/2+0.0005))) }) }
+    /* 실제 매장처럼: 두꺼운 나무 윗판 + 양쪽 끝만 나무 옆판(벽처럼), 앞뒤는 뚫려 있고 아래에 세탁 카트 */
+    var pn=woodMat3(L.wood,true), tt=0.05, st=0.05, sh=h-tt;
+    slab3(g,w,tt,d,0.006,wood,0,h-tt/2,0);
+    [-1,1].forEach(function(s){ rbox3(g,st,sh,d,pn,s*(w/2-st/2),sh/2,0); });
+    if(deco&&w>1.0){ var cw=0.62, cd=Math.min(0.5,d-0.14), chh=Math.min(0.62,sh-0.08), inner=w-2*st-0.06, nc=Math.max(1,Math.floor(inner/(cw+0.08))), gap=(inner-nc*cw)/(nc+1), rail=chrome3(0xc9ced3,0.5), whl=phong3(0x26292c,30);
+      for(var c=0;c<nc;c++){ var cx=-w/2+st+0.03+gap*(c+1)+cw*c+cw/2, y0=0.1, y1=chh;
+        [-1,1].forEach(function(a){[-1,1].forEach(function(b){ g.add(box3(0.012,y1-0.04,0.012,rail,cx+a*(cw/2-0.01),(y1+0.04)/2,b*(cd/2-0.01))); cyl3(g,0.025,0.025,0.03,whl,cx+a*(cw/2-0.04),0.025,b*(cd/2-0.04),10); }) });
+        [y0,y1].forEach(function(yy){ [-1,1].forEach(function(b){ g.add(box3(cw,0.01,0.01,rail,cx,yy,b*(cd/2-0.01))); }); [-1,1].forEach(function(a){ g.add(box3(0.01,0.01,cd,rail,cx+a*(cw/2-0.01),yy,0)); }); });
+        for(var q=1;q<6;q++) g.add(box3(0.006,y1-y0,0.006,rail,cx-cw/2+cw*q/6,(y0+y1)/2,cd/2-0.01));
+        g.add(box3(cw-0.02,0.006,cd-0.02,rail,cx,y0+0.01,0)); }
+    }
     if(deco&&w>0.9) towels3(g,w*0.3,h,-d*0.08);
     return }
   if(/테이블|바테이블/.test(t)){
