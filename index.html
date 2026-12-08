@@ -291,7 +291,7 @@ body.full main{flex-direction:row;position:relative}body.full.peek #panel{displa
 body.viewOnly #viewTag{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#e8f2fb;color:#1f5f99;font-weight:700;font-size:14px;white-space:nowrap}
 body.viewOnly #viewKeep{display:inline-block}
 body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly #btnUndo,body.viewOnly #btnRedo,body.viewOnly .shareBtn,body.viewOnly #saveSt,body.viewOnly #tools .grp:not(:first-child):not(.fullOnly),body.viewOnly #fUndo,body.viewOnly #fList,body.viewOnly #selbar,body.viewOnly #keyhint,body.viewOnly #hint,body.viewOnly #v3Edit,body.viewOnly #tRestore,body.viewOnly #cv g[data-t="c"],body.viewOnly #pages [data-pg="add"],body.viewOnly #pages [data-pg="del"]{display:none!important}
-.cloudBtn{white-space:nowrap}.cloudBtn.on{border-color:#9cc9e8;color:#14598e;background:#eef6fc}.cloudBtn.wait{border-color:#f0c36d;color:#8a5a00;background:#fff7e6}.cloudBtn .bdg,#btnList .bdg{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#d62d20;color:#fff;font-size:12px;line-height:20px}
+.cloudBtn{white-space:nowrap}.cloudBtn.on{border-color:transparent!important;background:transparent!important;box-shadow:none!important;color:var(--fg)!important;font-weight:600}.cloudBtn.on{border-color:#9cc9e8;color:#14598e;background:#eef6fc}.cloudBtn.wait{border-color:#f0c36d;color:#8a5a00;background:#fff7e6}.cloudBtn .bdg,#btnList .bdg{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#d62d20;color:#fff;font-size:12px;line-height:20px}
 .pjSec{margin:14px 0 4px;font-size:14px;font-weight:700;color:#33434f;display:flex;align-items:center;gap:8px}.pjSec small{font-weight:400;color:var(--muted)}
 .cloudNote{border:1px solid #cfe3f2;background:#f3f9fd;border-radius:12px;padding:10px 12px;font-size:13.8px;line-height:1.5;margin:6px 0}.cloudNote.wait{border-color:#f0d9a8;background:#fffaf0}
 .pj .who{font-size:12.3px;color:var(--muted);font-weight:400}.pj .live{color:#c0570b;font-weight:700}
@@ -512,7 +512,7 @@ body.viewOnly #goHome{display:none}
 
       <div class="pane" id="pane-eq" hidden>
         <p class="lead" id="eqLead">아래 목록에서 <b>넣기</b>를 누르면 도면에 놓여요. 두 번째부터는 옆에 붙어요.</p>
-        <details class="setBox"><summary>간격 설정 <small>(옆 20mm · 뒤 600mm · 틈 표시 · 정렬 자석)</small></summary>
+        <details class="setBox"><summary>간격 설정 <small id="setSum"></small></summary>
         <div class="clrbox">
           <div class="clrRow"><b>장비 사이 틈</b><div class="chips clrChips" id="clrChips"><button type="button" class="chip" data-gap="20">20</button><button type="button" class="chip" data-gap="30">30</button></div><input id="clrIn" inputmode="numeric" autocomplete="off" placeholder="직접" aria-label="장비 사이 틈 직접 입력 (mm)"><span class="mm">mm</span></div>
           <p class="clrNote">최소 20mm · 장비를 놓을 때 벽·옆 장비와 이만큼 띄워요</p>
@@ -2659,7 +2659,7 @@ $('#clrIn').addEventListener('change',function(){var v=parseFloat(this.value); i
 $('#bkOn').addEventListener('change',function(){S.meta.backOn=this.checked;commit();syncClrPic();toast(this.checked?'세탁기·건조기 뒤를 '+backMm({k:'eq'})+'mm 띄워 놓아요':'기계 뒤 공간을 껐어요'); relayout()});
 $('#bkIn').addEventListener('change',function(){var v=Math.round(parseFloat(this.value)); if(!(v>=0)){syncClrPic();return} S.meta.back=Math.min(2000,v); S.meta.backOn=true; commit(); syncClrPic(); toast('기계 뒤 공간 '+S.meta.back+'mm'); relayout()});
 $('#clrChips').addEventListener('click',function(e){var b=e.target.closest('[data-gap]');if(!b)return;S.meta.clr=+b.getAttribute('data-gap');commit();syncClrPic();render();toast('장비를 벽·옆 장비와 '+S.meta.clr+'mm 띄워 놓아요');relayout()});
-function syncClrPic(){var c=clrMm(), g=Math.min(30,c)*0.8;
+function syncClrPic(){setSum();var c=clrMm(), g=Math.min(30,c)*0.8;
   $$('#clrChips [data-gap]').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-gap')===c?'true':'false')}); var cu=c!==20&&c!==30; $('#clrIn').value=cu?c:''; $('#clrIn').classList.toggle('on',cu); var tl=$('#tClr span'); if(tl) tl.textContent='틈 표시'; var tv=$('#tClrV'); if(tv){ var has=[].some.call(tv.options,function(o){return o.value===String(c)}); if(!has){ var op=document.createElement('option'); op.value=String(c); op.textContent='틈 '+c+'mm'; tv.insertBefore(op,tv.lastElementChild); } tv.value=String(c); } $('#bkOn').checked=S.meta.backOn!==false; $('#bkIn').value=+S.meta.back||600; $('#bkIn').disabled=S.meta.backOn===false;
 }
 
@@ -3185,7 +3185,7 @@ function cloudUi(){
   var b=$('#cloudBtn'); if(!b) return; if(!cloudHost()||viewOnly){b.hidden=true;return} b.hidden=false; b.className='cloudBtn';
   if(!CL.user&&!CL.ready){ b.textContent='☁ 확인 중…'; b.title='로그인 상태를 확인하고 있어요'; }
   else if(!CL.user){ b.textContent='☁ 로그인 안 됨'; b.title='누르면 첫 화면에서 로그인할 수 있어요'; }
-  else if(CL.status==='approved'){ b.hidden=true; b.classList.add('on'); b.innerHTML='☁ '+esc(meOf().name)+(CL.pending.length?'<span class="bdg">승인 '+CL.pending.length+'</span>':''); b.title='함께 쓰는 도면 목록 보기'; }
+  else if(CL.status==='approved'){ b.classList.add('on'); b.innerHTML='👤 '+esc(meOf().name)+'님'; b.title='함께 쓰는 도면 목록 보기'; }
   else { b.classList.add('wait'); b.textContent=CL.status==='rejected'?'☁ 승인 안 됨':'⏳ 승인 기다리는 중'; b.title='관리자가 승인하면 함께 쓰는 목록이 보여요'; }
 }
 $('#cloudBtn').addEventListener('click',function(){ if(!CL.ready) return; if(!CL.user) goHome(); else openPjDlg(); });
@@ -3248,7 +3248,7 @@ $('#zfit').addEventListener('click',function(){fitView();render()});
 $('#tDim').addEventListener('click',function(){multiMode=false;startTool('dim')});
 $('#tPipe').addEventListener('click',function(){startTool('pipe')});
 function syncMoreSw(){[['tFront','frontMark'],['tBack','backDim'],['tWin','winAlign']].forEach(function(a){var on=S.meta[a[1]]!==false,b=$('#'+a[0]);if(b){b.classList.toggle('sw-on',on);b.setAttribute('aria-pressed',on?'true':'false')}})}
-function syncClrBtn(){syncMoreSw();var on=S.meta.clrMark!==false;$('#tClr').classList.toggle('sw-on',on);$('#tClr').setAttribute('aria-pressed',on?'true':'false');}
+function syncClrBtn(){setSum();syncMoreSw();var on=S.meta.clrMark!==false;$('#tClr').classList.toggle('sw-on',on);$('#tClr').setAttribute('aria-pressed',on?'true':'false');}
 function updTools(){
   var n=Object.keys(S.hid||{}).length, b=$('#tRestore'); if(!b) return;
   b.hidden=!n||!!sel||!!tool; b.textContent='지운 치수 되살리기 ('+n+')';
@@ -3306,7 +3306,8 @@ function alignAll(opt){
 }
 function relayout(){ if(S.items.some(isMachine)&&roomGeom().closed) alignAll({all:true,mOnly:true,pre:'놓은 장비도 새 간격으로 다시 맞췄어요 · '}); }
 $('#tMore').addEventListener('click',function(){var on=!$('#tools').classList.contains('showMore');$('#tools').classList.toggle('showMore',on);this.setAttribute('aria-expanded',on);this.textContent=on?'✕ 접기':'⋯ 더보기';resize();render()});
-function syncSnapBtn(){$('#tSnap').classList.toggle('sw-on',snapOn);$('#tSnap').setAttribute('aria-pressed',snapOn?'true':'false')}
+function setSum(){ var el=$('#setSum'); if(!el||!S.meta) return; el.textContent='(옆 '+clrMm()+'mm · 뒤 '+(S.meta.backOn===false?'없음':backMm({k:'eq'})+'mm')+' · 틈 표시 '+(S.meta.clrMark===false?'꺼짐':'켜짐')+' · 정렬 자석 '+(snapOn?'켜짐':'꺼짐')+')' }
+function syncSnapBtn(){setSum();$('#tSnap').classList.toggle('sw-on',snapOn);$('#tSnap').setAttribute('aria-pressed',snapOn?'true':'false')}
 $('#tSnap').addEventListener('click',function(){snapOn=!snapOn;lsSet('ewl.snap',snapOn?1:0);syncSnapBtn();toast(snapOn?'정렬 자석을 켰어요':'정렬 자석을 껐어요. 원하는 곳에 자유롭게 놓을 수 있어요')});
 $('#tRestore').addEventListener('click',function(){S.hid={};sel=null;commit();render();updSel();toast('지운 치수선을 모두 되살렸어요')});
 [['tFront','frontMark','장비 앞쪽 표시'],['tBack','backDim','장비 뒤 치수선'],['tWin','winAlign','맞은편 창문 맞추기']].forEach(function(a){$('#'+a[0]).addEventListener('click',function(){S.meta[a[1]]=S.meta[a[1]]===false;commit();syncMoreSw();render();updatePreview();toast(a[2]+(S.meta[a[1]]===false?'를 껐어요':'를 켰어요'))})});
