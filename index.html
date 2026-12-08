@@ -208,6 +208,9 @@ table.walls tr.flag td{background:var(--warn-bg)}
 .lkHead{display:flex;justify-content:space-between;align-items:center}.lkHead b{font-size:15px}.lkNote{font-size:12px;color:#5d6870;margin:4px 0 10px}
 .lkList{display:grid;gap:8px}#v3 .lkItem{display:flex;gap:10px;align-items:center;text-align:left;white-space:normal;padding:8px;min-height:0;border:2px solid #e3e7ea;border-radius:12px;background:#fff;color:#16252f}
 #v3 .lkItem[aria-pressed=true]{border-color:#0f7a45;background:#f0f8f3}
+.sgPosT{font-size:13px;font-weight:700;margin:4px 0 6px}.sgPosT small{font-weight:500;color:#5d6870;margin-left:4px}
+.sgPos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}#v3 .sgPos button{min-height:44px;padding:0 4px;border:2px solid #e3e7ea;border-radius:10px;background:#fff;color:#16252f;font-size:14.5px;font-weight:600}#v3 .sgPos button[aria-pressed=true]{border-color:#0f7a45;background:#f0f8f3;color:#0f5e36}
+.lkList.sgDim{opacity:.55}
 .lkSw.sgSw{display:flex;align-items:center;justify-content:center;background:#e9ebec;padding:0 6px}.lkSw.sgSw i{flex:1;height:30px;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.18)}.lkSw.sgSw i b{left:8px;right:auto;top:9px;width:58%;height:6px;border-radius:2px}.sgSw i em{position:absolute;left:8px;top:18px;width:30%;height:3px;border-radius:2px;opacity:.8}.lkSw.sgSw.off i{background:repeating-linear-gradient(135deg,#d5d9dc 0 4px,transparent 4px 9px);border:1px dashed #b6bcc1;box-shadow:none}
 .lkSw{flex:0 0 66px;height:66px;border-radius:8px;overflow:hidden;display:grid;grid-template-rows:12px 1fr 20px;border:1px solid #d5dadd}.lkSw i{display:block;position:relative}.lkSw i b{position:absolute;left:8px;right:8px;top:0;height:55%}
 .lkTx{display:flex;flex-direction:column;gap:2px}.lkTx b{font-size:14px}.lkTx small{font-size:11.5px;color:#5d6870;line-height:1.35}
@@ -4676,8 +4679,16 @@ function outside3(sc,walls){
 /* 바깥 간판 (최신 매장 기준): 짙은 회색 외벽판 + 방패 로고 + EASY WASH 24 셀프빨래방, 아래 줄에 매장 이름 */
 function storeLabel3(){ var n=(S.meta.store||S.name||'').trim().replace(/^(이지워시|EASY ?WASH ?24?)\s*/i,''); if(!n||n==='예시 매장'||/도면/.test(n)) return ''; return /점$/.test(n)?n:n+'점'; }
 function tintImg3(img,col){ var c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight; var q=c.getContext('2d'); q.drawImage(img,0,0); q.globalCompositeOperation='source-in'; q.fillStyle=col; q.fillRect(0,0,c.width,c.height); return c; }
-/* 간판이 붙을 벽: 세탁기·건조기 앞면이 바라보는 벽 (기계가 없으면 앞 벽) */
-function signWall3(walls){
+/* 간판 위치: 앞(기본) · 왼쪽 · 오른쪽. 왼쪽·오른쪽은 가게 앞에서 앞 벽을 바라볼 때 기준. 통창도 간판 벽을 따라가요 */
+var SIGNPOS={front:'앞',left:'왼쪽',right:'오른쪽'};
+function signPos3(){return SIGNPOS[S.meta.signPos]?S.meta.signPos:'front'}
+function signWall3(walls){ var F=signFront3(walls), pos=signPos3(); if(!F||pos==='front') return F;
+  var rx=F.nz, rz=-F.nx, sg=pos==='right'?1:-1, best=null;
+  walls.forEach(function(W){ if(W===F||Math.abs(W.nx*F.nx+W.nz*F.nz)>0.3) return; var d=sg*((W.mx-F.mx)*rx+(W.mz-F.mz)*rz); if(d<=0.05) return;
+    var sc=d*10+(W.len||0); if(!best||sc>best.sc) best={W:W,sc:sc}; });
+  return best?best.W:F; }
+/* 앞 벽: 세탁기·건조기 앞면이 바라보는 벽 (기계가 없으면 앞 벽) */
+function signFront3(walls){
   var best=null; walls.forEach(function(W){ var sc=0;
     S.items.forEach(function(it){ if(!isMachine(it)||isBase(it)) return; var v=backVec(it); if(!v) return; var fx=-v.x, fy=-v.y;
       if(fx*W.nx+fy*W.nz<0.9) return; var mx=(W.a.x+W.b.x)/2-it.x, my=(W.a.y+W.b.y)/2-it.y; if(mx*fx+my*fy<0) return; sc+=1; });
@@ -4802,7 +4813,7 @@ function build3(){
   var o=scene3(V3.low); V3.scene=o.scene; V3.items=o.items; V3.walls=o.walls; V3.marks=null;
   if(V3.sel&&!getItem(V3.sel)) V3.sel=null;
   marks3(); $('#v3Page').textContent=(S.pages&&S.pages.length>1)?(S.pg+1)+'쪽':'';
-  $('#v3Look').innerHTML='<small>인테리어</small><b>'+esc(lookOf().n)+'</b>'; $('#v3Fin').innerHTML='<small>장비 설치</small><b>'+(S.meta.built===false?'단독 설치':'가벽에 매립')+'</b>'; $('#v3Decor').innerHTML='<small>소품</small><b>'+(S.meta.decor===false?'꺼짐':'켜짐')+'</b>'; $('#v3Sign').innerHTML='<small>바깥 간판</small><b>'+(S.meta.sign===false?'꺼짐':SIGNS3[signKey3()].n)+'</b>'; }
+  $('#v3Look').innerHTML='<small>인테리어</small><b>'+esc(lookOf().n)+'</b>'; $('#v3Fin').innerHTML='<small>장비 설치</small><b>'+(S.meta.built===false?'단독 설치':'가벽에 매립')+'</b>'; $('#v3Decor').innerHTML='<small>소품</small><b>'+(S.meta.decor===false?'꺼짐':'켜짐')+'</b>'; $('#v3Sign').innerHTML='<small>바깥 간판</small><b>'+(S.meta.sign===false?'꺼짐':SIGNPOS[signPos3()]+' · '+SIGNS3[signKey3()].n)+'</b>'; }
 /* 고른 장비: 바닥 표시와 사방 거리 */
 function text3(t){
   var c=document.createElement('canvas'), g=c.getContext('2d'); c.width=192; c.height=64;
@@ -5105,14 +5116,16 @@ function openLook(){ var box=$('#v3LookPop'), cur=lookKey(); box.dataset.kind='l
 var SIGNDESC={dark:'최신 매장 기본 · 짙은 판에 흰 글자',white:'밝은 판에 진회색 글자',blue:'이지워시 하늘색 판에 흰 글자'};
 function signSw(k){ if(k==='off') return '<span class="lkSw sgSw off" aria-hidden="true"><i></i></span>'; var g=SIGNS3[k];
   return '<span class="lkSw sgSw" aria-hidden="true"><i style="background:'+g.board+'"><b style="background:'+g.text+'"></b><em style="background:'+g.sub+'"></em></i></span>'}
-function openSign(){ var box=$('#v3LookPop'), cur=S.meta.sign===false?'off':signKey3(); box.dataset.kind='sign';
+function openSign(){ var box=$('#v3LookPop'), off=S.meta.sign===false, cur=off?'':signKey3(), pos=off?'off':signPos3(); box.dataset.kind='sign';
   var it=function(k,n,d){return '<button type="button" class="lkItem" data-sign="'+k+'" aria-pressed="'+(k===cur)+'">'+signSw(k)+'<span class="lkTx"><b>'+esc(n)+'</b><small>'+esc(d)+'</small></span></button>'};
-  box.innerHTML='<div class="lkHead"><b>바깥 간판 고르기</b><button type="button" id="lkClose" aria-label="닫기">✕</button></div><p class="lkNote">매장 앞 외벽에 다는 간판이에요. 로고는 공식 로고 그대로고 판 색만 바뀌어요.'+(storeLabel3()?'':' 매장 이름을 적으면 간판에 나와요.')+'</p><div class="lkList">'+
-    Object.keys(SIGNS3).map(function(k){return it(k,SIGNS3[k].n,SIGNDESC[k]||'')}).join('')+it('off','간판 없음','3D에서 바깥 간판을 숨겨요')+'</div>';
+  box.innerHTML='<div class="lkHead"><b>바깥 간판 고르기</b><button type="button" id="lkClose" aria-label="닫기">✕</button></div><p class="lkNote">매장 외벽에 다는 간판이에요. 로고는 공식 로고 그대로고 판 색만 바뀌어요.'+(storeLabel3()?'':' 매장 이름을 적으면 간판에 나와요.')+'</p>'+
+    '<div class="sgPosT">위치 <small>가게 앞에서 볼 때</small></div><div class="sgPos" role="group" aria-label="간판 위치">'+['front','left','right','off'].map(function(k){return '<button type="button" data-spos="'+k+'" aria-pressed="'+(k===pos)+'">'+(k==='off'?'끄기':SIGNPOS[k])+'</button>'}).join('')+'</div>'+
+    '<div class="sgPosT">색</div><div class="lkList'+(off?' sgDim':'')+'">'+Object.keys(SIGNS3).map(function(k){return it(k,SIGNS3[k].n,SIGNDESC[k]||'')}).join('')+'</div>';
   box.hidden=false; }
 $('#v3Look').addEventListener('click',function(){var b=$('#v3LookPop'); if(!b.hidden&&b.dataset.kind==='look'){b.hidden=true;return} openLook()});
 $('#v3LookPop').addEventListener('click',function(e){ if(e.target.closest('#lkClose')){this.hidden=true;return}
-  var sg=e.target.closest('[data-sign]'); if(sg){ var k=sg.getAttribute('data-sign'); if(k==='off') S.meta.sign=false; else { S.meta.sign=true; S.meta.signStyle=k; } commit(); redraw3(); openSign(); toast(S.meta.sign===false?'바깥 간판을 껐어요':'간판 색: '+SIGNS3[signKey3()].n); return }
+  var sp=e.target.closest('[data-spos]'); if(sp){ var q=sp.getAttribute('data-spos'); if(q==='off') S.meta.sign=false; else { S.meta.sign=true; S.meta.signPos=q; } commit(); redraw3(); openSign(); toast(S.meta.sign===false?'바깥 간판을 껐어요':'간판 위치: '+SIGNPOS[signPos3()]); return }
+  var sg=e.target.closest('[data-sign]'); if(sg){ S.meta.sign=true; S.meta.signStyle=sg.getAttribute('data-sign'); commit(); redraw3(); openSign(); toast('간판 색: '+SIGNS3[signKey3()].n); return }
   var it=e.target.closest('[data-look]'); if(!it)return; S.meta.look=it.getAttribute('data-look'); commit(); redraw3(); openLook(); toast(lookOf().n+' 인테리어로 바꿨어요') });
 $('#v3Fin').addEventListener('click',function(){S.meta.built=S.meta.built===false;commit();redraw3()});
 $('#v3Decor').addEventListener('click',function(){S.meta.decor=S.meta.decor===false;commit();redraw3()});
