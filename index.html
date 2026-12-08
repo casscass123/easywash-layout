@@ -462,6 +462,24 @@ header.top .brand .ic{display:inline-block}
 #qBtns button:not(.primary){background:transparent;border-color:transparent;font-weight:600}
 #qBtns button:not(.primary):hover{background:var(--chip)}
 #v3Head .ic{width:17px;height:17px}
+
+/* 같이 보는 사람 표시 */
+#prLayer{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.prMk{position:absolute;width:0;height:0;transition:left .18s linear,top .18s linear}
+.prMk.fade{opacity:.35;transition:opacity .6s,left .18s linear,top .18s linear}
+.prDot{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.prRip{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:3px solid var(--c);animation:prRip 1.2s ease-out forwards}
+@keyframes prRip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+#prLayer .prTag{position:absolute;left:14px;top:10px;width:max-content;max-width:min(420px,70vw);overflow:hidden;text-overflow:ellipsis;pointer-events:auto;white-space:nowrap;min-height:0;padding:5px 10px;border:0;border-radius:8px;background:var(--c);color:#fff;font-size:14px;font-weight:500;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#prLayer .prTag b{font-weight:800}
+.prMk.off .prDot{animation:prBlink 1s infinite}
+@keyframes prBlink{50%{opacity:.4}}
+.prBox{position:absolute;border:3px solid var(--c);border-radius:4px;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.prPages{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
+#prLayer .prPage{pointer-events:auto;min-height:38px;border:0;border-radius:19px;background:#fff;box-shadow:var(--float);font-size:14px;padding:0 14px;display:inline-flex;align-items:center;gap:8px}
+.prPage i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+#prLayer .prMk.flipX .prTag{left:auto;right:14px}
+#prLayer .prMk.flipY .prTag{top:auto;bottom:10px}
 </style>
 
 <div id="pjDlg" hidden><div class="pjCard" role="dialog" aria-modal="true" aria-labelledby="pjDlgT">
@@ -533,7 +551,7 @@ header.top .brand .ic{display:inline-block}
   <main>
     <button type="button" id="peekBtn" aria-expanded="false"><b>▶</b><span>장비 넣기</span></button>
     <div id="work">
-    <section id="stage" aria-label="도면판">
+    <section id="stage" aria-label="도면판"><div id="prLayer" aria-live="polite"></div>
       <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
       <div id="tools">
         <div class="grp"><button type="button" id="t3d" class="t3d" title="도면을 입체로 봐요">3D로 보기</button><button type="button" id="tFull" class="tBigF" aria-pressed="false" title="지금 화면 그대로 브라우저 주소창·탭을 숨겨 크게 봐요"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>전체화면</span></button></div>
@@ -1566,7 +1584,7 @@ function roomDrawSVG(){
 }
 /* ---------- 화면 그리기 ---------- */
 var svg=$('#cv');
-function setVB(){svg.setAttribute('viewBox',view.x+' '+view.y+' '+(SW/view.sc)+' '+(SH/view.sc)); if(typeof placeSelbar==='function'&&sel) placeSelbar()}
+function setVB(){svg.setAttribute('viewBox',view.x+' '+view.y+' '+(SW/view.sc)+' '+(SH/view.sc)); if(typeof placeSelbar==='function'&&sel) placeSelbar(); if(typeof prDraw==='function') prDraw()}
 function render(){ followDims(); autoSeen={}; svg.innerHTML=sceneSVG(1,true); setVB(); }
 function worldBox(){
   var G=roomGeom(), b=(!G.pts.length&&S.items.length)?{l:1e9,t:1e9,r:-1e9,b:-1e9}:bboxPts(G.pts);
@@ -3144,7 +3162,7 @@ function loadFB(){ if(CL.p) return CL.p; var base='https://www.gstatic.com/fireb
   var ld=function(f){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=base+f;sc.onload=ok;sc.onerror=function(){CL.p=null;no(new Error('load'))};document.head.appendChild(sc)})};
   CL.p=ld('firebase-app-compat.js').then(function(){return Promise.all([ld('firebase-auth-compat.js'),ld('firebase-firestore-compat.js')])}).then(function(){ if(!firebase.apps.length) firebase.initializeApp(FB_CFG); CL.db=firebase.firestore(); return firebase; });
   return CL.p; }
-function cloudStop(){ CL.un.forEach(function(f){try{f()}catch(e){}}); CL.un=[]; if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null; CL.list=[]; CL.listed=false; CL.pending=[]; qReset(); }
+function cloudStop(){ prStop(); CL.un.forEach(function(f){try{f()}catch(e){}}); CL.un=[]; if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null; CL.list=[]; CL.listed=false; CL.pending=[]; qReset(); }
 function onUser(u){
   cloudStop(); CL.user=u; CL.status=''; CL.realName=''; CL.profile=false; CL.editName=false; if(!u){lockUi();cloudUi();renderProjects();return}
   var ref=CL.db.collection('users').doc(u.uid), adm=isAdminU(), first=true;
@@ -3235,8 +3253,8 @@ function cloudSaved(st){ var el=$('#saveSt'); if(!el||!/^c_/.test(curId)) return
 function cacheCur(){ var p=lsGet('ewl.projects',{}); p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),base:CL.lastApplied||0,data:S}; lsSet('ewl.projects',p); lsSet('ewl.cur',curId); }
 /* 지금 연 공동 도면을 지켜보다가 다른 사람이 고치면 바로 받아요 */
 function watchDoc(sync){
-  if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null;
-  if(!cloudReady()||!/^c_/.test(curId)) return; var id=curId.slice(2), mine=curId;
+  if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null; prStop();
+  if(!cloudReady()||!/^c_/.test(curId)) return; var id=curId.slice(2), mine=curId; prWatch(id);
   CL.unDoc=CL.db.collection('drawData').doc(id).onSnapshot(function(d){
     if(curId!==mine||!d.exists||d.metadata.hasPendingWrites) return; var v=d.data(); if(!(v.at>CL.lastApplied)) return;
     if(sync){ sync=false; if(roDoc){CL.lastApplied=0} var rec=lsGet('ewl.projects',{})[curId]||{}, loc=rec.updated||0; /* 이 기기에서 고치고 못 보낸 것만 올려요. 그 사이 클라우드가 바뀌었으면(또는 기준을 모르면) 클라우드 것을 받아요 */ if(!roDoc&&loc>v.at&&rec.base&&rec.base===v.at&&v.data!==JSON.stringify(S)){ CL.lastApplied=v.at; cloudSchedule(); return; } }
@@ -3249,6 +3267,56 @@ function watchDoc(sync){
   var beat=function(){ if(roDoc||!cloudReady()||curId!==mine||document.visibilityState!=='visible') return; var me=meOf(); CL.db.collection('drawings').doc(id).set({editing:{uid:me.uid,name:me.name,at:Date.now()}},{merge:true}).catch(function(){}); };
   beat(); CL.hb=setInterval(beat,60000);
 }
+/* ---------- 같이 보는 사람 표시: 누르는 곳·끄는 곳을 이름과 함께 (전화하며 "여기요" 할 때) ----------
+   presence/{도면id}_{uid}: 누를 때·끌 때만 0.35초에 한 번 보내요 (무료 한도 아끼기). 화면에는 색 점 + 이름 + 무엇을 누르는지 */
+var PR={sid:Math.random().toString(36).slice(2,10), un:null, last:0, pend:null, tm:null, peers:{}, tick:null, item:null, warned:false};
+var PR_COL=['#e8590c','#7048e8','#0b9a6d','#d6336c','#9c36b5','#b45309'];
+function prCol(uid){ var h=0; for(var i=0;i<(uid||'').length;i++) h=(h*31+uid.charCodeAt(i))|0; return PR_COL[Math.abs(h)%PR_COL.length]; }
+function prLabel(it){ if(!it) return ''; var t=it.title||(it.k==='door'?'문':it.k==='win'?'창문':it.k==='text'?'메모':'장비'); return t+(it.model?' '+it.model:''); }
+function prSend(kind,w,it,now){
+  if(!cloudReady()||!/^c_/.test(curId)||!w) return;
+  var me=meOf(), doc=curId.slice(2);
+  PR.pend={doc:doc,uid:CL.user.uid,sid:PR.sid,name:me.name||'이름 없음',kind:kind,x:Math.round(w.x),y:Math.round(w.y),pg:S.pg,item:it?it.id:'',label:prLabel(it),at:Date.now()};
+  var gap=now?0:350, el=Date.now()-PR.last;
+  if(el>=gap) prFlush(); else if(!PR.tm) PR.tm=setTimeout(prFlush,gap-el);
+}
+function prFlush(){ clearTimeout(PR.tm); PR.tm=null; var d=PR.pend; if(!d||!CL.db) return; PR.pend=null; PR.last=Date.now();
+  CL.db.collection('presence').doc(d.doc+'_'+d.uid).set(d).catch(function(e){ if(!PR.warned){ PR.warned=true; console.warn('같이 보기 표시를 보내지 못했어요',e); } }); }
+function prStop(){ if(PR.un){ try{PR.un()}catch(e){} PR.un=null; } PR.peers={}; prDraw(); }
+function prWatch(id){
+  PR.un=CL.db.collection('presence').where('doc','==',id).onSnapshot(function(q){
+    q.docChanges().forEach(function(ch){ var v=ch.doc.data(), k=ch.doc.id; if(ch.type==='removed'||v.sid===PR.sid){ delete PR.peers[k]; return; }
+      if(Date.now()-v.at>30000) return; /* 오래된 것은 안 보여요 */
+      var old=PR.peers[k]; PR.peers[k]={v:v,seen:Date.now(),rip:(v.kind==='down'&&(!old||old.v.at!==v.at))?Date.now():(old?old.rip:0)}; });
+    prDraw();
+  },function(e){ if(!PR.warned){ PR.warned=true; console.warn('같이 보기 표시를 받지 못했어요',e); } });
+}
+function prDraw(){
+  var lay=$('#prLayer'); if(!lay||!PR) return; var keys=Object.keys(PR.peers), now=Date.now(), html='', other=[];
+  if(!keys.length){ if(lay.innerHTML) lay.innerHTML=''; clearInterval(PR.tick); PR.tick=null; return; }
+  var sr=svg.getBoundingClientRect(), st=$('#stage').getBoundingClientRect(), ox=sr.left-st.left, oy=sr.top-st.top;
+  keys.forEach(function(k){ var P=PR.peers[k], v=P.v, life=v.kind==='up'?5000:9000, age=now-P.seen; if(age>life){ delete PR.peers[k]; return; }
+    var c=prCol(v.uid), nm=esc(v.name);
+    if(v.pg!==S.pg){ other.push('<button type="button" class="prPage" data-prpg="'+v.pg+'" style="--c:'+c+'"><i></i><span><b>'+nm+'</b>님은 '+(v.pg+1)+'쪽을 보고 있어요 · 보러 가기</span></button>'); return; }
+    var it=v.item&&getItem(v.item), bx=it&&aabb(it);
+    if(bx) html+='<div class="prBox" style="--c:'+c+';left:'+(ox+(bx.l-view.x)*view.sc)+'px;top:'+(oy+(bx.t-view.y)*view.sc)+'px;width:'+((bx.r-bx.l)*view.sc)+'px;height:'+((bx.b-bx.t)*view.sc)+'px"></div>';
+    var px=ox+(v.x-view.x)*view.sc, py=oy+(v.y-view.y)*view.sc, W=st.width, H=st.height, off=px<8||py<8||px>W-8||py>H-8;
+    var cx=Math.max(14,Math.min(W-14,px)), cy=Math.max(14,Math.min(H-14,py));
+    var act=v.kind==='drag'?(v.label?'옮기는 중':'끄는 중'):v.kind==='up'?'놓음':'누름';
+    var txt='<b>'+nm+'</b>'+(v.label?' · '+esc(v.label):'')+' '+act+(off?' · 화면 밖, 눌러서 보기':'');
+    html+='<div class="prMk'+(off?' off':'')+(cx>W-260?' flipX':'')+(cy>H-60?' flipY':'')+(age>(life-1500)?' fade':'')+'" style="--c:'+c+';left:'+cx+'px;top:'+cy+'px">'+(now-P.rip<1200?'<i class="prRip" style="animation-delay:-'+(now-P.rip)+'ms"></i>':'')+'<i class="prDot"></i><button type="button" class="prTag" data-prgo="'+k+'">'+txt+'</button></div>';
+  });
+  lay.innerHTML=html+(other.length?'<div class="prPages">'+other.join('')+'</div>':'');
+  if(!PR.tick) PR.tick=setInterval(prDraw,400);
+}
+/* 내가 누르고 끄는 것 보내기 (도면판에서만) */
+svg.addEventListener('pointerdown',function(e){ if(e.button>1||Object.keys(ptrs).length>1) return; var h=hitOf(e); PR.item=(h&&h.t==='i'&&getItem(h.id))||null; PR.dragged=false; prSend('down',toWorld(e),PR.item,true); });
+svg.addEventListener('pointermove',function(e){ if(!drag||!drag.moved||pinch||drag.mode==='pan') return; PR.dragged=true; prSend('drag',toWorld(e),PR.item); });
+svg.addEventListener('pointerup',function(e){ if(pinch) return; if(PR.dragged) prSend('up',toWorld(e),PR.item,true); PR.item=null; PR.dragged=false; });
+$('#stage').addEventListener('click',function(e){
+  var g=e.target.closest('[data-prgo]'); if(g){ var P=PR.peers[g.getAttribute('data-prgo')]; if(!P) return; var r=svg.getBoundingClientRect(); view.x=P.v.x-r.width/2/view.sc; view.y=P.v.y-r.height/2/view.sc; if(typeof clampView==='function') clampView(); render(); return; }
+  var pg=e.target.closest('[data-prpg]'); if(pg){ var n=+pg.getAttribute('data-prpg'); var b=document.querySelectorAll('#pages button')[n]; if(b) b.click(); }
+});
 function openCloud(id){
   if(!cloudReady()) return; saveNow(); cloudFlush(); toast('도면을 불러오는 중…',2000);
   CL.db.collection('drawData').doc(id).get().then(function(d){ if(!d.exists){toast('이 도면을 찾지 못했어요');return}
