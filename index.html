@@ -975,10 +975,10 @@ function itemLayout(it,vw,vh,k){
   var fs0=114*k, base=[];
   var nums=fmt(it.w)+' * '+fmt(it.d)+' * '+(it.h?fmt(it.h):'?');
   var variants=[];
-  if(it.lines){var le=it.elec?'전기용량 : '+it.elec:null; variants=[it.lines.concat(le?[le]:[])]; if(le) variants.push([it.title,le]); variants.push(it.lines.slice()); variants.push([it.title]);}
+  if(it.lines){var le=it.elec?'전기용량 : '+it.elec:null, lg=it.gas?'가스소비량 : '+it.gas:null; variants=[it.lines.concat(le?[le]:[],lg?[lg]:[])]; if(le||lg) variants.push([it.title,le,lg]); variants.push(it.lines.slice()); variants.push([it.title]);}
   else if(it.k==='eq'&&it.model){
-    var e=it.elec?'전기용량 : '+it.elec:null;
-    variants=[[it.title,it.model+'|b',nums+'|n','|l',e]].concat(e?[[it.model+'|b',e]]:[],[[it.title,it.model+'|b',nums+'|n','|l'],[it.model+'|b',nums+'|n','|l'],[it.model+'|b',nums+'|n'],[it.model+'|b']]);
+    var e=it.elec?'전기용량 : '+it.elec:null, g=it.gas?'가스소비량 : '+it.gas:null;
+    variants=[[it.title,it.model+'|b',nums+'|n','|l',e,g]].concat((e||g)?[[it.model+'|b',e,g]]:[],[[it.title,it.model+'|b',nums+'|n','|l'],[it.model+'|b',nums+'|n','|l'],[it.model+'|b',nums+'|n'],[it.model+'|b']]);
   } else if(it.k==='blk'){
     variants=[[it.title+'|b'],[]];
   } else if(it.shape==='circle'){
@@ -992,10 +992,10 @@ function itemLayout(it,vw,vh,k){
   var best=null, elecBest=null, okBreak=false;
   for(var vi=0;vi<variants.length;vi++){
     var V=variants[vi].filter(Boolean); if(!V.length) break;
-    var maxW=0; V.forEach(function(s){var p=s.split('|'),t=p[0],f=p[1];if(f==='l')return;if(f==='d')t=t.replace('\t',' ');var fsx=f==='n'?1:(/^전기용량/.test(t)?0.85:1);maxW=Math.max(maxW,estW(t,1,f==='b')*fsx)});
+    var maxW=0; V.forEach(function(s){var p=s.split('|'),t=p[0],f=p[1];if(f==='l')return;if(f==='d')t=t.replace('\t',' ');var fsx=f==='n'?1:(/^(전기용량|가스소비량)/.test(t)?0.85:1);maxW=Math.max(maxW,estW(t,1,f==='b')*fsx)});
     var rows=V.length;
     var f=Math.min(1,0.92*vw/(maxW*fs0),0.9*vh/(rows*1.3*fs0));
-    best={V:V,f:f,fs:fs0*f}; if((it.lines||it.k==='eq')&&it.elec&&V.some(function(x){return /^전기용량/.test(x)})&&(!elecBest||best.fs>elecBest.fs)) elecBest=best; if(f>=0.55&&(!layUI||fs0*f*view.sc>=10.5)){okBreak=true;break;}
+    best={V:V,f:f,fs:fs0*f}; if((it.lines||it.k==='eq')&&(it.elec||it.gas)&&V.some(function(x){return /^(전기용량|가스소비량)/.test(x)})&&(!elecBest||best.fs>elecBest.fs)) elecBest=best; if(f>=0.55&&(!layUI||fs0*f*view.sc>=10.5)){okBreak=true;break;}
   }
   if(!okBreak&&elecBest&&elecBest.f>=0.2) best=elecBest;
   if(!best||best.f<0.2) return {fs:0,rows:[]};
@@ -1096,7 +1096,7 @@ function itemSVG(it,k,ui,G){
       } else if(f==='d'){
         var z2=txt.split('\t'); t+=T(-dBlock/2+dLet/2,y,fs2,z2[0])+T(dBlock/2,y,fs2,z2[1],' text-anchor="end"');
       } else {
-        var sz=/^전기용량/.test(txt)?fs2*0.85:fs2;
+        var sz=/^(전기용량|가스소비량)/.test(txt)?fs2*0.85:fs2;
         t+=T(0,y,sz,txt,f==='b'?' font-weight="700"':'');
       }
     });
@@ -2438,7 +2438,7 @@ function renderEdit(onlyPos){
     if(it.zone) h+='<div class="row"><div><label for="eDw">문 폭 mm (0이면 문 없음)</label><input id="eDw" data-f="doorW" type="number" inputmode="numeric" value="'+zoneDoorW(it)+'"></div><div></div></div>';
     if(it.shape==='tset'&&(it.noA||it.noB)) h+='<div class="btns" style="margin-top:2px"><button type="button" class="small primary" data-act="unpull">빠진 의자 복구하기</button></div>';
     if(!isPost(it)&&(it.colCut||colHit(it).length)) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eCol"'+(it.colCut?' checked':'')+'> 기둥과 겹치는 부분은 빼고 그리기 (기둥 자리만큼 비워요)</label>';
-    if(isEq&&mach) h+='<div><label for="eE">전기용량</label><input id="eE" data-f="elec" value="'+esc(it.elec||'')+'"></div>';
+    if(isEq&&mach) h+='<div><label for="eE">전기용량</label><input id="eE" data-f="elec" value="'+esc(it.elec||'')+'"></div><div><label for="eG">가스소비량</label><input id="eG" data-f="gas" placeholder="예: 31,820kcal" value="'+esc(it.gas||'')+'"></div>';
   }
   if(it.k!=='door'&&it.k!=='win'){
     h+='<h3 style="margin-top:12px">위치 (방 왼쪽 위 모서리에서 mm)</h3><div class="row"><div><label for="eL">왼쪽 벽에서</label><input id="eL" data-f="left" type="number" inputmode="numeric" value="'+left+'"></div><div><label for="eT">위쪽 벽에서</label><input id="eT" data-f="top" type="number" inputmode="numeric" value="'+top+'"></div></div>';
