@@ -2043,6 +2043,7 @@ function updSel(){
     if(it.k==='text') h+=B('memo','글씨 쓰기');
     if(it.k==='eq'||it.k==='fx'||it.k==='blk') h+=B('gap','간격');
     if(it.colCut||colHit(it).length) h+=B('colcut',it.colCut?'기둥 자리 되돌리기':'기둥만큼 빼기');
+    if(S.meta.itemDims&&(it.k==='eq'||it.k==='fx')&&it.shape!=='circle'&&it.shape!=='tset') h+=B('iwhide',hidden('iw:'+it.id)?'크기 숫자 보이기':'크기 숫자 숨기기');
     if(it.shape==='tset'&&(it.noA||it.noB)) h+=B('unpull','의자 복구');
     h+=B('dup','복제')+(isFixed(it)?'':B('edit','수정'))+(canSplit(it)?'':'')+B('del','지우기','danger');
     if(it.shape==='tset'&&!(it.noA&&it.noB)) h+='<span class="nm">의자를 한 번 더 누르면 그 의자를 빼요</span>';
@@ -2092,7 +2093,7 @@ function placeSelbar(){
 }
 $('#selbar').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b||!sel) return; var a=b.getAttribute('data-a');
-  if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='rot') rotSel(90); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
+  if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='rot') rotSel(90); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
 });
 var cfmFn=null;
 function askConfirm(title,msg,warn,goTxt,fn){
