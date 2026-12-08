@@ -4001,12 +4001,41 @@ function item3(it){
   if(it.k==='door'||it.k==='win') openingDetail3(g,it,w);
   else if(it.k==='blk'&&(it.zone||it.col)) zone3(g,it,w,d,L);
   else if(it.shape==='tset'){ var off=it.w*1.04*M; table3(g,0,0,w/2,L.wood); if(!it.noA) chair3(g,0,-off,w*0.36,0,L.wood); if(!it.noB) chair3(g,0,off,w*0.36,Math.PI,L.wood) }
+  else if(special3(g,it,w,d)){}
   else if(it.shape==='circle'){ if(/의자/.test(it.title||'')) chair3(g,0,0,Math.min(w,d)*0.38,0,L.wood); else table3(g,0,0,Math.min(w,d)/2,L.wood) }
   else if(it.k==='blk'){ /* 막힌 곳: 가벽이 아니라 살짝 비치는 어두운 덩어리 */ var bh=0.03, bm=new THREE.MeshPhongMaterial({color:0x2b3238,transparent:true,opacity:0.6,depthWrite:false,shininess:10}); bm.userData.op=0.55; rbox3(g,w,bh,d,bm,0,bh/2,0); var e=edges3(g.children[0],0x1b2025); g.add(e) }
   else if(isBase(it)) concrete3(g,w,d,heightOf(it)*M);
   else if(isMachine(it)) machine3(g,it,w,d,heightOf(it)*M);
   else furniture3(g,it,w,d,heightOf(it)*M);
   g.userData.id=it.id; place3(g,it); return g;
+}
+/* 세제통(스테인리스 20L 통)·순간온수기(벽걸이 흰 상자 + 배관)·하수구(바닥 스텐 유가) */
+function special3(g,it,w,d){
+  var t=it.title||'', steel=chrome3(0xd5dade,0.5), dark=phong3(0x23282c,60,0x555555);
+  if(/세제/.test(t)){ var r=Math.min(w,d)/2*0.94, h=(it.h>0?it.h:400)*M;
+    cyl3(g,r,r*0.97,h,steel,0,h/2,0,40);
+    [0.22,0.78].forEach(function(f){ cyl3(g,r+0.005,r+0.005,0.012,steel,0,h*f,0,40); });
+    cyl3(g,r+0.008,r+0.008,0.022,steel,0,h+0.011,0,40); cyl3(g,r*0.18,r*0.18,0.02,dark,0,h+0.032,0,20);
+    [-1,1].forEach(function(sx){ rbox3(g,0.012,0.02,0.05,steel,sx*(r+0.012),h*0.86,0); });
+    var sp=cyl3(g,0.011,0.011,0.06,steel,0,0.07,r+0.025,16); sp.rotation.x=Math.PI/2;
+    rbox3(g,0.05,0.012,0.012,phong3(0x2f6fb5,40),0,0.095,r+0.05);
+    return true; }
+  if(/온수기/.test(t)){ var H=0.55, y0=1.2, wh=phong3(0xf6f6f4,45,0x222222), dd=Math.min(d,0.2), z0=-d/2+dd/2;
+    rbox3(g,w,H,dd,wh,0,y0+H/2,z0);
+    rbox3(g,w*0.42,0.09,0.006,dark,0,y0+H*0.66,z0+dd/2+0.003);
+    rbox3(g,w*0.9,0.012,0.004,phong3(0x2d9fd8,30),0,y0+0.06,z0+dd/2+0.002);
+    cyl3(g,0.018,0.018,0.012,chrome3(0xbfc5ca,0.5),w*0.3,y0+H*0.66,z0+dd/2+0.006,20).rotation.x=Math.PI/2;
+    [[-0.12,0xd23c3c],[0.12,0x2f6fb5]].forEach(function(pp){ var px=pp[0]*w/0.4, low=0.45;
+      cyl3(g,0.011,0.011,y0-low,steel,px,(y0+low)/2,z0,16);
+      var hz=cyl3(g,0.011,0.011,z0+d/2,steel,px,low,(z0-d/2)/2,16); hz.rotation.x=Math.PI/2;
+      cyl3(g,0.014,0.014,0.02,phong3(pp[1],30),px,y0-0.05,z0,16); });
+    return true; }
+  if(/하수구|배수|트랩/.test(t)){ var r=Math.min(w,d)/2;
+    cyl3(g,r,r,0.006,steel,0,0.003,0,40);
+    [0.78,0.5].forEach(function(f){ cyl3(g,r*f,r*f,0.0066,dark,0,0.0033,0,40); cyl3(g,r*f-0.008,r*f-0.008,0.007,steel,0,0.0035,0,40); });
+    cyl3(g,r*0.18,r*0.18,0.0075,dark,0,0.0038,0,24);
+    return true; }
+  return false;
 }
 /* 기둥은 바닥부터 천장까지, 방(화장실·창고·직원실)은 천장까지 가벽 + 앞쪽 문 + 문패 */
 function zone3(g,it,w,d,L){
