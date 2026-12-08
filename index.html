@@ -208,6 +208,7 @@ table.walls tr.flag td{background:var(--warn-bg)}
 .lkHead{display:flex;justify-content:space-between;align-items:center}.lkHead b{font-size:15px}.lkNote{font-size:12px;color:#5d6870;margin:4px 0 10px}
 .lkList{display:grid;gap:8px}#v3 .lkItem{display:flex;gap:10px;align-items:center;text-align:left;white-space:normal;padding:8px;min-height:0;border:2px solid #e3e7ea;border-radius:12px;background:#fff;color:#16252f}
 #v3 .lkItem[aria-pressed=true]{border-color:#0f7a45;background:#f0f8f3}
+.lkSw.sgSw{display:flex;align-items:center;justify-content:center;background:#e9ebec;padding:0 6px}.lkSw.sgSw i{flex:1;height:30px;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.18)}.lkSw.sgSw i b{left:8px;right:auto;top:9px;width:58%;height:6px;border-radius:2px}.sgSw i em{position:absolute;left:8px;top:18px;width:30%;height:3px;border-radius:2px;opacity:.8}.lkSw.sgSw.off i{background:repeating-linear-gradient(135deg,#d5d9dc 0 4px,transparent 4px 9px);border:1px dashed #b6bcc1;box-shadow:none}
 .lkSw{flex:0 0 66px;height:66px;border-radius:8px;overflow:hidden;display:grid;grid-template-rows:12px 1fr 20px;border:1px solid #d5dadd}.lkSw i{display:block;position:relative}.lkSw i b{position:absolute;left:8px;right:8px;top:0;height:55%}
 .lkTx{display:flex;flex-direction:column;gap:2px}.lkTx b{font-size:14px}.lkTx small{font-size:11.5px;color:#5d6870;line-height:1.35}
 #tools .t3d{font-weight:700;color:var(--accent)}
@@ -5100,12 +5101,22 @@ function openLook(){ var box=$('#v3LookPop'), cur=lookKey(); box.dataset.kind='l
   box.innerHTML='<div class="lkHead"><b>인테리어 고르기</b><button type="button" id="lkClose" aria-label="닫기">✕</button></div><p class="lkNote">이지워시 매장 100곳 사진에서 나온 인테리어예요. 장비 배치는 그대로고 벽·바닥·천장·가벽만 바뀌어요.</p><div class="lkList">'+
     Object.keys(LOOKS).map(function(k){var L=LOOKS[k];return '<button type="button" class="lkItem" data-look="'+k+'" aria-pressed="'+(k===cur)+'">'+lookSw(L)+'<span class="lkTx"><b>'+esc(L.n)+'</b><small>'+esc(L.era)+' · 예: '+esc(L.ex)+'</small><small>'+esc(L.desc)+'</small></span></button>'}).join('')+'</div>';
   box.hidden=false; }
-$('#v3Look').addEventListener('click',function(){var b=$('#v3LookPop'); if(!b.hidden){b.hidden=true;return} openLook()});
-$('#v3LookPop').addEventListener('click',function(e){ if(e.target.closest('#lkClose')){this.hidden=true;return} var it=e.target.closest('[data-look]'); if(!it)return; S.meta.look=it.getAttribute('data-look'); commit(); redraw3(); openLook(); toast(lookOf().n+' 인테리어로 바꿨어요') });
+/* 간판도 인테리어처럼 목록에서 바로 골라요 (예전엔 누를 때마다 한 칸씩 돌았어요) */
+var SIGNDESC={dark:'최신 매장 기본 · 짙은 판에 흰 글자',white:'밝은 판에 진회색 글자',blue:'이지워시 하늘색 판에 흰 글자'};
+function signSw(k){ if(k==='off') return '<span class="lkSw sgSw off" aria-hidden="true"><i></i></span>'; var g=SIGNS3[k];
+  return '<span class="lkSw sgSw" aria-hidden="true"><i style="background:'+g.board+'"><b style="background:'+g.text+'"></b><em style="background:'+g.sub+'"></em></i></span>'}
+function openSign(){ var box=$('#v3LookPop'), cur=S.meta.sign===false?'off':signKey3(); box.dataset.kind='sign';
+  var it=function(k,n,d){return '<button type="button" class="lkItem" data-sign="'+k+'" aria-pressed="'+(k===cur)+'">'+signSw(k)+'<span class="lkTx"><b>'+esc(n)+'</b><small>'+esc(d)+'</small></span></button>'};
+  box.innerHTML='<div class="lkHead"><b>바깥 간판 고르기</b><button type="button" id="lkClose" aria-label="닫기">✕</button></div><p class="lkNote">매장 앞 외벽에 다는 간판이에요. 로고는 공식 로고 그대로고 판 색만 바뀌어요.'+(storeLabel3()?'':' 매장 이름을 적으면 간판에 나와요.')+'</p><div class="lkList">'+
+    Object.keys(SIGNS3).map(function(k){return it(k,SIGNS3[k].n,SIGNDESC[k]||'')}).join('')+it('off','간판 없음','3D에서 바깥 간판을 숨겨요')+'</div>';
+  box.hidden=false; }
+$('#v3Look').addEventListener('click',function(){var b=$('#v3LookPop'); if(!b.hidden&&b.dataset.kind==='look'){b.hidden=true;return} openLook()});
+$('#v3LookPop').addEventListener('click',function(e){ if(e.target.closest('#lkClose')){this.hidden=true;return}
+  var sg=e.target.closest('[data-sign]'); if(sg){ var k=sg.getAttribute('data-sign'); if(k==='off') S.meta.sign=false; else { S.meta.sign=true; S.meta.signStyle=k; } commit(); redraw3(); openSign(); toast(S.meta.sign===false?'바깥 간판을 껐어요':'간판 색: '+SIGNS3[signKey3()].n); return }
+  var it=e.target.closest('[data-look]'); if(!it)return; S.meta.look=it.getAttribute('data-look'); commit(); redraw3(); openLook(); toast(lookOf().n+' 인테리어로 바꿨어요') });
 $('#v3Fin').addEventListener('click',function(){S.meta.built=S.meta.built===false;commit();redraw3()});
 $('#v3Decor').addEventListener('click',function(){S.meta.decor=S.meta.decor===false;commit();redraw3()});
-$('#v3Sign').addEventListener('click',function(){ var ks=Object.keys(SIGNS3), i=S.meta.sign===false?-1:ks.indexOf(signKey3());
-  if(i===ks.length-1) S.meta.sign=false; else { S.meta.sign=true; S.meta.signStyle=ks[i+1]; } commit(); redraw3(); toast(S.meta.sign===false?'바깥 간판을 껐어요':'간판 색: '+SIGNS3[signKey3()].n+(storeLabel3()?'':' · 매장 이름을 적으면 간판에 나와요')) });
+$('#v3Sign').addEventListener('click',function(){var b=$('#v3LookPop'); if(!b.hidden&&b.dataset.kind==='sign'){b.hidden=true;return} openSign()});
 
 /* ---------- 견적서 ----------
    회사 정보·계좌·직인·단가는 코드에 적지 않아요 (이 파일은 누구나 볼 수 있음).
