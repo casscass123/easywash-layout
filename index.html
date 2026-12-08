@@ -433,6 +433,35 @@ header.top .brand img{height:40px;border-radius:9px}
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .moreBtn{display:block;width:100%;margin:6px 0;min-height:42px;border:1px dashed var(--line-2);background:var(--chip);color:var(--accent);font-weight:700}
 .moreBtn:hover{border-color:var(--accent);background:var(--accent-soft)}
+
+/* v120 디자인 정리: 선 아이콘 하나로 통일, 단추 단계 정리(진한 파랑은 화면마다 하나), 위쪽 단추줄 가볍게 */
+.ic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:-3.5px;margin:0 7px 0 -2px}
+.ic-chev{width:16px;height:16px;margin:0 -4px 0 5px;opacity:.7}
+button.icOnly{padding:0;width:44px;min-width:44px}
+button.icOnly .ic{margin:0;width:20px;height:20px}
+.topbtns{align-items:center;gap:4px}
+.topbtns button:not(.primary){background:transparent;border-color:transparent;font-weight:600;color:#26343f}
+.topbtns button:not(.primary):hover{background:var(--chip);border-color:transparent}
+.topbtns button:not(.primary)[aria-expanded=true]{background:var(--accent-soft);color:var(--accent)}
+.topbtns .undoGrp{display:inline-flex;gap:0;margin:0 4px;padding-inline:6px;border-inline:1px solid var(--line)}
+.topbtns #btnPdf{margin-left:6px}
+.topbtns #cloudBtn{color:var(--muted)}
+header.top .goHome{background:transparent;border-color:transparent;color:var(--muted);font-weight:600}
+header.top .goHome:hover{background:var(--chip)}
+header.top .brand .ic{display:inline-block}
+#saveMenu{position:fixed;z-index:80;width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--float);padding:6px}
+#saveMenu button{display:flex;width:100%;align-items:center;gap:12px;text-align:left;border:0;background:transparent;min-height:60px;padding:8px 10px;border-radius:10px}
+#saveMenu button:hover,#saveMenu button:focus-visible{background:var(--chip)}
+#saveMenu b{display:block;font-size:15.5px;font-weight:700;color:var(--fg)}
+#saveMenu small{display:block;font-size:13px;color:var(--muted);font-weight:500;line-height:1.35}
+#saveMenu .smIc{flex:0 0 40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+#saveMenu .smIc .ic{margin:0;width:21px;height:21px}
+.way button{font-weight:600}
+.item button.addBtn,#eqList .item button.addBtn{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:700;min-height:44px;min-width:60px;border-radius:11px}
+.item button.addBtn:hover{background:#d7eaf7;border-color:transparent}
+#qBtns button:not(.primary){background:transparent;border-color:transparent;font-weight:600}
+#qBtns button:not(.primary):hover{background:var(--chip)}
+#v3Head .ic{width:17px;height:17px}
 </style>
 
 <div id="pjDlg" hidden><div class="pjCard" role="dialog" aria-modal="true" aria-labelledby="pjDlgT">
@@ -461,8 +490,8 @@ header.top .brand img{height:40px;border-radius:9px}
   <p class="admNote">「사용 중지」하면 그 사람은 바로 도면·견적서를 볼 수 없어요. 「다시 승인」하면 원래대로 돌아와요. 그 사람이 만든 도면은 지워지지 않아요.</p>
 </div></div>
 <div id="quote" hidden>
-  <div class="qTop"><button type="button" id="qHome">⌂ 처음</button><b>이지워시 견적서</b><span id="qWho"></span>
-    <div id="qBtns"><button type="button" id="qNewBtn">＋ 새 견적</button><button type="button" id="qListBtn">📂 저장한 견적</button><button type="button" id="qCoBtn">🏢 회사 정보</button><button type="button" id="qPrBtn">🏷 품목·단가</button><button type="button" id="qSave">저장</button><button type="button" class="primary" id="qPdf">PDF 저장</button></div></div>
+  <div class="qTop"><button type="button" id="qHome"><i data-i="home"></i>처음</button><b>이지워시 견적서</b><span id="qWho"></span>
+    <div id="qBtns"><button type="button" id="qNewBtn"><i data-i="plus"></i>새 견적</button><button type="button" id="qListBtn"><i data-i="folder"></i>저장한 견적</button><button type="button" id="qCoBtn"><i data-i="building"></i>회사 정보</button><button type="button" id="qPrBtn"><i data-i="tag"></i>품목·단가</button><button type="button" id="qSave">저장</button><button type="button" class="primary" id="qPdf">PDF 저장</button></div></div>
   <div id="qGate" hidden></div>
   <div id="qBody" hidden>
     <div id="qEdit">
@@ -491,16 +520,16 @@ header.top .brand img{height:40px;border-radius:9px}
 <div id="app">
   <div id="sbTip" hidden><span>삼성 인터넷에서 <b>색이 뒤집혀 보이면</b> 브라우저의 다크 모드를 끄거나 <b>크롬</b>으로 열어 주세요.</span><button type="button" class="small" id="sbTipX">알겠어요</button></div>
   <header class="top">
-    <span class="brand"><img id="brandLogo" alt="EASY WASH 24"><small>배치 도면</small><button type="button" class="goHome" id="goHome" title="도구 고르는 첫 화면으로">⌂ 처음</button></span>
+    <span class="brand"><img id="brandLogo" alt="EASY WASH 24"><small>배치 도면</small><button type="button" class="goHome" id="goHome" title="도구 고르는 첫 화면으로"><i data-i="home"></i>처음</button></span>
     <input id="projName" aria-label="도면 이름" placeholder="매장 이름 (예: 용인동천)" autocomplete="off"><span id="saveSt" aria-live="polite"></span><button type="button" id="lockBtn" hidden></button><button type="button" id="lockCopy" class="primary" hidden>복사해서 고치기</button>
     <div class="topbtns">
-      <button id="cloudBtn" type="button" class="cloudBtn" hidden>☁ 구글로 로그인</button>
-      <button id="btnList" type="button" title="저장된 도면 보기·열기">📂 도면 목록</button>
-      <button id="btnUndo" type="button" title="방금 한 것 취소 (Ctrl+Z)">↶ 실행 취소</button>
-      <button id="btnRedo" type="button" title="취소한 것 다시 하기 (Ctrl+Y)">↷ 다시 실행</button>
-      <span id="viewTag">받은 도면 · 보기 전용</span><button id="viewKeep" type="button" title="이 도면을 내 도면 목록에 넣고 고칠 수 있게 해요">✏️ 내 도면으로 가져와 고치기</button><button id="btnShare" type="button" class="shareBtn" title="이 도면을 링크로 보내요. 받은 사람은 2D·3D와 제안서를 볼 수 있어요">🔗 링크 보내기</button><button id="btnDocPdf" type="button" title="도면만 A3 가로 PDF로 저장해요 (모든 쪽)">📄 도면 PDF</button><button id="btnDocPng" type="button" title="PDF가 안 열리는 휴대폰용. 도면을 사진(PNG)으로 저장해요 (여러 쪽이면 한 장에 위아래로)">🖼️ 도면 이미지</button><button id="btnPdf" type="button" class="primary">⭐ 제안서 만들기</button>
+      <button id="cloudBtn" type="button" class="cloudBtn" hidden>구글로 로그인</button>
+      <button id="btnList" type="button" title="저장된 도면 보기·열기"><i data-i="folder"></i>도면 목록</button>
+      <span class="undoGrp"><button id="btnUndo" type="button" class="icOnly" title="방금 한 것 취소 (Ctrl+Z)" aria-label="실행 취소"><i data-i="undo"></i></button><button id="btnRedo" type="button" class="icOnly" title="취소한 것 다시 하기 (Ctrl+Y)" aria-label="다시 실행"><i data-i="redo"></i></button></span>
+      <span id="viewTag">받은 도면 · 보기 전용</span><button id="viewKeep" type="button" title="이 도면을 내 도면 목록에 넣고 고칠 수 있게 해요"><i data-i="pencil"></i>내 도면으로 가져와 고치기</button><button id="btnShare" type="button" class="shareBtn" title="이 도면을 링크로 보내요. 받은 사람은 2D·3D와 제안서를 볼 수 있어요"><i data-i="link"></i>링크 보내기</button><button id="btnSave" type="button" aria-haspopup="menu" aria-expanded="false" title="도면을 PDF나 이미지(PNG)로 저장해요"><i data-i="download"></i>저장하기<i data-i="chev"></i></button><button id="btnPdf" type="button" class="primary"><i data-i="present"></i>제안서 만들기</button>
     </div>
   </header>
+  <div id="saveMenu" role="menu" hidden><button type="button" role="menuitem" id="smPdf"><span class="smIc"><i data-i="doc"></i></span><span><b>PDF로 저장하기</b><small>A3 가로 · 모든 쪽 · 출력용</small></span></button><button type="button" role="menuitem" id="smPng"><span class="smIc"><i data-i="image"></i></span><span><b>PNG(이미지)로 저장하기</b><small>휴대폰에서 바로 열려요 · 모든 쪽을 한 장에</small></span></button></div>
   <main>
     <button type="button" id="peekBtn" aria-expanded="false"><b>▶</b><span>장비 넣기</span></button>
     <div id="work">
@@ -508,7 +537,7 @@ header.top .brand img{height:40px;border-radius:9px}
       <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
       <div id="tools">
         <div class="grp"><button type="button" id="t3d" class="t3d" title="도면을 입체로 봐요">3D로 보기</button><button type="button" id="tFull" class="tBigF" aria-pressed="false" title="지금 화면 그대로 브라우저 주소창·탭을 숨겨 크게 봐요"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>전체화면</span></button></div>
-        <div class="grp fullOnly"><button type="button" id="fUndo" title="방금 한 것 취소">↶ 취소</button><button type="button" id="fList" title="저장된 도면 보기·열기">📂 도면 목록</button><button type="button" id="fPdf" class="primary">⭐ 제안서</button></div>
+        <div class="grp fullOnly"><button type="button" id="fUndo" title="방금 한 것 취소"><i data-i="undo"></i>취소</button><button type="button" id="fList" title="저장된 도면 보기·열기"><i data-i="folder"></i>도면 목록</button><button type="button" id="fPdf" class="primary"><i data-i="present"></i>제안서</button></div>
         <div class="grp" style="display:none"><button type="button" id="zout" aria-label="축소">－</button><button type="button" id="zfit" title="도면이 화면에 딱 맞게 크기를 맞춰요">화면에 맞춤</button><button type="button" id="zin" aria-label="확대">＋</button></div>
         <div class="grp">
           <button type="button" id="tMulti" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6V3h3M9 3h2M14 3h3v3M17 9v2M17 14v3h-3M11 17H9M6 17H3v-3M3 11V9"/></svg>여러 개 선택</button>
@@ -538,11 +567,11 @@ header.top .brand img{height:40px;border-radius:9px}
         <h3>1. 방 그리기</h3>
         <div class="way"><b><i>①</i> 네모난 방</b>
           <div class="row" style="margin-top:8px"><div><label for="rW">가로 (mm)</label><input id="rW" type="number" inputmode="numeric" value="8000"></div><div><label for="rD">세로 (mm)</label><input id="rD" type="number" inputmode="numeric" value="5000"></div></div>
-          <button type="button" class="primary" id="mkRect">이 크기로 만들기</button>
+          <button type="button" id="mkRect">이 크기로 만들기</button>
         </div>
         <div class="way"><b><i>②</i> 직접 그리기 (ㄱ자 · ㄷ자 방)</b>
           <p class="muted">모서리를 차례로 누르세요.</p>
-          <button type="button" class="primary" id="drawRoom">✏️ 직접 그리기 시작</button>
+          <button type="button" id="drawRoom"><i data-i="pencil"></i>직접 그리기 시작</button>
         </div>
         <button type="button" class="primary nextBtn" data-go="eq">다음: 장비 놓기 →</button>
         <p class="muted">벽 숫자를 누르면 길이를 고칠 수 있어요.</p>
@@ -614,7 +643,7 @@ header.top .brand img{height:40px;border-radius:9px}
           <div><label for="mStore">매장 이름</label><input id="mStore" autocomplete="off"></div>
           <div><label for="mDate">날짜</label><input id="mDate" autocomplete="off"></div>
         </div>
-        <p class="muted" style="margin:4px 0 0">제안서 표지에 들어가요. 제안서는 맨 위 <b>⭐ 제안서 만들기</b>, 도면만 필요하면 <b>📄 도면 PDF</b>를 누르세요.</p>
+        <p class="muted" style="margin:4px 0 0">제안서 표지에 들어가요. 제안서는 맨 위 <b>제안서 만들기</b>, 도면만 필요하면 <b>저장하기</b>를 누르세요.</p>
         <div hidden>
                 <img id="prev" alt="도면 미리보기">
         <div class="btns">
@@ -648,21 +677,25 @@ header.top .brand img{height:40px;border-radius:9px}
   <div id="v3Head">
     <button type="button" id="v3Close">← 2D 도면</button>
     <b id="v3Title">3D 보기 <span id="v3Page"></span></b>
-    <div id="v3Bar"><button type="button" id="v3Edit">✏️ 수정하기</button><button type="button" id="v3Look" class="opt">인테리어</button><button type="button" id="v3Fin" class="opt">장비 마감</button><button type="button" id="v3Sign" class="opt">간판</button><button type="button" id="v3Decor" class="opt">소품</button></div>
-    <button type="button" id="v3Shot2" class="v3fs" title="지금 보이는 3D 화면만 사진으로 저장해요 (글자·단추 없이)">📷 캡처</button><button type="button" id="v3Full2" class="v3fs">⛶ 전체화면</button>
+    <div id="v3Bar"><button type="button" id="v3Edit"><i data-i="pencil"></i>수정하기</button><button type="button" id="v3Look" class="opt">인테리어</button><button type="button" id="v3Fin" class="opt">장비 마감</button><button type="button" id="v3Sign" class="opt">간판</button><button type="button" id="v3Decor" class="opt">소품</button></div>
+    <button type="button" id="v3Shot2" class="v3fs" title="지금 보이는 3D 화면만 사진으로 저장해요 (글자·단추 없이)"><i data-i="camera"></i>캡처</button><button type="button" id="v3Full2" class="v3fs"><i data-i="expand"></i>전체화면</button>
     <button type="button" class="primary" id="v3Prop">제안서 만들기</button>
   </div>
   <div id="v3Ctl"><div class="cgrp"><button type="button" id="v3In" aria-label="확대" title="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><i>크게</i></button><button type="button" id="v3Out" aria-label="축소" title="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><i>작게</i></button></div><button type="button" id="v3Home" aria-label="처음 화면으로" title="처음 보던 각도로 돌아가요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><i>처음</i></button><button type="button" id="v3Top" aria-label="위에서 보기" title="천장에서 내려다봐요 (배치 확인)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg><i>위에서</i></button><button type="button" id="v3Street" aria-label="간판 보기 (길에서)" title="매장 밖 길에서 간판을 보는 눈높이"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 20v-6h4v6"/></svg><i>간판</i></button><button type="button" id="v3Shot" aria-label="화면 캡처" title="지금 화면을 사진으로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button type="button" id="v3Full" aria-label="전체화면" title="전체화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   <div id="v3LookPop" hidden></div>
-  <div id="v3Foot"><span id="v3Name"></span><button type="button" class="primary" id="v3Rot" hidden>90° 회전</button><button type="button" id="v3Gap" hidden>↔ 간격</button><button type="button" id="v3Undo" hidden>↶ 실행 취소</button></div>
-  <div id="v3Help">끌면 빙 돌려 봐요 · 휠이나 두 손가락 벌리기로 크게·작게 · 장비를 옮기려면 ✏️ 수정하기</div>
+  <div id="v3Foot"><span id="v3Name"></span><button type="button" class="primary" id="v3Rot" hidden>90° 회전</button><button type="button" id="v3Gap" hidden>↔ 간격</button><button type="button" id="v3Undo" hidden><i data-i="undo"></i>실행 취소</button></div>
+  <div id="v3Help">끌면 빙 돌려 봐요 · 휠이나 두 손가락 벌리기로 크게·작게 · 장비를 옮기려면 「수정하기」</div>
 </div>
-<div id="shDlg" hidden><div class="asCard"><b>🔗 도면 링크가 준비됐어요</b><p class="shSub">이 링크를 받은 사람은 지금 이 도면을 2D·3D로 보고 제안서를 받을 수 있어요. 받은 사람이 만져도 내 도면은 바뀌지 않아요.</p><input id="shUrl" readonly aria-label="도면 링크"><div class="dlBtns"><button type="button" class="primary" id="shCopy">📋 링크 복사</button><button type="button" id="shNo">닫기</button></div><p class="dlTip">도면을 고친 뒤에는 링크를 새로 만들어 보내 주세요. 링크를 받은 사람은 누구나 이 도면을 볼 수 있어요.</p></div></div>
-<div id="dlDlg" hidden><div class="asCard"><b>파일이 준비됐어요</b><p id="dlName"></p><div class="dlBtns"><button type="button" class="primary" id="dlSave">📥 이 기기에 저장</button><button type="button" id="dlShare">📤 카톡·메일로 보내기</button><button type="button" id="dlNo">닫기</button></div><p class="dlTip">저장한 파일은 「내 파일 → 다운로드」에 있어요.</p></div></div>
+<div id="shDlg" hidden><div class="asCard"><b>도면 링크가 준비됐어요</b><p class="shSub">이 링크를 받은 사람은 지금 이 도면을 2D·3D로 보고 제안서를 받을 수 있어요. 받은 사람이 만져도 내 도면은 바뀌지 않아요.</p><input id="shUrl" readonly aria-label="도면 링크"><div class="dlBtns"><button type="button" class="primary" id="shCopy"><i data-i="copy"></i>링크 복사</button><button type="button" id="shNo">닫기</button></div><p class="dlTip">도면을 고친 뒤에는 링크를 새로 만들어 보내 주세요. 링크를 받은 사람은 누구나 이 도면을 볼 수 있어요.</p></div></div>
+<div id="dlDlg" hidden><div class="asCard"><b>파일이 준비됐어요</b><p id="dlName"></p><div class="dlBtns"><button type="button" class="primary" id="dlSave"><i data-i="download"></i>이 기기에 저장</button><button type="button" id="dlShare"><i data-i="share"></i>카톡·메일로 보내기</button><button type="button" id="dlNo">닫기</button></div><p class="dlTip">저장한 파일은 「내 파일 → 다운로드」에 있어요.</p></div></div>
 <div id="askStore" hidden><div class="asCard"><b>제안서 표지 확인</b><p>표지에 크게 들어가요. 맞는지 보고 만들어요.</p><label for="asIn" class="asL">매장 이름</label><input id="asIn" autocomplete="off" placeholder="예: 이지워시 용인동천점"><label for="asDate" class="asL">날짜</label><input id="asDate" autocomplete="off" placeholder="예: 2026. 12. 7."><div class="asBtns"><button type="button" id="asNo">취소</button><button type="button" class="primary" id="asOk">확인하고 제안서 만들기</button></div></div></div>
 <div id="prop" hidden><div id="propHead"><b>고객용 제안서 미리보기</b><span><button type="button" class="primary" id="propSave">PDF로 저장 (A3 4장)</button> <button type="button" id="propClose">닫기</button></span></div><div id="propBody"></div></div>
 <script>
 (function(){
+/* 아이콘: 한 가지 선 아이콘으로 통일 (그림 문자 대신) */
+var ICONS={'home':'<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>','folder':'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>','undo':'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>','redo':'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>','pencil':'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>','link':'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>','download':'<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>','chev':'<path d="m7 10 5 5 5-5"/>','present':'<path d="M3 4h18"/><path d="M4.5 4v10a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V4"/><path d="M12 15v5"/><path d="M8.5 20h7"/><path d="m9 10.5 2-2 2 1.5 2.5-3"/>','user':'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>','users':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/>','lock':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>','camera':'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>','expand':'<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>','copy':'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>','share':'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6"/><path d="m8.2 13.2 7.6 3.6"/>','building':'<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3"/><path d="M8 12h3"/><path d="M8 16h3"/>','tag':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>','plus':'<path d="M12 5v14"/><path d="M5 12h14"/>','check':'<path d="m5 12.5 4.5 4.5L19 7"/>','x':'<path d="m6 6 12 12"/><path d="M18 6 6 18"/>','doc':'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/>','image':'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'};
+function ico(n){return '<svg class="ic ic-'+n+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
+[].forEach.call(document.querySelectorAll('i[data-i]'),function(e){e.outerHTML=ico(e.getAttribute('data-i'))});
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -2388,7 +2421,7 @@ function renderList(){
     var name=easyName(c);
     var sw=(c.k==='eq'||c.k==='fx')?tintOf(c):c.k==='blk'?'#d3d8dd':c.k==='win'?'#d6ecfa':'#ffffff';
     return pre+'<div class="item'+(c.std?' std':'')+'"'+(hideIt?' hidden':'')+' data-i="'+i+'"><span class="handle" title="끌어서 놓기" style="--sw:'+sw+'">'+iconOf(c)+'</span><div class="txt"><div class="t1">'+esc(name)+(c.src==='내가 만듦'?'<span class="tag">'+esc(c.src)+'</span>':'')+'</div><div class="t2">'+esc((c.model&&c.k==='eq'?c.model.replace(/\s*\(도면값\)/,'')+' · ':'')+sub)+'</div></div>'+
-      (c.zone?'<label class="dwSel" title="넣을 때 문 폭">문 폭<select data-dw="'+i+'">'+[600,700,800,900].map(function(v){return '<option value="'+v+'"'+(v===(c.doorW||800)?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>':'')+(c.src==='내가 만듦'?'<button type="button" class="small danger" data-delc="'+i+'">목록에서 지우기</button>':'')+'<button type="button" class="small primary" data-add="'+i+'">넣기</button></div>';
+      (c.zone?'<label class="dwSel" title="넣을 때 문 폭">문 폭<select data-dw="'+i+'">'+[600,700,800,900].map(function(v){return '<option value="'+v+'"'+(v===(c.doorW||800)?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>':'')+(c.src==='내가 만듦'?'<button type="button" class="small danger" data-delc="'+i+'">목록에서 지우기</button>':'')+'<button type="button" class="small addBtn" data-add="'+i+'">넣기</button></div>';
   }).join(''):'<p class="muted">찾는 이름이 없어요. 아래 "직접 만들기"에서 크기를 넣어 추가하세요.</p>';
 }
 $('#catChips').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(!b)return;catSel=b.getAttribute('data-cat');renderCatChips();renderList()});
@@ -2951,6 +2984,15 @@ function paperSVG(noImg){
   }
   s+='</svg>'; return {svg:s,w:PW,h:PH,N:N,logo:logo};
 }
+/* 제안서용 평면도: 종이 여백·제목 없이 도면만 꽉 차게 */
+function planCanvas(maxW,maxH,cb){
+  var bb=worldBox(), bw=bb.r-bb.l, bh=bb.b-bb.t, pad=Math.max(bw,bh)*0.03, scales=[20,30,40,50,60,80,100,120,150,200,250,300], N=scales[scales.length-1];
+  if(S.meta.scale!=='auto') N=+S.meta.scale; else for(var i=0;i<scales.length;i++){ if(bw/scales[i]<=392&&bh/scales[i]<=239){N=scales[i];break;} }
+  var vw=bw+2*pad, vh=bh+2*pad, sc=Math.min(maxW/vw,maxH/vh), W=Math.round(vw*sc), H=Math.round(vh*sc);
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(bb.l-pad)+' '+(bb.t-pad)+' '+vw+' '+vh+'" width="'+W+'" height="'+H+'"><rect x="'+(bb.l-pad)+'" y="'+(bb.t-pad)+'" width="'+vw+'" height="'+vh+'" fill="#fff"/>'+sceneSVG(N/60,false)+'</svg>';
+  var img=new Image(); img.onload=function(){ var c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.drawImage(img,0,0,W,H); cb(null,c); };
+  img.onerror=function(){cb(new Error('평면도를 만들지 못했어요'))}; img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
 function svgToCanvas(dpi,cb){
   var P=paperSVG(true), px=Math.round(P.w/25.4*dpi), py=Math.round(P.h/25.4*dpi);
   var svgStr=P.svg.replace(/width="420mm" height="297mm"/,'width="'+px+'" height="'+py+'"');
@@ -3059,7 +3101,15 @@ function updatePreview(){
   if($('#pane-save').hidden) return;
   var P=paperSVG(); $('#prev').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(P.svg.replace(/width="420mm" height="297mm"/,'width="1260" height="891"'));
 }
-$('#btnPdf').addEventListener('click',function(){makeProposal()}); $('#saPdf').addEventListener('click',exportPDF); $('#btnDocPdf').addEventListener('click',function(){ if(typeof autoFinishRoom==='function') autoFinishRoom(); exportPDF(); }); $('#saPng').addEventListener('click',exportPNG); $('#btnDocPng').addEventListener('click',function(){ if(typeof autoFinishRoom==='function') autoFinishRoom(); exportDocPNG(); });
+$('#btnPdf').addEventListener('click',function(){makeProposal()}); $('#saPdf').addEventListener('click',exportPDF);  $('#saPng').addEventListener('click',exportPNG); /* 저장하기 → PDF / PNG 고르는 메뉴 */
+function saveMenuClose(){ var m=$('#saveMenu'); if(m.hidden) return; m.hidden=true; $('#btnSave').setAttribute('aria-expanded','false'); }
+function saveMenuOpen(){ var m=$('#saveMenu'), b=$('#btnSave'); if(!m.hidden){saveMenuClose();return} m.hidden=false; var r=b.getBoundingClientRect(), w=m.offsetWidth; m.style.top=Math.round(r.bottom+6)+'px'; m.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,r.right-w)))+'px'; b.setAttribute('aria-expanded','true'); }
+$('#btnSave').addEventListener('click',function(e){ e.stopPropagation(); saveMenuOpen(); });
+$('#smPdf').addEventListener('click',function(){ saveMenuClose(); if(typeof autoFinishRoom==='function') autoFinishRoom(); exportPDF(); });
+$('#smPng').addEventListener('click',function(){ saveMenuClose(); if(typeof autoFinishRoom==='function') autoFinishRoom(); exportDocPNG(); });
+document.addEventListener('pointerdown',function(e){ if(!$('#saveMenu').hidden&&!e.target.closest('#saveMenu,#btnSave')) saveMenuClose(); },true);
+window.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('#saveMenu').hidden){ saveMenuClose(); e.stopPropagation(); e.preventDefault(); } },true);
+window.addEventListener('resize',saveMenuClose);
 
 /* ---------- 저장 탭 ---------- */
 function syncMeta(){
@@ -3144,9 +3194,9 @@ function lockUi(){
   if(roDoc){ clearTimeout(saveTimer); saveTimer=null; clearTimeout(CL.saveT); CL.dirty=false; }
   document.body.classList.toggle('roDoc',roDoc); $('#projName').readOnly=roDoc||viewOnly;
   b.hidden=!m; $('#lockCopy').hidden=!roDoc; b.className=roDoc?'ro':'';
-  var ss=$('#saveSt'); if(ss&&/^c_/.test(curId)&&/새 도면|자동 저장 켜짐/.test(ss.textContent)){ ss.className='ok'; ss.textContent='☁ 함께 저장됨'; ss.title='함께 쓰는 사람 모두에게 저장돼요'; }
+  var ss=$('#saveSt'); if(ss&&/^c_/.test(curId)&&/새 도면|자동 저장 켜짐/.test(ss.textContent)){ ss.className='ok'; ss.textContent='함께 저장됨'; ss.title='함께 쓰는 사람 모두에게 저장돼요'; }
   if(m){ var shared=m.share==='all', who=(m.createdBy&&m.createdBy.name)||'다른 사람';
-    b.textContent=roDoc?'🔒 '+who+'님 도면 · 보기만':shared?'👥 같이 수정':'🔒 나만 수정';
+    b.innerHTML=roDoc?ico('lock')+esc(who)+'님 도면 · 보기만':shared?ico('users')+'같이 수정':ico('lock')+'나만 수정';
     b.title=canManage(m)?'누르면 「나만 수정」과 「같이 수정」을 바꿔요':shared?'만든 사람이 같이 고칠 수 있게 열어 둔 도면이에요':'만든 사람만 고칠 수 있어요';
   }
   if(was!==roDoc){ sel=null; if(tool)endTool(); undoSt=[]; redoSt=[]; curSnap=ser(); afterLoad(false);
@@ -3180,7 +3230,7 @@ function cloudFlush(){ clearTimeout(CL.saveT); if(roDoc){CL.dirty=false;return} 
   b.set(CL.db.collection('drawings').doc(id),{name:nm,updatedAt:t,updatedBy:me,editing:{uid:me.uid,name:me.name,at:t}},{merge:true});
   b.commit().then(function(){cloudSaved('ok')}).catch(function(){cloudSaved('bad');CL.dirty=true}); }
 function cloudSaved(st){ var el=$('#saveSt'); if(!el||!/^c_/.test(curId)) return; var d=new Date(), hm=d.getHours()+':'+('0'+d.getMinutes()).slice(-2);
-  el.className=st==='bad'?'bad':'ok'; el.textContent=st==='saving'?'☁ 올리는 중…':st==='ok'?'☁ 함께 저장됨 '+hm:'⚠ 공동 저장 안 됨 (이 기기엔 저장됨)';
+  el.className=st==='bad'?'bad':'ok'; el.textContent=st==='saving'?'올리는 중…':st==='ok'?'함께 저장됨 '+hm:'공동 저장 안 됨 (이 기기엔 저장됨)';
   el.title=st==='bad'?'인터넷 연결을 확인해 주세요. 다시 연결되면 고칠 때 같이 올라가요.':'함께 쓰는 사람 모두에게 저장돼요'; }
 function cacheCur(){ var p=lsGet('ewl.projects',{}); p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),base:CL.lastApplied||0,data:S}; lsSet('ewl.projects',p); lsSet('ewl.cur',curId); }
 /* 지금 연 공동 도면을 지켜보다가 다른 사람이 고치면 바로 받아요 */
@@ -3230,7 +3280,7 @@ function cloudRender(){
   var box=$('#cloudBox'); if(!box) return; if(!cloudHost()||viewOnly){box.innerHTML='';return}
   var h='';
   if(!CL.user) h='<div class="cloudNote">구글로 로그인하면 모든 사람의 도면이 여기에 함께 보여요.<div class="btns" style="margin:8px 0 0"><button type="button" class="primary small" data-login="1">첫 화면에서 로그인</button></div></div>';
-  else if(CL.status==='pending') h='<div class="cloudNote wait">⏳ 승인을 기다리고 있어요. 승인되면 바로 보여요.</div>';
+  else if(CL.status==='pending') h='<div class="cloudNote wait">승인을 기다리고 있어요. 승인되면 바로 보여요.</div>';
   else if(CL.status==='rejected') h='<div class="cloudNote wait">승인되지 않은 계정이에요. 관리자에게 물어봐 주세요.</div>';
   else if(CL.status==='error') h='<div class="cloudNote wait">공동 목록에 연결하지 못했어요. 잠시 뒤 다시 열어 주세요.</div>';
   else if(CL.status==='approved'){
@@ -3242,8 +3292,8 @@ function cloudRender(){
     h+=order.length?order.map(function(k){
       return '<div class="pjSec">'+(k===me?'내 도면':esc((groups[k][0].createdBy&&groups[k][0].createdBy.name)||'알 수 없음')+'님 도면')+' <small>'+groups[k].length+'개</small></div>'+groups[k].map(function(m){
         var cur='c_'+m.id===curId, ed=m.editing, live=ed&&ed.uid!==me&&now-ed.at<120000, shared=m.share==='all', ub=(m.updatedBy&&m.updatedBy.name)||'', cb=(m.createdBy&&m.createdBy.name)||'';
-        return '<div class="pj"><span class="n">'+esc(m.name||'이름 없는 도면')+(cur?' <span class="tag">작업 중</span>':'')+'<br><span class="who">'+hm2(m.updatedAt||0)+(ub&&ub!==cb?' · 고친 사람 '+esc(ub):'')+(canManage(m)?'':shared?' · 👥 같이 수정':' · 🔒 보기만')+'</span>'+(live?'<br><span class="who live">✏️ '+esc(ed.name)+'님이 고치는 중</span>':'')+'</span>'+
-          (canManage(m)?'<button type="button" class="small share'+(shared?' on':'')+'" data-share="'+esc(m.id)+'" title="누르면 바뀌어요">'+(shared?'👥 같이 수정':'🔒 나만 수정')+'</button>':'')+
+        return '<div class="pj"><span class="n">'+esc(m.name||'이름 없는 도면')+(cur?' <span class="tag">작업 중</span>':'')+'<br><span class="who">'+hm2(m.updatedAt||0)+(ub&&ub!==cb?' · 고친 사람 '+esc(ub):'')+(canManage(m)?'':shared?' · 같이 수정':' · 보기만')+'</span>'+(live?'<br><span class="who live">'+esc(ed.name)+'님이 고치는 중</span>':'')+'</span>'+
+          (canManage(m)?'<button type="button" class="small share'+(shared?' on':'')+'" data-share="'+esc(m.id)+'" title="누르면 바뀌어요">'+(shared?ico('users')+'같이 수정':ico('lock')+'나만 수정')+'</button>':'')+
           (cur?'':'<button type="button" class="small" data-copen="'+esc(m.id)+'">열기</button>')+(canManage(m)?'<button type="button" class="small danger" data-cdel="'+esc(m.id)+'">지우기</button>':'')+'</div>'; }).join('');
     }).join(''):'<p class="muted">아직 도면이 없어요. 「＋ 새 도면」을 누르세요.</p>';
   }
@@ -3256,16 +3306,16 @@ function hmPut(id,h){ var el=$(id); if(id!=='#hmTop') el.hidden=!h; if(h===hmSig
 function hmAuth(){
   var top='', mid='', below='';
   if(cloudHost()&&!viewOnly){
-    if(CL.offline) top='<span class="sub">☁ 연결 안 됨 · 인터넷을 확인해 주세요</span>';
-    else if(!CL.ready||(CL.user&&!CL.profile&&CL.status!=='error')) top='<span class="sub">☁ 로그인 확인 중…</span>';
-    else if(!CL.user) top='<button type="button" class="primary" data-a="in">☁ 구글로 로그인</button>';
+    if(CL.offline) top='<span class="sub">연결 안 됨 · 인터넷을 확인해 주세요</span>';
+    else if(!CL.ready||(CL.user&&!CL.profile&&CL.status!=='error')) top='<span class="sub">로그인 확인 중…</span>';
+    else if(!CL.user) top='<button type="button" class="primary" data-a="in">구글로 로그인</button>';
     else {
       var named=CL.realName&&!CL.editName;
       top='<span class="who" title="'+esc(CL.user.email||'')+'">'+esc(meOf().name)+'님</span>'+(isAdminU()&&CL.status==='approved'?'<button type="button" data-a="adm">사용자 관리'+(CL.pending.length?' <span class="bdg">'+CL.pending.length+'</span>':'')+'</button>':'')+(named?'<button type="button" data-a="edit">이름 수정</button>':'')+'<button type="button" data-a="out">로그아웃</button>';
       if(CL.status==='error') mid='연결하지 못했어요. 잠시 뒤 다시 열어 주세요.';
       else {
         if(!named) mid='<form class="row"><label for="hmName"><b>실명</b></label><input id="hmName" maxlength="20" autocomplete="name" placeholder="예: 홍길동" value="'+esc(CL.realName)+'"><button type="submit" class="primary">저장</button>'+(CL.realName?'<button type="button" data-a="cancel">취소</button>':'')+'</form><span class="sub">'+(CL.realName?'도면 목록에 보이는 이름이 바뀌어요.':'처음 한 번만 입력해 주세요. 도면 목록에 이 이름이 보여요.')+'</span>';
-        if(CL.status==='pending') mid+='<span class="sub">⏳ 승인을 기다리고 있어요</span>';
+        if(CL.status==='pending') mid+='<span class="sub">승인을 기다리고 있어요</span>';
         else if(CL.status==='rejected') mid+='<span class="sub">승인되지 않은 계정이에요 ('+esc(CL.user.email||'')+')</span>';
       }
       if(CL.status==='approved'&&CL.pending.length) below='<b>승인 기다리는 사람</b>'+CL.pending.map(function(u){return '<div class="row"><span>'+esc(u.realName||u.name)+'<br><small>'+esc(u.email)+'</small></span><span><button type="button" class="primary" data-appr="'+esc(u.uid)+'">승인</button> <button type="button" class="danger" data-rej="'+esc(u.uid)+'">거절</button></span></div>'}).join('');
@@ -3327,19 +3377,19 @@ $('#admQ').addEventListener('input',function(){ ADM.q=this.value; admRender(); }
 window.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('#admDlg').hidden&&$('#cfm').hidden){ e.stopPropagation(); admClose(); } },true);
 
 function cloudUi(){
-  var bl=$('#btnList'); if(bl) bl.innerHTML='📂 도면 목록'+(CL.status==='approved'&&CL.pending.length?'<span class="bdg">승인 '+CL.pending.length+'</span>':'');
+  var bl=$('#btnList'); if(bl) bl.innerHTML=ico('folder')+'도면 목록'+(CL.status==='approved'&&CL.pending.length?'<span class="bdg">승인 '+CL.pending.length+'</span>':'');
   if(Q.d) qDraw(); hmAuth(); qWho(); qRender();
   var b=$('#cloudBtn'); if(!b) return; if(!cloudHost()||viewOnly){b.hidden=true;return} b.hidden=false; b.className='cloudBtn';
-  if(!CL.user&&!CL.ready){ b.textContent='☁ 확인 중…'; b.title='로그인 상태를 확인하고 있어요'; }
-  else if(!CL.user){ b.textContent='☁ 로그인 안 됨'; b.title='누르면 첫 화면에서 로그인할 수 있어요'; }
-  else if(CL.status==='approved'){ b.classList.add('on'); b.innerHTML='👤 '+esc(meOf().name)+'님'; b.title='함께 쓰는 도면 목록 보기'; }
-  else { b.classList.add('wait'); b.textContent=CL.status==='rejected'?'☁ 승인 안 됨':'⏳ 승인 기다리는 중'; b.title='관리자가 승인하면 함께 쓰는 목록이 보여요'; }
+  if(!CL.user&&!CL.ready){ b.textContent='확인 중…'; b.title='로그인 상태를 확인하고 있어요'; }
+  else if(!CL.user){ b.innerHTML=ico('user')+'로그인 안 됨'; b.title='누르면 첫 화면에서 로그인할 수 있어요'; }
+  else if(CL.status==='approved'){ b.classList.add('on'); b.innerHTML=ico('user')+esc(meOf().name)+'님'; b.title='함께 쓰는 도면 목록 보기'; }
+  else { b.classList.add('wait'); b.innerHTML=ico('user')+(CL.status==='rejected'?'승인 안 됨':'승인 기다리는 중'); b.title='관리자가 승인하면 함께 쓰는 목록이 보여요'; }
 }
 $('#cloudBtn').addEventListener('click',function(){ if(!CL.ready) return; if(!CL.user) goHome(); else openPjDlg(); });
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') cloudFlush(); });
 function cloudInit(){ if(!cloudHost()||viewOnly) return; cloudUi();
   loadFB().then(function(fb){ fb.auth().getRedirectResult().catch(function(e){ if(e&&e.code) toast('로그인하지 못했어요 ('+e.code+')',5000) }); try{ fb.auth().setPersistence(fb.auth.Auth.Persistence.LOCAL).catch(function(){}); }catch(e){} fb.auth().onAuthStateChanged(function(u){ CL.ready=true; onUser(u); }); })
-  .catch(function(){ CL.offline=true; hmAuth(); var b=$('#cloudBtn'); if(b){b.textContent='☁ 연결 안 됨';b.title='인터넷 연결을 확인해 주세요'} }); }
+  .catch(function(){ CL.offline=true; hmAuth(); var b=$('#cloudBtn'); if(b){b.textContent='연결 안 됨';b.title='인터넷 연결을 확인해 주세요'} }); }
 
 /* ---------- 링크로 보내기: 도면을 링크 안에 담아요 (서버 없이) ---------- */
 var SHARE_BASE='https://casscass123.github.io/easywash-layout/';
@@ -4643,14 +4693,14 @@ function isFs3(){return !!(document.fullscreenElement||document.webkitFullscreen
 $('#v3Full2').addEventListener('click',function(){$('#v3Full').click()}); $('#v3Shot2').addEventListener('click',function(){$('#v3Shot').click()});
 $('#v3Shot').addEventListener('click',function(){ if(!V3||!V3.r) return; try{ draw3(); var cv=V3.r.domElement, d=new Date(), z=function(n){return (n<10?'0':'')+n};
   var nm=safeName()+'_3D_'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.png';
-  var done=function(b){ if(!b){toast('캡처하지 못했어요. 다시 눌러 주세요.');return} dlAnchor(nm,b); toast('📷 사진으로 저장했어요 (다운로드 폴더)') };
+  var done=function(b){ if(!b){toast('캡처하지 못했어요. 다시 눌러 주세요.');return} dlAnchor(nm,b); toast('사진으로 저장했어요 (다운로드 폴더)') };
   if(cv.toBlob) cv.toBlob(done,'image/png'); else { var u=cv.toDataURL('image/png'), bs=atob(u.split(',')[1]), ar=new Uint8Array(bs.length); for(var i=0;i<bs.length;i++)ar[i]=bs.charCodeAt(i); done(new Blob([ar],{type:'image/png'})) }
  }catch(e){ toast('캡처하지 못했어요. 다시 눌러 주세요.') } });
 $('#v3Full').addEventListener('click',function(){ try{ if(isFs3()){var x=document.exitFullscreen||document.webkitExitFullscreen; if(x){var q=x.call(document); if(q&&q.catch)q.catch(function(){})}}
   else {var el=document.documentElement, f=el.requestFullscreen||el.webkitRequestFullscreen; if(f){var r=f.call(el); if(r&&r.catch)r.catch(function(){toast('이 브라우저는 전체화면을 막아 두었어요')})} else toast('이 브라우저는 전체화면을 지원하지 않아요')} }catch(e){} });
-['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,function(){ $('#v3Full').title=isFs3()?'전체화면 끄기':'전체화면'; $('#v3Full2').textContent=isFs3()?'✕ 전체화면 나가기':'⛶ 전체화면'; $('#v3Full').setAttribute('aria-label',$('#v3Full').title); if(V3&&!$('#v3').hidden) setTimeout(function(){size3();home3();},120) })});
+['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,function(){ $('#v3Full').title=isFs3()?'전체화면 끄기':'전체화면'; $('#v3Full2').innerHTML=isFs3()?ico('x')+'전체화면 나가기':ico('expand')+'전체화면'; $('#v3Full').setAttribute('aria-label',$('#v3Full').title); if(V3&&!$('#v3').hidden) setTimeout(function(){size3();home3();},120) })});
 var HELP3=$('#v3Help').textContent;
-function editUi3(){ var on=!!(V3&&V3.edit); $('#v3Edit').textContent=on?'✓ 수정 끝내기':'✏️ 수정하기'; $('#v3').classList.toggle('editing',on); $('#v3Undo').hidden=!on;
+function editUi3(){ var on=!!(V3&&V3.edit); $('#v3Edit').innerHTML=on?ico('check')+'수정 끝내기':ico('pencil')+'수정하기'; $('#v3').classList.toggle('editing',on); $('#v3Undo').hidden=!on;
   $('#v3Help').textContent=on?'장비를 끌어 옮겨요 · 빈 곳 끌기: 화면 이동 · 장비를 누르면 회전 단추와 벽까지 거리가 보여요':HELP3; if(!on){ $('#v3Rot').hidden=true; $('#v3Gap').hidden=true; closeGaps(); } }
 $('#v3Edit').addEventListener('click',function(){ if(!V3||!V3.scene) return; V3.edit=!V3.edit; V3.sel=null; editUi3(); marks3(); if(V3.edit){home3(true);toast('수정 모드예요. 위에서 내려다보며 장비를 끌어 옮겨요. 2D와 같은 자석으로 줄이 맞아요',3500)} else {draw3();toast('보기 모드예요. 이제 끌어도 장비가 안 움직여요')} });
 $('#v3Undo').addEventListener('click',function(){ undo(); redraw3(); });
@@ -4788,33 +4838,41 @@ function pages3(plan2d){
   var R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setPixelRatio(1); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
   var o=scene3(false), sh=shots3(), L=lookOf(), name=S.meta.store||S.name||'우리 매장', out=[], g=groups3(), cn=counts3(), area=areaOf3();
   try{
-    var hero=render3(R,o,sh.wash,1720,1754), enter=render3(R,o,sh.enter,1600,1000), rest=render3(R,o,sh.rest,1600,1000), all=render3(R,o,sh.all,1800,1650);
+    var hero=render3(R,o,sh.wash,2480,1100), enter=render3(R,o,sh.enter,1600,1000), rest=render3(R,o,sh.rest,1600,1000), all=render3(R,o,sh.all,1800,1650);
   }finally{free3(o.scene);R.dispose();if(R.forceContextLoss)R.forceContextLoss()}
   var p=page3(),x=p.x; /* 1 표지 */
-  pic3(x,hero,0,0,1720,PH3); x.fillStyle=BLU3;x.fillRect(1720,0,14,PH3);
-  logo3(x,1870,150,360); tx3(x,'매장 배치 제안서',1840,820,44,{c:GRY3,w:500});
-  var words=name.split(' '),lines=[''];x.font='700 92px '+FONT;words.forEach(function(w){var t=(lines[lines.length-1]+' '+w).trim();if(x.measureText(t).width>540&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t});
-  lines.slice(0,3).forEach(function(t,i){tx3(x,t,1840,945+i*112,92,{w:700,max:540})});
-  tx3(x,S.meta.date||'',1840,1560,34,{c:GRY3}); tx3(x,'EASY WASH 24',1840,1620,34,{w:700,c:'#1180bd'});
+  pic3(x,hero,0,0,PW3,1100); x.fillStyle=BLU3;x.fillRect(0,1100,PW3,12);
+  logo3(x,150,1240,300);
+  tx3(x,'매장 배치 제안서',560,1320,44,{c:GRY3,w:500});
+  x.font='700 100px '+FONT; var nm=name; while(x.measureText(nm).width>1300&&nm.length>2) nm=nm.slice(0,-1); if(nm!==name) nm=nm.slice(0,-1)+'…';
+  tx3(x,nm,556,1460,100,{w:700});
+  tx3(x,S.meta.date||'',PW3-150,1400,36,{c:GRY3,a:'right'}); tx3(x,'EASY WASH 24',PW3-150,1460,36,{w:700,c:'#1180bd',a:'right'});
+  x.fillStyle='#dde3e7';x.fillRect(150,PH3-110,PW3-300,2); tx3(x,'이해를 돕기 위한 3D 이미지로 실제 시공·제품 모습과 다를 수 있습니다.',150,PH3-62,24,{c:GRY3});
   out.push(p.c);
   p=page3();x=p.x; head3(x,2,'완성 모습','도면의 실제 장비 크기를 그대로 세운 3D 이미지입니다');
   pic3(x,all,120,320,1250,1250,sh.all.name); pic3(x,enter,1400,320,960,610,sh.enter.name); pic3(x,rest,1400,960,960,610,sh.rest.name);
   tx3(x,'이해를 돕기 위한 이미지로 실제 시공·제품 모습과 다를 수 있습니다.',120,1612,24,{c:GRY3});
   out.push(p.c);
   p=page3();x=p.x; head3(x,3,'배치 평면도','실제 작성한 2D 배치 도면입니다');
-  if(plan2d){ var pr=Math.min(1750/plan2d.width,1290/plan2d.height), pw=plan2d.width*pr, ph=plan2d.height*pr, px0=90+(1750-pw)/2, py0=290+(1290-ph)/2; x.fillStyle='#fff'; x.fillRect(px0,py0,pw,ph); x.drawImage(plan2d,px0,py0,pw,ph); x.strokeStyle='#dde3e7'; x.lineWidth=2; x.strokeRect(px0,py0,pw,ph); } else plan3(x,90,290,1750,1290,g);
+  if(plan2d){ var pr=Math.min(1720/plan2d.width,1290/plan2d.height), pw=plan2d.width*pr, ph=plan2d.height*pr, px0=120+(1720-pw)/2, py0=300+(1270-ph)/2; x.drawImage(plan2d,px0,py0,pw,ph); } else plan3(x,90,290,1750,1290,g);
   x.fillStyle='#f3f6f8';x.fillRect(1880,340,480,1230);
   var yy=430; tx3(x,'공간 요약',1930,yy,40,{w:700}); yy+=90;
   [['면적','약 '+area.toFixed(1)+'㎡ ('+(area/3.3058).toFixed(1)+'평)'],['2단 세탁건조기',cn.two+'대'],['세탁기',cn.w+'대'],['건조기',cn.d+'대']].forEach(function(r){if(/^0(대|개)$/.test(r[1]))return;tx3(x,r[0],1930,yy,28,{c:GRY3});tx3(x,r[1],1930,yy+52,40,{w:700,max:400});yy+=128});
   out.push(p.c);
   p=page3();x=p.x; head3(x,4,'장비 구성','');
-  var cols=[['번호',120],['품목',240],['모델',860],['용량',1330],['수량',1480],['크기 가로×깊이×높이 (mm)',1620],['전기·연료',2060]], rh=Math.min(88,Math.floor(1200/Math.max(1,g.length+1))), fs=Math.min(30,rh*0.42), y=300;
+  var cols=[['번호',120],['품목',240],['모델',860],['용량',1330],['수량',1480],['크기 가로×깊이×높이 (mm)',1620],['전기·연료',2060]], rh=Math.min(112,Math.floor(1000/Math.max(1,g.length+1))), fs=Math.min(34,rh*0.4), y=320;
   x.fillStyle='#14212b';x.fillRect(120,y,2240,rh); cols.forEach(function(c){tx3(x,c[0],c[1]+18,y+rh/2,fs,{w:600,c:'#fff',base:'middle'})}); y+=rh;
   g.forEach(function(q,i){var it=q.it; if(i%2){x.fillStyle='#f3f6f8';x.fillRect(120,y,2240,rh)}
     x.beginPath();x.arc(175,y+rh/2,rh*0.3,0,7);x.fillStyle=isMachine(it)?'#1180bd':'#8a6a43';x.fill(); tx3(x,String(q.no),175,y+rh/2+1,fs*0.9,{w:700,c:'#fff',a:'center',base:'middle'});
     var cell=function(k,t,w,b){tx3(x,t||'-',cols[k][1]+18,y+rh/2,fs,{base:'middle',max:w-30,w:b?700:400})};
     cell(1,it.title,620,true);cell(2,it.model,470);cell(3,it.kg?String(it.kg).replace(/kg$/i,'')+'kg':'',150);cell(4,q.n+(isMachine(it)?'대':'개'),140,true);cell(5,it.w+' × '+it.d+(it.h?' × '+it.h:''),440);cell(6,[it.elec,it.fuel].filter(Boolean).join(' · '),300); y+=rh; });
   x.fillStyle='#dde3e7';x.fillRect(120,y,2240,3);
+  /* 아래 빈 곳: 대수·면적 요약 */
+  var sm=[['세탁기',cn.w,'대'],['건조기',cn.d,'대'],['2단 세탁건조기',cn.two,'대'],['매장 면적',area.toFixed(1),'㎡']].filter(function(r){return r[1]!==0}), tot=cn.w+cn.d+cn.two;
+  if(tot) sm.unshift(['총 장비',tot,'대']);
+  var ty=Math.max(y+120,PH3-480), tw=(2240-(sm.length-1)*30)/sm.length;
+  if(ty+300<PH3-120) sm.forEach(function(r,i){ var tx0=120+i*(tw+30); x.fillStyle=i===0?'#eaf5fc':'#f3f6f8'; x.fillRect(tx0,ty,tw,250);
+    tx3(x,r[0],tx0+40,ty+70,30,{c:GRY3,w:500}); x.font='700 96px '+FONT; var nw=x.measureText(String(r[1])).width; tx3(x,String(r[1]),tx0+40,ty+190,96,{w:700,c:i===0?'#1180bd':INK3}); tx3(x,r[2],tx0+52+nw,ty+190,40,{w:600,c:GRY3}); });
   out.push(p.c);
   return out;
 }
@@ -4826,7 +4884,7 @@ function makeProposal(ok){
   if(ok!==true){ askStore(function(){makeProposal(true)}); return; }
   toast('제안서를 만들고 있어요… (몇 초 걸려요)',30000);
   var plan2d=null;
-  load3().then(function(){ return new Promise(function(ok){ try{ svgToCanvas(130,function(err,c){ plan2d=err?null:c; ok(); }); }catch(e){ ok(); } }); }).then(function(){ setTimeout(function(){
+  load3().then(function(){ return new Promise(function(ok){ try{ planCanvas(1750,1290,function(err,c){ plan2d=err?null:c; ok(); }); }catch(e){ ok(); } }); }).then(function(){ setTimeout(function(){
     try{propPages=pages3(plan2d)}catch(e){console.error(e);toast('이 기기에서는 제안서 그림을 만들지 못했어요',3500);return}
     $('#toast').style.display='none';
     $('#propBody').innerHTML=propPages.map(function(c,i){return '<img alt="제안서 '+(i+1)+'쪽" src="'+c.toDataURL('image/jpeg',0.84)+'">'}).join('');
@@ -4896,13 +4954,13 @@ function qWatch(){
   CL.un.push(CL.db.collection('products').onSnapshot(function(q){Q.products=q.docs.map(function(d){var v=d.data();v.id=d.id;return v});Q.ready.p=1;qFillAdd();qDraw();qProdList()},fail));
   CL.un.push(CL.db.collection('quotes').orderBy('at','desc').limit(200).onSnapshot(function(q){Q.saved=q.docs.map(function(d){var v=d.data();v.id=d.id;return v});qSavedList()},fail));
 }
-function qWho(){ $('#qWho').textContent=!cloudHost()||!CL.ready?'':!CL.user?'로그인 안 됨':'👤 '+meOf().name+'님'+(CL.status==='approved'?'':' · 승인 전') }
+function qWho(){ $('#qWho').textContent=!cloudHost()||!CL.ready?'':!CL.user?'로그인 안 됨':meOf().name+'님'+(CL.status==='approved'?'':' · 승인 전') }
 function qRender(){
   if($('#quote').hidden) return;
   var ok=cloudReady(), msg='';
   if(!cloudHost()) msg='<b>견적서는 직원용 주소에서 쓸 수 있어요.</b><p>casscass123.github.io/easywash-layout</p>';
   else if(!CL.user) msg='<b>로그인이 안 돼 있어요.</b><p>승인된 사람만 견적서를 만들 수 있어요.</p><button type="button" class="primary" id="qLogin">첫 화면에서 로그인</button>';
-  else if(CL.status==='pending') msg='<b>⏳ 승인을 기다리고 있어요.</b>';
+  else if(CL.status==='pending') msg='<b>승인을 기다리고 있어요.</b>';
   else if(!ok) msg='<b>견적서를 열 수 없어요.</b><p>승인된 계정인지 확인해 주세요.</p>';
   $('#qGate').hidden=!msg; $('#qGate').innerHTML=msg; $('#qBody').hidden=!!msg; $('#qBtns').hidden=!!msg;
   if(msg){ document.querySelectorAll('#quote .qDlg').forEach(function(d){d.hidden=true}); $('#qPages').innerHTML=''; return; }
@@ -5019,7 +5077,7 @@ $('#qSave').addEventListener('click',function(){
 $('#qNewBtn').addEventListener('click',function(){ askConfirm('새 견적을 시작할까요?','','저장하지 않은 내용은 사라져요.','새로 만들기',function(){Q.d=qNew();qKeep();qForm();qDraw()}) });
 function qSavedList(){
   var el=$('#qSavedBox'); if(!el) return;
-  el.innerHTML=Q.saved.length?Q.saved.map(function(m){return '<div class="pj"><span class="n">'+esc(m.buyer||'이름 없는 구매자')+' · '+qWon(m.total)+'원<br><span class="who">'+esc(m.date||'')+' · ✍ '+esc(m.by||'-')+'</span></span><button type="button" class="small primary" data-qopen="'+esc(m.id)+'">열기</button><button type="button" class="small danger" data-qdel="'+esc(m.id)+'">지우기</button></div>'}).join(''):'<p class="muted">저장한 견적이 아직 없어요.</p>';
+  el.innerHTML=Q.saved.length?Q.saved.map(function(m){return '<div class="pj"><span class="n">'+esc(m.buyer||'이름 없는 구매자')+' · '+qWon(m.total)+'원<br><span class="who">'+esc(m.date||'')+' · 작성 '+esc(m.by||'-')+'</span></span><button type="button" class="small primary" data-qopen="'+esc(m.id)+'">열기</button><button type="button" class="small danger" data-qdel="'+esc(m.id)+'">지우기</button></div>'}).join(''):'<p class="muted">저장한 견적이 아직 없어요.</p>';
 }
 $('#qListBtn').addEventListener('click',function(){qSavedList();$('#qListDlg').hidden=false});
 $('#qSavedBox').addEventListener('click',function(e){ var o=e.target.closest('[data-qopen]'), x=e.target.closest('[data-qdel]');
@@ -5038,7 +5096,7 @@ $('#qStampDel').addEventListener('click',function(){qStamp='';qStampUi()});
 $('#qCoSave').addEventListener('click',function(){ var v={stamp:qStamp}; QCO.forEach(function(f){v[f[0]]=$('#qco_'+f[0]).value.trim()});
   CL.db.collection('settings').doc('company').set(v).then(function(){$('#qCoDlg').hidden=true;toast('회사 정보를 저장했어요')}).catch(function(){toast('저장하지 못했어요. 보안 규칙을 확인해 주세요',5000)}); });
 function qProdList(){
-  $('#qProdBox').innerHTML=Q.products.length?qOptions().reg.map(function(p){return '<div class="pj"><span class="n">'+esc(p.model)+' · '+(p.price==null?'협의':qWon(p.price)+'원')+(p.photo?' · 📷':'')+'</span><button type="button" class="small" data-pedit="'+esc(p.id)+'">고치기</button><button type="button" class="small danger" data-pdel="'+esc(p.id)+'">지우기</button></div>'}).join(''):'<p class="muted">아직 등록한 품목이 없어요.</p>';
+  $('#qProdBox').innerHTML=Q.products.length?qOptions().reg.map(function(p){return '<div class="pj"><span class="n">'+esc(p.model)+' · '+(p.price==null?'협의':qWon(p.price)+'원')+(p.photo?' · 사진 있음':'')+'</span><button type="button" class="small" data-pedit="'+esc(p.id)+'">고치기</button><button type="button" class="small danger" data-pdel="'+esc(p.id)+'">지우기</button></div>'}).join(''):'<p class="muted">아직 등록한 품목이 없어요.</p>';
 }
 function qProdForm(p,id){ qEditId=id||''; qPic=p.photo||''; $('#qpModel').value=p.model||''; $('#qpCap').value=p.cap||''; $('#qpPrice').value=qWon(p.price); $('#qpDesc').value=p.desc||''; $('#qpPicSt').textContent=qPic?'사진 있음':'사진 없음'; $('#qpTitle').textContent=id?'품목 고치기':'새 품목 등록'; }
 function qProdFill(){var o=qOptions();$('#qpFrom').innerHTML='<option value="">기본 설명 가져오기…</option>'+o.base.concat(o.cat).map(function(p){return '<option value="'+esc(p.key)+'">'+esc(p.model)+'</option>'}).join('')}
