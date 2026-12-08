@@ -294,6 +294,11 @@ body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly
 .cloudNote{border:1px solid #cfe3f2;background:#f3f9fd;border-radius:12px;padding:10px 12px;font-size:13.8px;line-height:1.5;margin:6px 0}.cloudNote.wait{border-color:#f0d9a8;background:#fffaf0}
 .pj .who{font-size:12.3px;color:var(--muted);font-weight:400}.pj .live{color:#c0570b;font-weight:700}
 body.viewOnly .cloudBtn{display:none!important}
+#lockBtn,#lockCopy{flex:0 0 auto;white-space:nowrap;font-size:13.5px;min-height:36px;padding:0 12px;border-radius:99px}
+#lockBtn[hidden],#lockCopy[hidden]{display:none}
+#lockBtn.ro{background:#fff3d6;border-color:#f0c36d;color:#8a5a00;font-weight:700}
+body.roDoc #panel,body.roDoc #peekBtn,body.roDoc #btnUndo,body.roDoc #btnRedo,body.roDoc #saveSt,body.roDoc #tools .grp:not(:first-child):not(.fullOnly),body.roDoc #fUndo,body.roDoc #selbar,body.roDoc #keyhint,body.roDoc #hint,body.roDoc #v3Edit,body.roDoc #tRestore,body.roDoc #cv g[data-t="c"],body.roDoc #pages [data-pg="add"],body.roDoc #pages [data-pg="del"]{display:none!important}
+.pj .share.on{background:#e8f6ee;border-color:#9fd2b4;color:#136c3c}
 #askStore{position:fixed;inset:0;z-index:70;background:rgba(15,25,35,.42);display:flex;align-items:center;justify-content:center;padding:16px}
 #askStore[hidden]{display:none}
 #askStore .asCard{background:#fff;border-radius:16px;padding:22px;width:min(440px,100%);box-shadow:var(--float)}
@@ -373,7 +378,7 @@ body.viewOnly #goHome{display:none}
 </style>
 
 <div id="pjDlg" hidden><div class="pjCard" role="dialog" aria-modal="true" aria-labelledby="pjDlgT">
-  <div class="pjTop"><b id="pjDlgT">내 도면</b><button type="button" class="pjX" id="pjDlgX" aria-label="닫기">✕</button></div>
+  <div class="pjTop"><b id="pjDlgT">도면 목록</b><button type="button" class="pjX" id="pjDlgX" aria-label="닫기">✕</button></div>
   <p class="muted" style="margin:0 0 10px">누르면 열려요.</p>
   <div class="btns" style="margin:0 0 10px"><button type="button" class="primary" id="pjNew2">＋ 새 도면</button><button type="button" id="pjFile">지금 도면 파일로 저장</button><button type="button" id="pjOpen2">파일 불러오기</button></div>
   <p id="pjHelp" class="muted" style="margin:0 0 10px;font-size:13.5px">다른 기기로 옮길 땐 「지금 도면 파일로 저장」 → 그 기기에서 「파일 불러오기」.</p>
@@ -423,10 +428,10 @@ body.viewOnly #goHome{display:none}
   <div id="sbTip" hidden><span>삼성 인터넷에서 <b>색이 뒤집혀 보이면</b> 브라우저의 다크 모드를 끄거나 <b>크롬</b>으로 열어 주세요.</span><button type="button" class="small" id="sbTipX">알겠어요</button></div>
   <header class="top">
     <span class="brand"><img id="brandLogo" alt="EASY WASH 24"><small>배치 도면</small><button type="button" class="goHome" id="goHome" title="도구 고르는 첫 화면으로">⌂ 처음</button></span>
-    <input id="projName" aria-label="도면 이름" placeholder="매장 이름 (예: 용인동천)" autocomplete="off"><span id="saveSt" aria-live="polite"></span>
+    <input id="projName" aria-label="도면 이름" placeholder="매장 이름 (예: 용인동천)" autocomplete="off"><span id="saveSt" aria-live="polite"></span><button type="button" id="lockBtn" hidden></button><button type="button" id="lockCopy" class="primary" hidden>복사해서 고치기</button>
     <div class="topbtns">
       <button id="cloudBtn" type="button" class="cloudBtn" hidden>☁ 구글로 로그인</button>
-      <button id="btnList" type="button" title="저장된 도면 보기·열기">📂 내 도면</button>
+      <button id="btnList" type="button" title="저장된 도면 보기·열기">📂 도면 목록</button>
       <button id="btnUndo" type="button" title="방금 한 것 취소 (Ctrl+Z)">↶ 실행 취소</button>
       <button id="btnRedo" type="button" title="취소한 것 다시 하기 (Ctrl+Y)">↷ 다시 실행</button>
       <span id="viewTag">받은 도면 · 보기 전용</span><button id="viewKeep" type="button" title="이 도면을 내 도면 목록에 넣고 고칠 수 있게 해요">✏️ 내 도면으로 가져와 고치기</button><button id="btnShare" type="button" class="shareBtn" title="이 도면을 링크로 보내요. 받은 사람은 2D·3D와 제안서를 볼 수 있어요">🔗 링크 보내기</button><button id="btnDocPdf" type="button" title="도면만 A3 가로 PDF로 저장해요 (모든 쪽)">📄 도면 PDF</button><button id="btnPdf" type="button" class="primary">⭐ 제안서 만들기</button>
@@ -439,7 +444,7 @@ body.viewOnly #goHome{display:none}
       <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
       <div id="tools">
         <div class="grp"><button type="button" id="t3d" class="t3d" title="도면을 입체로 봐요">3D로 보기</button><button type="button" id="tFull" class="tBigF" aria-pressed="false" title="지금 화면 그대로 브라우저 주소창·탭을 숨겨 크게 봐요"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>전체화면</span></button></div>
-        <div class="grp fullOnly"><button type="button" id="fUndo" title="방금 한 것 취소">↶ 취소</button><button type="button" id="fList" title="저장된 도면 보기·열기">📂 내 도면</button><button type="button" id="fPdf" class="primary">⭐ 제안서</button></div>
+        <div class="grp fullOnly"><button type="button" id="fUndo" title="방금 한 것 취소">↶ 취소</button><button type="button" id="fList" title="저장된 도면 보기·열기">📂 도면 목록</button><button type="button" id="fPdf" class="primary">⭐ 제안서</button></div>
         <div class="grp" style="display:none"><button type="button" id="zout" aria-label="축소">－</button><button type="button" id="zfit" title="도면이 화면에 딱 맞게 크기를 맞춰요">화면에 맞춤</button><button type="button" id="zin" aria-label="확대">＋</button></div>
         <div class="grp">
           <button type="button" id="tMulti" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6V3h3M9 3h2M14 3h3v3M17 9v2M17 14v3h-3M11 17H9M6 17H3v-3M3 11V9"/></svg>여러 개 선택</button>
@@ -707,7 +712,7 @@ function defaultState(){
     items:[],dims:[],pipes:[],hid:{},dpos:{},pages:[null],pg:0};
 }
 var S=defaultState(), curId=uid(), sel=null, tool=null, toolPts=[], guides=[], customList=[];
-var undoSt=[], redoSt=[], curSnap='', saveTimer=null, lastPreviewKey='', viewOnly=false;
+var undoSt=[], redoSt=[], curSnap='', saveTimer=null, lastPreviewKey='', viewOnly=false, roDoc=false;
 var view={x:-1500,y:-1500,sc:0.1}, SW=800, SH=500;
 var multiMode=false, spaceDown=false, boxR=null;
 var COARSE=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
@@ -752,15 +757,17 @@ $('#pages').addEventListener('click',function(e){var b=e.target.closest('[data-p
 /* ---------- 저장 (이 기기) ---------- */
 function lsGet(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function hasContent(){ return !!(S.name||S.meta.store||S.pages.some(function(p,i){return pageHas(pageData(i))})) }
 function autosave(){
-  if(viewOnly) return;
+  if(viewOnly||roDoc) return;
   clearTimeout(saveTimer);
   saveTimer=setTimeout(function(){
-    var p=lsGet('ewl.projects',{});
+    saveTimer=null; var p=lsGet('ewl.projects',{});
+    if(!p[curId]&&!hasContent()) return;
     p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S};
     var ok=lsSet('ewl.projects',p); lsSet('ewl.cur',curId);
     saveState(ok);
-    renderProjects(); cloudSchedule();
+    if(cloudReady()&&!/^c_/.test(curId)&&hasContent()) cloudAdopt(); else { renderProjects(); cloudSchedule(); }
   },400);
 }
 /* 자동 저장 표시: 저장되면 '자동 저장됨 · 시:분', 실패하면 빨간 경고 */
@@ -769,7 +776,7 @@ function saveState(ok){ var el=$('#saveSt'); if(!el) return; var d=new Date(), h
   el.className=ok?'ok':'bad'; el.textContent=ok?'✓ 자동 저장됨 '+hm:'⚠ 저장 안 됨';
   el.title=ok?'바꿀 때마다 이 기기에 바로 저장돼요. 창이 닫혀도 다시 열면 그대로 있어요.':'이 기기 저장 공간이 모자라요. 「저장하기 → 도면 파일로 저장」으로 꼭 파일을 받아 두세요.';
   if(!ok&&!saveWarned){ saveWarned=true; toast('⚠ 이 기기에 저장이 안 돼요. 「저장하기 → 도면 파일로 저장」으로 파일을 받아 두세요',6000); } }
-function saveNow(){ if(viewOnly||!saveTimer) return; clearTimeout(saveTimer); saveTimer=null; var p=lsGet('ewl.projects',{}); p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S}; saveState(lsSet('ewl.projects',p)); lsSet('ewl.cur',curId); cloudSchedule(); }
+function saveNow(){ if(viewOnly||roDoc||!saveTimer) return; clearTimeout(saveTimer); saveTimer=null; var p=lsGet('ewl.projects',{}); if(!p[curId]&&!hasContent()) return; p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:Date.now(),data:S}; saveState(lsSet('ewl.projects',p)); lsSet('ewl.cur',curId); cloudSchedule(); }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') saveNow(); });
 window.addEventListener('pagehide',saveNow);
 function renderProjects(){
@@ -789,11 +796,12 @@ function openPjDlg(){renderProjects();$('#pjDlg').hidden=false}
 function closePjDlg(){$('#pjDlg').hidden=true}
 function openProject(id){
   var p=lsGet('ewl.projects',{}); if(!p[id]) return;
-  curId=id; S=JSON.parse(JSON.stringify(p[id].data)); fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); lsSet('ewl.cur',curId); afterLoad(true); watchDoc();
+  curId=id; S=JSON.parse(JSON.stringify(p[id].data)); fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); lsSet('ewl.cur',curId); lockUi(); afterLoad(true); watchDoc();
 }
+/* 새 빈 도면: 뭔가 그리기 전에는 목록에 남지 않아요 */
 function newProject(){
-  curId=uid(); S=defaultState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); autosave(); afterLoad(true);
-  if(cloudReady()) cloudAdopt(); else watchDoc();
+  clearTimeout(saveTimer); saveTimer=null; curId=uid(); S=defaultState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); lsSet('ewl.cur',curId); lockUi(); afterLoad(true); watchDoc();
+  var ss=$('#saveSt'); ss.className='ok'; ss.textContent='새 도면 · 그리면 자동 저장';
 }
 
 /* ---------- 방 모양 계산 ---------- */
@@ -1214,7 +1222,7 @@ function colClip(it){
 }
 function clashSVG(G){
   var o='', col='#d62d20';
-  S.items.forEach(function(it){ var t=viewOnly?'':clashOf(it,G); if(!t) return; var pts=outline(it), q=aabb(it);
+  S.items.forEach(function(it){ var t=viewOnly||roDoc?'':clashOf(it,G); if(!t) return; var pts=outline(it), q=aabb(it);
     o+='<polygon points="'+pts.map(function(c){return c.x+','+c.y}).join(' ')+'" fill="rgba(214,45,32,.22)" stroke="'+col+'" stroke-width="'+(3/view.sc)+'" stroke-dasharray="'+(7/view.sc)+' '+(4/view.sc)+'" pointer-events="none"/>'+pill((q.l+q.r)/2,q.t-16/view.sc,'⚠ '+t,col); });
   return o;
 }
@@ -1781,7 +1789,7 @@ svg.addEventListener('pointerdown',function(e){
   if(h&&h.t==='a'&&/^iw:/.test(h.id)&&getItem(h.id.slice(3))) h={t:'i',id:h.id.slice(3)};
   var add=e.shiftKey||e.metaKey||e.ctrlKey||multiMode;
   drag={sx:e.clientX,sy:e.clientY,moved:false,mode:'none',vx:view.x,vy:view.y,hit:h,w0:w,add:add};
-  if(mid||spaceDown||viewOnly){ drag.mode='pan'; drag.forced=true; }
+  if(mid||spaceDown||viewOnly||roDoc){ drag.mode='pan'; drag.forced=true; }
   else if(tool==='dim'){ drag.mode='dim'; var m0=magnet(w,e.pointerType); drag.a=m0?m0.p:snapPoint(w); drag.m0=m0; magFx=m0?[m0]:[]; toolPts=[drag.a]; render(); }
   else if(tool==='room'){
     var near=-1, nd=(mouse?14:24)/view.sc; toolPts.forEach(function(p,i){var d=Math.hypot(p.x-w.x,p.y-w.y);if(d<nd){nd=d;near=i}});
@@ -2969,9 +2977,9 @@ function loadFB(){ if(CL.p) return CL.p; var base='https://www.gstatic.com/fireb
   var ld=function(f){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=base+f;sc.onload=ok;sc.onerror=function(){CL.p=null;no(new Error('load'))};document.head.appendChild(sc)})};
   CL.p=ld('firebase-app-compat.js').then(function(){return Promise.all([ld('firebase-auth-compat.js'),ld('firebase-firestore-compat.js')])}).then(function(){ if(!firebase.apps.length) firebase.initializeApp(FB_CFG); CL.db=firebase.firestore(); return firebase; });
   return CL.p; }
-function cloudStop(){ CL.un.forEach(function(f){try{f()}catch(e){}}); CL.un=[]; if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null; CL.list=[]; CL.pending=[]; qReset(); }
+function cloudStop(){ CL.un.forEach(function(f){try{f()}catch(e){}}); CL.un=[]; if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null; CL.list=[]; CL.listed=false; CL.pending=[]; qReset(); }
 function onUser(u){
-  cloudStop(); CL.user=u; CL.status=''; CL.realName=''; CL.profile=false; CL.editName=false; if(!u){cloudUi();renderProjects();return}
+  cloudStop(); CL.user=u; CL.status=''; CL.realName=''; CL.profile=false; CL.editName=false; if(!u){lockUi();cloudUi();renderProjects();return}
   var ref=CL.db.collection('users').doc(u.uid), adm=isAdminU(), first=true;
   CL.un.push(ref.onSnapshot(function(d){
     if(!d.exists){ ref.set({name:meOf().name,email:u.email||'',status:adm?'approved':'pending',at:Date.now()}).catch(function(){}); if(!adm){CL.status='pending';cloudUi();renderProjects();return} }
@@ -2982,11 +2990,8 @@ function onUser(u){
   },function(){ CL.status='error'; cloudUi(); }));
 }
 function cloudStart(){
-  CL.un.push(CL.db.collection('drawings').orderBy('updatedAt','desc').limit(300).onSnapshot(function(q){ CL.list=q.docs.map(function(d){var v=d.data();v.id=d.id;return v}); renderProjects(); },function(e){console.warn(e)}));
+  CL.un.push(CL.db.collection('drawings').orderBy('updatedAt','desc').limit(300).onSnapshot(function(q){ CL.list=q.docs.map(function(d){var v=d.data();v.id=d.id;return v}); lockUi(); if(!CL.listed){ CL.listed=true; watchDoc(true); cloudMigrate(); } renderProjects(); },function(e){console.warn(e)}));
   if(isAdminU()) CL.un.push(CL.db.collection('users').where('status','==','pending').onSnapshot(function(q){ CL.pending=q.docs.map(function(d){var v=d.data();v.uid=d.id;return v}); cloudUi(); renderProjects(); },function(e){console.warn(e)}));
-  /* 이미 열어 둔 공동 도면이면 최신으로 맞추고 지켜봐요. 이 기기에서만 그리던 도면이면 그대로 두고 「올리기」로 올려요 */
-  watchDoc(true);
-  cloudMigrate();
   qWatch();
 }
 /* 로그인·승인되면 이 기기에만 있던 도면을 모두 함께 쓰는 목록으로 자동으로 옮겨요 (단추 없음) */
@@ -3011,6 +3016,35 @@ function cloudLogin(){
   .catch(function(){toast('인터넷 연결을 확인해 주세요',4000)});
 }
 function cloudLogout(){ askConfirm('로그아웃할까요?','','이 기기에서 공동 도면 목록이 안 보이게 돼요. 도면은 지워지지 않아요.','로그아웃',function(){ cloudFlush(); firebase.auth().signOut(); }); }
+/* 만든 사람만 고쳐요. 만든 사람(또는 대표)이 「같이 수정」으로 바꾸면 모두 고칠 수 있어요 */
+function metaOf(cid){ var id=String(cid).slice(2); return /^c_/.test(cid)?CL.list.filter(function(x){return x.id===id})[0]:null }
+function isMine(m){ return !m.createdBy||!m.createdBy.uid||m.createdBy.uid===meOf().uid }
+function canEdit(m){ return isMine(m)||m.share==='all' }
+function canManage(m){ return isMine(m)||isAdminU() }
+function lockUi(){
+  var m=cloudReady()?metaOf(curId):null, was=roDoc, b=$('#lockBtn');
+  roDoc=!!(m&&!canEdit(m));
+  if(roDoc){ clearTimeout(saveTimer); saveTimer=null; clearTimeout(CL.saveT); CL.dirty=false; }
+  document.body.classList.toggle('roDoc',roDoc); $('#projName').readOnly=roDoc||viewOnly;
+  b.hidden=!m; $('#lockCopy').hidden=!roDoc; b.className=roDoc?'ro':'';
+  if(m){ var shared=m.share==='all', who=(m.createdBy&&m.createdBy.name)||'다른 사람';
+    b.textContent=roDoc?'🔒 '+who+'님 도면 · 보기만':shared?'👥 같이 수정':'🔒 나만 수정';
+    b.title=canManage(m)?'누르면 「나만 수정」과 「같이 수정」을 바꿔요':shared?'만든 사람이 같이 고칠 수 있게 열어 둔 도면이에요':'만든 사람만 고칠 수 있어요';
+  }
+  if(was!==roDoc){ sel=null; if(tool)endTool(); undoSt=[]; redoSt=[]; curSnap=ser(); afterLoad(false);
+    if(roDoc&&was===false&&CL.listed&&CL.unDoc){ CL.lastApplied=0; watchDoc(true); } }
+}
+function toggleShare(cid){
+  var m=metaOf(cid); if(!m) return; if(!canManage(m)){ toast('만든 사람이나 대표님만 바꿀 수 있어요'); return }
+  var on=m.share!=='all';
+  CL.db.collection('drawings').doc(m.id).set({share:on?'all':'owner'},{merge:true}).then(function(){ toast(on?'「같이 수정」으로 바꿨어요. 승인된 직원 모두 고칠 수 있어요':'「나만 수정」으로 바꿨어요. 다른 사람은 보기만 해요',4000) }).catch(function(){ toast('바꾸지 못했어요') });
+}
+function copyDoc(){
+  var d=JSON.parse(ser()); d.name=(d.name||d.meta.store||'이름 없는 도면')+' (복사)';
+  curId=uid(); S=d; fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); lockUi(); watchDoc(); afterLoad(false); autosave(); toast('복사본을 만들었어요. 원래 도면은 그대로예요',4000);
+}
+$('#lockBtn').addEventListener('click',function(){ var m=metaOf(curId); if(!m) return; if(canManage(m)) toggleShare(curId); else toast(m.share==='all'?'만든 사람이 같이 고칠 수 있게 열어 둔 도면이에요':'만든 사람만 고칠 수 있어요. 「복사해서 고치기」를 누르면 내 것이 생겨요',4000) });
+$('#lockCopy').addEventListener('click',copyDoc);
 /* 지금 도면을 공동 도면으로 (새로 만들기·파일 불러오기·올리기) */
 function cloudAdopt(){
   if(!cloudReady()) return; var ref=CL.db.collection('drawings').doc(), id=ref.id, me=meOf(), t=Date.now(), old=curId;
@@ -3021,8 +3055,8 @@ function cloudAdopt(){
   b.commit().then(function(){cloudSaved('ok')}).catch(function(){cloudSaved('bad');CL.dirty=true});
   watchDoc(); renderProjects();
 }
-function cloudSchedule(){ if(!cloudReady()||!/^c_/.test(curId)) return; CL.dirty=true; clearTimeout(CL.saveT); cloudSaved('saving'); CL.saveT=setTimeout(cloudFlush,1500); }
-function cloudFlush(){ clearTimeout(CL.saveT); if(!CL.dirty||!cloudReady()||!/^c_/.test(curId)) return; CL.dirty=false;
+function cloudSchedule(){ if(roDoc||!cloudReady()||!/^c_/.test(curId)) return; CL.dirty=true; clearTimeout(CL.saveT); cloudSaved('saving'); CL.saveT=setTimeout(cloudFlush,1500); }
+function cloudFlush(){ clearTimeout(CL.saveT); if(roDoc){CL.dirty=false;return} if(!CL.dirty||!cloudReady()||!/^c_/.test(curId)) return; CL.dirty=false;
   var id=curId.slice(2), t=Date.now(), me=meOf(), nm=S.name||S.meta.store||'이름 없는 도면'; CL.lastSaved=t; CL.lastApplied=t;
   var b=CL.db.batch(); b.set(CL.db.collection('drawData').doc(id),{data:JSON.stringify(S),at:t,by:me.uid,byName:me.name});
   b.set(CL.db.collection('drawings').doc(id),{name:nm,updatedAt:t,updatedBy:me,editing:{uid:me.uid,name:me.name,at:t}},{merge:true});
@@ -3037,22 +3071,23 @@ function watchDoc(sync){
   if(!cloudReady()||!/^c_/.test(curId)) return; var id=curId.slice(2), mine=curId;
   CL.unDoc=CL.db.collection('drawData').doc(id).onSnapshot(function(d){
     if(curId!==mine||!d.exists||d.metadata.hasPendingWrites) return; var v=d.data(); if(!(v.at>CL.lastApplied)) return;
-    if(sync){ sync=false; var loc=(lsGet('ewl.projects',{})[curId]||{}).updated||0; if(loc>v.at&&v.data!==JSON.stringify(S)){ CL.lastApplied=v.at; cloudSchedule(); return; } }
+    if(sync){ sync=false; if(roDoc){CL.lastApplied=0} var loc=(lsGet('ewl.projects',{})[curId]||{}).updated||0; if(!roDoc&&loc>v.at&&v.data!==JSON.stringify(S)){ CL.lastApplied=v.at; cloudSchedule(); return; } }
     var apply=function(){ if(curId!==mine) return; if(drag||pinch||CL.dirty){ setTimeout(apply,900); return; }
       if(v.data===JSON.stringify(S)){CL.lastApplied=v.at;return}
       CL.lastApplied=v.at; var pg=S.pg; S=JSON.parse(v.data); fixState(); if(S.pages&&S.pages[pg]!==undefined&&pg!==S.pg){} sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); cacheCur(); afterLoad(false);
       if(v.by!==(CL.user&&CL.user.uid)) toast((v.byName||'다른 사람')+'님이 고친 내용이 들어왔어요',3500); };
     apply();
   },function(e){console.warn(e)});
-  var beat=function(){ if(!cloudReady()||curId!==mine||document.visibilityState!=='visible') return; var me=meOf(); CL.db.collection('drawings').doc(id).set({editing:{uid:me.uid,name:me.name,at:Date.now()}},{merge:true}).catch(function(){}); };
+  var beat=function(){ if(roDoc||!cloudReady()||curId!==mine||document.visibilityState!=='visible') return; var me=meOf(); CL.db.collection('drawings').doc(id).set({editing:{uid:me.uid,name:me.name,at:Date.now()}},{merge:true}).catch(function(){}); };
   beat(); CL.hb=setInterval(beat,60000);
 }
 function openCloud(id){
   if(!cloudReady()) return; saveNow(); cloudFlush(); toast('도면을 불러오는 중…',2000);
   CL.db.collection('drawData').doc(id).get().then(function(d){ if(!d.exists){toast('이 도면을 찾지 못했어요');return}
-    var v=d.data(); curId='c_'+id; S=JSON.parse(v.data); fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); CL.lastApplied=v.at; CL.dirty=false; cacheCur(); afterLoad(true); watchDoc();
+    var v=d.data(); curId='c_'+id; S=JSON.parse(v.data); fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser(); CL.lastApplied=v.at; CL.dirty=false; cacheCur(); lockUi(); afterLoad(true); watchDoc();
     var m=CL.list.filter(function(x){return x.id===id})[0], ed=m&&m.editing;
-    if(ed&&ed.uid!==meOf().uid&&Date.now()-ed.at<120000) toast('⚠ '+ed.name+'님이 지금 이 도면을 고치고 있어요. 같이 고치면 나중에 저장한 쪽으로 바뀌어요',6000); else toast('도면을 열었어요');
+    if(roDoc) toast(((m.createdBy&&m.createdBy.name)||'다른 사람')+'님 도면이에요. 보기만 할 수 있어요',4000);
+    else if(ed&&ed.uid!==meOf().uid&&Date.now()-ed.at<120000) toast('⚠ '+ed.name+'님이 지금 이 도면을 고치고 있어요. 같이 고치면 나중에 저장한 쪽으로 바뀌어요',6000); else toast('도면을 열었어요');
   }).catch(function(){toast('도면을 불러오지 못했어요. 인터넷 연결을 확인해 주세요',4000)});
 }
 function uploadLocal(id,quiet){ var p=lsGet('ewl.projects',{}); if(!p[id]||!cloudReady()) return;
@@ -3061,6 +3096,7 @@ function uploadLocal(id,quiet){ var p=lsGet('ewl.projects',{}); if(!p[id]||!clou
 function cloudClick(b){
   var a=function(k){return b.getAttribute(k)};
   if(b.hasAttribute('data-login')){ closePjDlg(); goHome(); return true }
+  if(b.hasAttribute('data-share')){ toggleShare('c_'+a('data-share')); return true }
   if(b.hasAttribute('data-copen')){ closePjDlg(); openCloud(a('data-copen')); return true }
   if(b.hasAttribute('data-cdel')){ var id=a('data-cdel'), m=CL.list.filter(function(x){return x.id===id})[0];
     askConfirm('함께 쓰는 도면 "'+((m&&m.name)||'이 도면')+'" 을 지울까요?','','⚠ 함께 쓰는 모든 사람에게서 사라지고 되돌릴 수 없어요. 필요하면 먼저 열어서 「지금 도면 파일로 저장」으로 백업하세요.','모두에게서 지우기',function(){
@@ -3082,11 +3118,16 @@ function cloudRender(){
   else if(CL.status==='approved'){
     if(CL.pending.length) h+='<div class="pjSec">승인 기다리는 사람</div>'+CL.pending.map(function(u){return '<div class="pj"><span class="n">'+esc(u.name)+'<br><span class="who">'+esc(u.email)+'</span></span><button type="button" class="small primary" data-appr="'+esc(u.uid)+'">승인</button><button type="button" class="small danger" data-rej="'+esc(u.uid)+'">거절</button></div>'}).join('');
     h+='<div class="pjSec">모든 도면 <small>'+esc(meOf().name)+'님 · 자동으로 함께 저장돼요</small></div>';
-    var me=meOf().uid, now=Date.now();
-    h+=CL.list.length?CL.list.map(function(m){ var cur='c_'+m.id===curId, ed=m.editing, live=ed&&ed.uid!==me&&now-ed.at<120000;
-      var cb=(m.createdBy&&m.createdBy.name)||'-', ub=(m.updatedBy&&m.updatedBy.name)||cb;
-      return '<div class="pj"><span class="n">'+esc(m.name||'이름 없는 도면')+(cur?' <span class="tag">작업 중</span>':'')+'<br><span class="who">✍ '+esc(cb)+(ub!==cb?' · 고친 사람 '+esc(ub):'')+' · '+hm2(m.updatedAt||0)+'</span>'+(live?'<br><span class="who live">✏️ '+esc(ed.name)+'님이 고치는 중</span>':'')+'</span>'+
-        (cur?'':'<button type="button" class="small" data-copen="'+esc(m.id)+'">열기</button>')+'<button type="button" class="small danger" data-cdel="'+esc(m.id)+'">지우기</button></div>'; }).join(''):'<p class="muted">아직 도면이 없어요. 「＋ 새 도면」을 누르세요.</p>';
+    var me=meOf().uid, now=Date.now(), groups={}, order=[];
+    CL.list.forEach(function(m){ var k=(m.createdBy&&m.createdBy.uid)||'-'; if(!groups[k]){ groups[k]=[]; order.push(k) } groups[k].push(m) });
+    order.sort(function(x,y){ return (y===me)-(x===me) });
+    h+=order.length?order.map(function(k){
+      return '<div class="pjSec">'+(k===me?'내 도면':esc((groups[k][0].createdBy&&groups[k][0].createdBy.name)||'알 수 없음')+'님 도면')+' <small>'+groups[k].length+'개</small></div>'+groups[k].map(function(m){
+        var cur='c_'+m.id===curId, ed=m.editing, live=ed&&ed.uid!==me&&now-ed.at<120000, shared=m.share==='all', ub=(m.updatedBy&&m.updatedBy.name)||'', cb=(m.createdBy&&m.createdBy.name)||'';
+        return '<div class="pj"><span class="n">'+esc(m.name||'이름 없는 도면')+(cur?' <span class="tag">작업 중</span>':'')+'<br><span class="who">'+hm2(m.updatedAt||0)+(ub&&ub!==cb?' · 고친 사람 '+esc(ub):'')+(canManage(m)?'':shared?' · 👥 같이 수정':' · 🔒 보기만')+'</span>'+(live?'<br><span class="who live">✏️ '+esc(ed.name)+'님이 고치는 중</span>':'')+'</span>'+
+          (canManage(m)?'<button type="button" class="small share'+(shared?' on':'')+'" data-share="'+esc(m.id)+'" title="누르면 바뀌어요">'+(shared?'👥 같이 수정':'🔒 나만 수정')+'</button>':'')+
+          (cur?'':'<button type="button" class="small" data-copen="'+esc(m.id)+'">열기</button>')+(canManage(m)?'<button type="button" class="small danger" data-cdel="'+esc(m.id)+'">지우기</button>':'')+'</div>'; }).join('');
+    }).join(''):'<p class="muted">아직 도면이 없어요. 「＋ 새 도면」을 누르세요.</p>';
   }
   box.innerHTML=h;
 }
@@ -3298,6 +3339,7 @@ $('#hintDone').addEventListener('click',function(){ if(tool==='room'){finishRoom
 $('#btnUndo').addEventListener('click',undo); $('#btnRedo').addEventListener('click',redo);
 document.addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase(); if(tag==='input'||tag==='textarea'||tag==='select') return;
+  if(roDoc&&e.code!=='Space') return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();dupSel();return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();selectAll();return}
@@ -4879,7 +4921,10 @@ function route(n){ $('#home').hidden=n!=='home'; $('#quote').hidden=n!=='quote';
 function routeOf(){var h=location.hash;return h==='#draw'||/^#v=/.test(h)?'draw':h==='#quote'?'quote':'home'}
 function goTo(n){ try{history.pushState({ew:n},'','#'+n)}catch(e){} route(n); }
 function goHome(){ if(history.state&&history.state.ew) history.back(); else { try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){} } route('home'); }
-$('#hmDraw').addEventListener('click',function(){goTo('draw')});
+$('#hmDraw').addEventListener('click',function(){
+  if(!viewOnly&&(roDoc||hasContent())){ if(tool)endTool(); closeMemo(); closeGaps(); saveNow(); cloudFlush(); newProject(); goTo('draw'); toast('새 빈 도면이에요. 하던 도면은 「도면 목록」에 있어요',4000); return }
+  goTo('draw');
+});
 $('#hmQuote').addEventListener('click',function(){goTo('quote')});
 $('#goHome').addEventListener('click',goHome); $('#qHome').addEventListener('click',goHome);
 window.addEventListener('popstate',function(){ if(!/^#v=/.test(location.hash)) route(routeOf()); });
