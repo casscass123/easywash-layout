@@ -761,7 +761,6 @@ function isCoin(it){return !!it&&it.k==='fx'&&/^(동전교환기 \+ 쓰레기통
 var COIN_MIN={w:720,d:250};
 function minOf(it,key){return isCoin(it)?COIN_MIN[key]:(it.k==='door'?500:100)}
 function fixItem(it){
-  if(it&&it.model==='MW2400WSC'&&it.elec==='0.75kW') it.elec='2kW';
   if(it&&/^MEC500CT/.test(it.model||'')){it.model='WH-270GN/GP'; if(!it.elec||it.elec==='15kW') it.elec='단상 2.7kW';}
   if(it&&it.title==='운동화 세탁기'){it.title='운동화 세탁건조기'; if(!(it.h>0)) it.h=1900; it.lines=['위 운동화 건조기','아래 운동화 세탁기'];}
   if(isFixed(it)){it.fixed=true;it.w=970;it.d=770;it.h=1800;}
