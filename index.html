@@ -744,7 +744,6 @@ CATALOG.push(
   {id:'c'+uid(),k:'fx',cat:'문·창·메모',model:'',title:'기계실 문',mdoor:true,w:900,d:60,h:2050,elec:'',fuel:'',kg:'',src:'도면',shape:'rect',lines:['STAFF ONLY · 기계실 쪽으로 열림']},
   {id:'c'+uid(),k:'win',cat:'문·창·메모',model:'',title:'창문 (파란선)',w:1500,d:100,h:0,elec:'',src:'도면',shape:'rect'},
   {id:'c'+uid(),k:'win',cat:'문·창·메모',model:'',title:'통유리 (매장 앞면)',glass:true,w:3000,d:100,h:0,elec:'',src:'도면',shape:'rect'},
-  F('세탁기','콘크리트 받침',2000,1000,200,{base:true,src:'대략'}),
   {id:'c'+uid(),k:'blk',cat:'공간·기둥',model:'',title:'화장실',zone:'toilet',doorW:700,w:1500,d:2000,h:0,elec:'',src:'대략',shape:'rect'},
   {id:'c'+uid(),k:'blk',cat:'공간·기둥',model:'',title:'창고',zone:'store',doorW:800,w:2000,d:1500,h:0,elec:'',src:'대략',shape:'rect'},
   {id:'c'+uid(),k:'blk',cat:'공간·기둥',model:'',title:'직원실',zone:'room',doorW:800,w:2000,d:2000,h:0,elec:'',src:'대략',shape:'rect'},
@@ -3084,11 +3083,11 @@ $('#btnList').addEventListener('click',openPjDlg);
    drawings/{id}: 목록용(이름·그린 사람·고친 사람·시간·지금 고치는 사람)  drawData/{id}: 도면 내용(JSON 글자)
    users/{uid}: 이름·이메일·status(pending/approved/rejected). 관리자(FB_ADMIN)가 승인해요. */
 var FB_CFG={apiKey:"AIzaSyCI9ta5GMTskIPLnjOJ1qXxSQvC3d9QqHc",authDomain:"easywash-layout.firebaseapp.com",projectId:"easywash-layout",storageBucket:"easywash-layout.firebasestorage.app",messagingSenderId:"1069954902754",appId:"1:1069954902754:web:3aeecf3cbf9e4af9714cbb"};
-var FB_ADMIN='cass9481@naver.com';
+var FB_ADMIN='cass9481@naver.com'; var FB_ADMIN_UIDS=['wXPzIZiQagNaenkay0Bjxkz0Le22']; /* 전체 관리자 (계정 번호): 김태균 — 보안규칙 isAdmin()과 똑같이 맞춰야 해요 */
 var CL={user:null,status:'',db:null,list:[],pending:[],un:[],unDoc:null,saveT:null,dirty:false,lastSaved:0,lastApplied:0,hb:null,p:null};
 function cloudHost(){return /github\.io$/.test(location.hostname)||location.hostname==='localhost'}
 function cloudReady(){return !!(CL.user&&CL.status==='approved'&&CL.db&&!viewOnly)}
-function isAdminU(){return !!(CL.user&&CL.user.email===FB_ADMIN)}
+function isAdminU(){return !!(CL.user&&(CL.user.email===FB_ADMIN||FB_ADMIN_UIDS.indexOf(CL.user.uid)>=0))}
 function meOf(){var u=CL.user||{};return {uid:u.uid||'',name:(CL.realName||u.displayName||(u.email||'').split('@')[0]||'이름 없음')}}
 function hm2(t){var d=new Date(t),n=new Date(),same=d.toDateString()===n.toDateString();return (same?'오늘 ':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
 function loadFB(){ if(CL.p) return CL.p; var base='https://www.gstatic.com/firebasejs/10.14.1/';
@@ -3301,7 +3300,7 @@ function admOpen(){ if(!isAdminU()||!CL.db) return; $('#admDlg').hidden=false; $
   if(!ADM.un) ADM.un=CL.db.collection('users').onSnapshot(function(q){ ADM.users=q.docs.map(function(d){var v=d.data();v.uid=d.id;return v}); admRender(); },function(){ $('#admList').innerHTML='<p class="admEmpty">사용자 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; });
   admRender(); }
 function admClose(){ $('#admDlg').hidden=true; if(ADM.un){ try{ADM.un()}catch(e){} ADM.un=null; } }
-function admStat(u){ return u.email===FB_ADMIN?'boss':u.status==='approved'?'ok':u.status==='rejected'?'no':'wait'; }
+function admStat(u){ return (u.email===FB_ADMIN||FB_ADMIN_UIDS.indexOf(u.uid)>=0)?'boss':u.status==='approved'?'ok':u.status==='rejected'?'no':'wait'; }
 function admDay(t){ if(!t) return '-'; var d=new Date(t); return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.'; }
 function admRender(){ if($('#admDlg').hidden) return;
   var U=ADM.users.slice(), cnt={all:U.length,ok:0,wait:0,no:0}; U.forEach(function(u){var k=admStat(u); if(k==='boss')k='ok'; cnt[k]++});
@@ -3314,7 +3313,7 @@ function admRender(){ if($('#admDlg').hidden) return;
   var lab={boss:'대표',ok:'사용 중',wait:'승인 기다림',no:'사용 중지'};
   $('#admList').innerHTML=U.length?U.map(function(u){ var k=admStat(u), id=esc(u.uid);
     var act=k==='boss'?'':k==='wait'?'<button type="button" class="primary" data-ust="approved" data-uid="'+id+'">승인</button><button type="button" class="danger" data-ust="rejected" data-uid="'+id+'">거절</button>':k==='ok'?'<button type="button" class="danger" data-ust="rejected" data-uid="'+id+'">사용 중지</button>':'<button type="button" class="primary" data-ust="approved" data-uid="'+id+'">다시 승인</button>';
-    return '<div class="admRow"><div class="admWho"><b>'+esc(u.realName||u.name||'이름 없음')+'</b><span class="pill '+k+'">'+lab[k]+'</span><small>'+esc(u.email||'')+'</small></div>'+
+    return '<div class="admRow"><div class="admWho"><b>'+esc(u.realName||u.name||'이름 없음')+'</b><span class="pill '+k+'">'+(k==='boss'&&u.email!==FB_ADMIN?'관리자':lab[k])+'</span><small>'+esc(u.email||'')+'</small></div>'+
       '<div class="admMeta">가입 <b>'+admDay(u.at)+'</b><br>도면 <b>'+(drw[u.uid]||0)+'개</b>'+(last[u.uid]?' · 최근 작업 '+hm2(last[u.uid]):'')+'</div><div class="admAct">'+act+'</div></div>'; }).join(''):'<p class="admEmpty">'+(ADM.users.length?'찾는 사람이 없어요.':'불러오는 중…')+'</p>';
 }
 $('#admDlg').addEventListener('click',function(e){
