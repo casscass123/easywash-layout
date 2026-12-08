@@ -521,6 +521,22 @@ header.top .brand .ic{display:inline-block}
 #qAdmMenu button{justify-content:flex-start;border:0;background:transparent;text-align:left;font-weight:600}
 #qAdmMenu button:hover{background:var(--chip)}
 @media (orientation:portrait) and (max-width:900px){#qEdit{width:auto}#qPickList{max-height:none}}
+
+/* v123 고르기·넣은 품목 한 목록으로 */
+#qPickList{max-height:none;overflow:visible}
+.qOpt{display:block;padding:0;min-height:0}
+.qHd{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 12px;cursor:pointer}
+.qOpt .pr .amt{color:var(--ink);font-size:15.5px}
+.qOpt.on .qHd{border-bottom:1px solid rgba(0,0,0,.06)}
+.qEd{display:flex;gap:10px;align-items:flex-end;flex-wrap:nowrap;padding:10px 12px 4px}
+#quote .qEd>label{margin:0;width:auto}.qEd .pz{flex:1 1 0;min-width:0}.qEd .pz input{width:100%}.qQty{flex:0 0 auto}
+#quote .qEd input{background:#fff}
+#quote .qEd .step button{min-width:42px;min-height:44px;padding:0;background:#fff}#quote .qEd .step input{width:56px;text-align:center}
+.qDesc{padding:2px 12px 10px}.qDesc summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:6px 0}
+.qDesc textarea{background:#fff}
+#quote .qOpt .t input.mIn{border:1px solid var(--line-2);background:#fff;font-weight:700;font-size:15.5px;min-height:40px;margin-bottom:2px}
+#quote .qCats .chip.mine{border-color:var(--accent);color:var(--accent)}
+#quote .qCats .chip.mine[aria-pressed=true]{color:#fff}
 </style>
 
 <div id="pjDlg" hidden><div class="pjCard" role="dialog" aria-modal="true" aria-labelledby="pjDlgT">
@@ -557,13 +573,12 @@ header.top .brand .ic{display:inline-block}
       <div id="qWarn" hidden></div>
       <section class="qSec"><div class="qSecH"><b>1. 받는 분</b></div>
         <div class="qWho3"><label>구매자 성명<input id="qBuyer" autocomplete="off"></label><label>연락처<input id="qPhone" inputmode="tel" autocomplete="off"></label><label>견적 날짜<input id="qDate" type="date"></label></div></section>
-      <section class="qSec"><div class="qSecH"><b>2. 품목 고르기</b><small>체크하면 견적서에 들어가요</small></div>
+      <section class="qSec"><div class="qSecH"><b>2. 품목</b><small>체크하면 견적서에 들어가요</small></div>
         <input id="qFind" type="search" placeholder="모델명 찾기 (예: TW3100, 건조기)" autocomplete="off" aria-label="모델 찾기">
         <div id="qCats" class="qCats" role="tablist"></div>
         <div id="qPickList"></div>
-        <button type="button" class="qLink" id="qBlank">＋ 목록에 없는 품목 직접 입력</button></section>
-      <section class="qSec"><div class="qSecH"><b>3. 넣은 품목</b><small id="qCnt"></small></div>
-        <div id="qLines"></div>
+        <button type="button" class="qLink" id="qBlank">＋ 목록에 없는 품목 직접 입력</button>
+        <div id="qLines" hidden></div>
         <details class="qNoteBox"><summary>비고 넣기 (견적서 맨 아래)</summary><textarea id="qNote" rows="2" aria-label="비고"></textarea></details></section>
       <div id="qTot"></div>
     </div>
@@ -5105,52 +5120,71 @@ function qAll(){
 }
 function qHas(o){ return Q.d.lines.filter(function(l){return l.pid===o.key||(l.model&&l.model===o.model)}); }
 function qFillAdd(){ qPick(); }
-function qPick(){
-  if(!Q.d) return; var all=qAll(), q=norm($('#qFind').value||''), cat=Q.cat||'세탁기';
-  $('#qCats').innerHTML=['전체'].concat(QCATS).map(function(c){ var n=all.filter(function(o){return (c==='전체'||o.cat===c)&&qHas(o).length}).length;
-    return '<button type="button" role="tab" class="chip" data-qcat="'+c+'" aria-pressed="'+(c===cat&&!q)+'">'+c+(n?' <i>'+n+'</i>':'')+'</button>'}).join('');
-  var L=all.filter(function(o){ return q?norm(o.model+' '+o.title+' '+o.cat).indexOf(q)>=0:(cat==='전체'||o.cat===cat); });
-  $('#qPickList').innerHTML=L.length?L.map(function(o){ var h=qHas(o), on=h.length>0, n=on?h[0].qty:1;
-    return '<div class="qOpt'+(on?' on':'')+'" data-pick="'+esc(o.key)+'"><span class="qChk" role="checkbox" aria-checked="'+on+'" tabindex="0" aria-label="'+esc(o.model)+' 넣기"></span>'+
-      '<span class="t"><b>'+esc(o.model)+'</b><small>'+esc([o.title,o.cap&&!/kg$/.test(o.title||'')?o.cap.split('\n')[0]:''].filter(Boolean).join(' · '))+'</small></span>'+
-      '<span class="pr">'+(o.price!=null?qWon(o.price)+'원':'협의')+'</span>'+
-      (on?'<span class="step"><button type="button" data-pq="-1" aria-label="수량 줄이기">－</button><b>'+n+'</b><button type="button" data-pq="1" aria-label="수량 늘리기">＋</button></span>':'')+'</div>'; }).join(''):'<p class="muted">찾는 모델이 없어요. 아래 「직접 입력」으로 넣어 주세요.</p>';
+function qOptOf(l){ return qAll().filter(function(o){return (l.pid&&o.key===l.pid)||(l.model&&o.model===l.model)})[0]; }
+function qAmt(l){ return l.price!=null?qWon(l.price*l.qty)+'원':'협의'; }
+/* 한 줄: 위는 체크·이름, 체크하면 아래에 가격·수량·금액·설명 */
+function qRow(o,l,i){
+  var on=!!l, own=!o, key=o?o.key:'', sub=o?[o.title,o.cap&&!/kg$/.test(o.title||'')?o.cap.split('\n')[0]:''].filter(Boolean).join(' · '):'직접 넣은 품목';
+  var h='<div class="qOpt'+(on?' on':'')+'"'+(o?' data-pick="'+esc(key)+'"':'')+(on?' data-li="'+i+'"':'')+'>'+
+    '<div class="qHd"><span class="qChk" role="checkbox" aria-checked="'+on+'" tabindex="0" aria-label="'+esc(o?o.model:l.model||'품목')+(on?' 빼기':' 넣기')+'"'+(own?' data-act="del"':'')+'></span>'+
+    '<span class="t">'+(own?'<input class="mIn" data-f="model" value="'+esc(l.model)+'" placeholder="품목 이름을 적어 주세요" aria-label="품목 이름">':'<b>'+esc(o.model)+'</b>')+'<small>'+esc(sub)+'</small></span>'+
+    '<span class="pr">'+(on?'<b class="amt">'+qAmt(l)+'</b>':(o.price!=null?qWon(o.price)+'원':'협의'))+'</span></div>';
+  if(on) h+='<div class="qEd"><label class="pz">1대 공급가<input data-f="price" inputmode="numeric" value="'+qWon(l.price)+'" placeholder="협의"></label>'+
+    '<label class="qQty">수량<span class="step"><button type="button" data-act="minus" aria-label="수량 줄이기">－</button><input data-f="qty" inputmode="numeric" value="'+l.qty+'" aria-label="수량"><button type="button" data-act="plus" aria-label="수량 늘리기">＋</button></span></label></div>'+
+    '<details class="qDesc"><summary>견적서에 들어갈 설명 고치기</summary><label>세탁용량<textarea data-f="cap" rows="2">'+esc(l.cap)+'</textarea></label><label>설명<textarea data-f="desc" rows="6">'+esc(l.desc)+'</textarea></label></details>';
+  return h+'</div>';
 }
+function qPick(){
+  if(!Q.d) return; var all=qAll(), q=norm($('#qFind').value||''), D=Q.d.lines;
+  if(!Q.cat) Q.cat=D.some(function(l){return l.model!=='설치비'})?'넣은 것':'세탁기';
+  var cat=Q.cat;
+  $('#qCats').innerHTML=['넣은 것','전체'].concat(QCATS).map(function(c){ var n=c==='넣은 것'?D.length:c==='전체'?0:D.filter(function(l){var o=qOptOf(l);return o?o.cat===c:c==='기타'}).length;
+    return '<button type="button" role="tab" class="chip'+(c==='넣은 것'?' mine':'')+'" data-qcat="'+c+'" aria-pressed="'+(c===cat&&!q)+'">'+c+(n?' <i>'+n+'</i>':'')+'</button>'}).join('');
+  var html;
+  if(cat==='넣은 것'&&!q){
+    html=D.map(function(l,i){ return qRow(qOptOf(l),l,i); }).join('')||'<p class="muted qEmpty">아직 넣은 품목이 없어요. 「세탁기」「건조기」 칸에서 체크해 주세요.</p>';
+  } else {
+    var L=all.filter(function(o){ return q?norm(o.model+' '+o.title+' '+o.cat).indexOf(q)>=0:(cat==='전체'||o.cat===cat); });
+    var own=D.map(function(l,i){return [l,i]}).filter(function(x){ return !qOptOf(x[0])&&(q?norm(x[0].model).indexOf(q)>=0:(cat==='전체'||cat==='기타')); });
+    html=own.map(function(x){return qRow(null,x[0],x[1])}).join('')+L.map(function(o){ var l=qHas(o)[0]; return qRow(o,l,l?D.indexOf(l):-1); }).join('');
+    if(!html) html='<p class="muted">찾는 모델이 없어요. 아래 「직접 입력」으로 넣어 주세요.</p>';
+  }
+  $('#qPickList').innerHTML=html;
+}
+function qLines(){ qPick(); }
 function qAddLine(l){ var L=Q.d.lines, n=L.length; if(n&&L[n-1].model==='설치비'&&l.model!=='설치비') L.splice(n-1,0,l); else L.push(l); }
 $('#qFind').addEventListener('input',qPick);
 $('#qCats').addEventListener('click',function(e){ var b=e.target.closest('[data-qcat]'); if(!b) return; Q.cat=b.getAttribute('data-qcat'); $('#qFind').value=''; qPick(); });
-function qToggle(row,dq){
-  var key=row.getAttribute('data-pick'), o=qAll().filter(function(x){return x.key===key})[0]; if(!o) return; var h=qHas(o);
-  if(dq){ if(!h.length) return; var nq=h[0].qty+dq; if(nq<1){ Q.d.lines=Q.d.lines.filter(function(l){return h.indexOf(l)<0}); } else h[0].qty=Math.min(999,nq); }
-  else if(h.length) Q.d.lines=Q.d.lines.filter(function(l){return h.indexOf(l)<0});
-  else qAddLine(qSpecLine(o.p));
-  qPick(); qLines(); qChanged();
+function qToggle(row){
+  var li=row.getAttribute('data-li');
+  if(li!=null) Q.d.lines.splice(+li,1);
+  else { var key=row.getAttribute('data-pick'), o=qAll().filter(function(x){return x.key===key})[0]; if(!o) return; qAddLine(qSpecLine(o.p)); }
+  qPick(); qChanged();
 }
-$('#qPickList').addEventListener('click',function(e){ var row=e.target.closest('[data-pick]'); if(!row) return; var b=e.target.closest('[data-pq]'); qToggle(row,b?+b.getAttribute('data-pq'):0); });
-$('#qPickList').addEventListener('keydown',function(e){ if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('qChk')){ e.preventDefault(); qToggle(e.target.closest('[data-pick]'),0); } });
-$('#qBlank').addEventListener('click',function(){ qAddLine(qSpecLine({})); qLines(); qChanged(); var ins=$('#qLines').querySelectorAll('.mIn'); for(var i=0;i<ins.length;i++){ if(!ins[i].value){ ins[i].focus(); break; } } });
+$('#qPickList').addEventListener('click',function(e){
+  var row=e.target.closest('.qOpt'); if(!row) return; var b=e.target.closest('[data-act]');
+  if(b&&b.getAttribute('data-act')!=='del'){ var l=Q.d.lines[+row.getAttribute('data-li')]; l.qty=Math.max(1,Math.min(999,l.qty+(b.getAttribute('data-act')==='plus'?1:-1)));
+    row.querySelector('[data-f=qty]').value=l.qty; row.querySelector('.amt').textContent=qAmt(l); qChanged(); return; }
+  if(!e.target.closest('.qHd')||e.target.closest('input')) return;
+  qToggle(row);
+});
+$('#qPickList').addEventListener('keydown',function(e){ if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('qChk')){ e.preventDefault(); qToggle(e.target.closest('.qOpt')); } });
+$('#qPickList').addEventListener('input',function(e){ var f=e.target.getAttribute('data-f'), row=e.target.closest('[data-li]'); if(!f||!row) return; var l=Q.d.lines[+row.getAttribute('data-li')];
+  if(f==='price') l.price=qNum(e.target.value); else if(f==='qty') l.qty=Math.min(999,qNum(e.target.value)||0); else l[f]=e.target.value;
+  var am=row.querySelector('.amt'); if(am) am.textContent=qAmt(l); qChanged(); });
+$('#qPickList').addEventListener('change',function(e){ var f=e.target.getAttribute('data-f'); if(f==='price') e.target.value=qWon(qNum(e.target.value)); if(f==='qty'){ var row=e.target.closest('[data-li]'), l=Q.d.lines[+row.getAttribute('data-li')]; if(!(l.qty>=1)){ l.qty=1; e.target.value=1; qChanged(); } } });
+$('#qBlank').addEventListener('click',function(){ qAddLine(qSpecLine({})); Q.cat='넣은 것'; $('#qFind').value=''; qPick(); qChanged(); var ins=$('#qPickList').querySelectorAll('.mIn'); for(var i=0;i<ins.length;i++){ if(!ins[i].value){ ins[i].focus(); break; } } });
 /* 관리(대표만): 품목·단가, 회사 정보 */
 $('#qAdmBtn').addEventListener('click',function(e){ e.stopPropagation(); var m=$('#qAdmMenu'); m.hidden=!m.hidden; this.setAttribute('aria-expanded',String(!m.hidden)); });
 $('#qAdmMenu').addEventListener('click',function(e){ var b=e.target.closest('[data-qadm]'); if(!b) return; this.hidden=true; $('#qAdmBtn').setAttribute('aria-expanded','false'); $('#'+b.getAttribute('data-qadm')).click(); });
 document.addEventListener('pointerdown',function(e){ var m=$('#qAdmMenu'); if(!m.hidden&&!e.target.closest('.qAdmWrap')){ m.hidden=true; $('#qAdmBtn').setAttribute('aria-expanded','false'); } },true);
 function qForm(){
-  var d=Q.d; $('#qBuyer').value=d.buyer; $('#qPhone').value=d.phone; $('#qDate').value=d.date; $('#qNote').value=d.note; qFillAdd(); qLines(); qTotals();
-}
-function qLines(){
-  var L=Q.d.lines; $('#qCnt').textContent=L.length?L.length+'가지':'';
-  $('#qLines').innerHTML=L.map(function(l,i){ var amt=l.price!=null?l.price*l.qty:null;
-    return '<div class="qLine" data-i="'+i+'"><div class="r1"><input class="mIn" data-f="model" value="'+esc(l.model)+'" placeholder="품목 이름" aria-label="품목 이름"><button type="button" class="qDel" data-act="del" aria-label="빼기">'+ico('x')+'</button></div>'+
-      '<div class="r2"><label class="pz">1대 공급가<input data-f="price" inputmode="numeric" value="'+qWon(l.price)+'" placeholder="협의"></label><span class="step"><button type="button" data-act="minus" aria-label="수량 줄이기">－</button><input data-f="qty" inputmode="numeric" value="'+l.qty+'" aria-label="수량"><button type="button" data-act="plus" aria-label="수량 늘리기">＋</button></span><span class="amt">'+(amt!=null?qWon(amt)+'원':'협의')+'</span></div>'+
-      '<details><summary>설명 고치기</summary><label>세탁용량<textarea data-f="cap" rows="1">'+esc(l.cap)+'</textarea></label><label>설명<textarea data-f="desc" rows="6">'+esc(l.desc)+'</textarea></label></details></div>'}).join('')||'<p class="muted qEmpty">위에서 품목을 체크해 주세요.</p>';
+  var d=Q.d; $('#qBuyer').value=d.buyer; $('#qPhone').value=d.phone; $('#qDate').value=d.date; $('#qNote').value=d.note; Q.cat=null; $('#qFind').value=''; qPick(); qTotals();
 }
 function qTotals(){var s=qSum();$('#qTot').innerHTML='<span>합계 '+qWon(s.sup)+'원</span><b>부가세 포함 '+qWon(s.total)+'원</b>'}
 function qChanged(){qKeep();qTotals();clearTimeout(Q.t);Q.t=setTimeout(qDraw,200)}
 [['qBuyer','buyer'],['qPhone','phone'],['qDate','date'],['qNote','note']].forEach(function(p){$('#'+p[0]).addEventListener('input',function(){Q.d[p[1]]=this.value;qChanged()})});
-$('#qLines').addEventListener('input',function(e){ var f=e.target.getAttribute('data-f'), box=e.target.closest('.qLine'); if(!f||!box) return; var l=Q.d.lines[+box.getAttribute('data-i')];
-  if(f==='price') l.price=qNum(e.target.value); else if(f==='qty') l.qty=Math.min(999,qNum(e.target.value)||0); else l[f]=e.target.value; var am=box.querySelector('.amt'); if(am) am.textContent=l.price!=null?qWon(l.price*l.qty)+'원':'협의'; if(f==='qty'||f==='model') qPick(); qChanged(); });
-$('#qLines').addEventListener('change',function(e){ var f=e.target.getAttribute('data-f'); if(f==='price') e.target.value=qWon(qNum(e.target.value)); });
-$('#qLines').addEventListener('click',function(e){ var b=e.target.closest('[data-act]'); if(!b) return; var box=b.closest('.qLine'), i=+box.getAttribute('data-i'), L=Q.d.lines, a=b.getAttribute('data-act');
-  if(a==='del'){L.splice(i,1)} else if(a==='up'&&i){L.splice(i-1,0,L.splice(i,1)[0])} else { L[i].qty=Math.max(1,Math.min(999,L[i].qty+(a==='plus'?1:-1))); } qLines(); qPick(); qChanged(); });
+
 
 /* ----- 견적서 그림 (A4 세로) ----- */
 var qImgs={};
