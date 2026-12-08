@@ -498,7 +498,7 @@ header.top .brand img{height:40px;border-radius:9px}
       <button id="btnList" type="button" title="저장된 도면 보기·열기">📂 도면 목록</button>
       <button id="btnUndo" type="button" title="방금 한 것 취소 (Ctrl+Z)">↶ 실행 취소</button>
       <button id="btnRedo" type="button" title="취소한 것 다시 하기 (Ctrl+Y)">↷ 다시 실행</button>
-      <span id="viewTag">받은 도면 · 보기 전용</span><button id="viewKeep" type="button" title="이 도면을 내 도면 목록에 넣고 고칠 수 있게 해요">✏️ 내 도면으로 가져와 고치기</button><button id="btnShare" type="button" class="shareBtn" title="이 도면을 링크로 보내요. 받은 사람은 2D·3D와 제안서를 볼 수 있어요">🔗 링크 보내기</button><button id="btnDocPdf" type="button" title="도면만 A3 가로 PDF로 저장해요 (모든 쪽)">📄 도면 PDF</button><button id="btnPdf" type="button" class="primary">⭐ 제안서 만들기</button>
+      <span id="viewTag">받은 도면 · 보기 전용</span><button id="viewKeep" type="button" title="이 도면을 내 도면 목록에 넣고 고칠 수 있게 해요">✏️ 내 도면으로 가져와 고치기</button><button id="btnShare" type="button" class="shareBtn" title="이 도면을 링크로 보내요. 받은 사람은 2D·3D와 제안서를 볼 수 있어요">🔗 링크 보내기</button><button id="btnDocPdf" type="button" title="도면만 A3 가로 PDF로 저장해요 (모든 쪽)">📄 도면 PDF</button><button id="btnDocPng" type="button" title="PDF가 안 열리는 휴대폰용. 도면을 사진(PNG)으로 저장해요 (여러 쪽이면 한 장에 위아래로)">🖼️ 도면 이미지</button><button id="btnPdf" type="button" class="primary">⭐ 제안서 만들기</button>
     </div>
   </header>
   <main>
@@ -3034,11 +3034,33 @@ function exportPNG(){
     c.toBlob(function(b){saveFile(safeName()+' 평면도'+(S.pages.length>1?' '+(S.pg+1)+'쪽':'')+'.png',b,'image/png').then(function(r){toast(r==='ok'?'그림으로 저장했어요':'저장하지 못했어요')})},'image/png');
   });
 }
+/* 도면 이미지: 모든 쪽을 한 장의 PNG로 (휴대폰에서 PDF 못 여는 분용) */
+function exportDocPNG(){
+  toast('도면 이미지를 만들고 있어요…',20000);
+  var list=printPages(), n=list.length, cs=[], dpi=Math.min(180,Math.floor(Math.sqrt(72000/n)));
+  function next(k){
+    if(k>=n){
+      var gap=n>1?40:0, W=cs[0].width, H=cs.reduce(function(t,c){return t+c.height},0)+gap*(n-1);
+      var out=document.createElement('canvas'); out.width=W; out.height=H; var x=out.getContext('2d'); x.fillStyle='#dfe4e8'; x.fillRect(0,0,W,H);
+      var y=0; cs.forEach(function(c){x.drawImage(c,0,y);y+=c.height+gap});
+      out.toBlob(function(b){
+        if(!b){toast('이미지를 만들지 못했어요. 다시 눌러 주세요');return}
+        saveFile(safeName()+' 평면도.png',b,'image/png').then(function(r){toast(r==='ok'?'도면 이미지로 저장했어요'+(n>1?' ('+n+'쪽을 한 장에)':''):r==='declined'?'저장을 취소했어요':'저장하지 못했어요. 다른 브라우저에서 열어 보세요')});
+      },'image/png');
+      return;
+    }
+    withPage(list[k],function(){svgToCanvas(dpi,function(err,c){
+      if(err){toast('이미지를 만들지 못했어요. 다시 눌러 주세요');return}
+      cs.push(c); next(k+1);
+    })});
+  }
+  next(0);
+}
 function updatePreview(){
   if($('#pane-save').hidden) return;
   var P=paperSVG(); $('#prev').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(P.svg.replace(/width="420mm" height="297mm"/,'width="1260" height="891"'));
 }
-$('#btnPdf').addEventListener('click',function(){makeProposal()}); $('#saPdf').addEventListener('click',exportPDF); $('#btnDocPdf').addEventListener('click',function(){ if(typeof autoFinishRoom==='function') autoFinishRoom(); exportPDF(); }); $('#saPng').addEventListener('click',exportPNG);
+$('#btnPdf').addEventListener('click',function(){makeProposal()}); $('#saPdf').addEventListener('click',exportPDF); $('#btnDocPdf').addEventListener('click',function(){ if(typeof autoFinishRoom==='function') autoFinishRoom(); exportPDF(); }); $('#saPng').addEventListener('click',exportPNG); $('#btnDocPng').addEventListener('click',function(){ if(typeof autoFinishRoom==='function') autoFinishRoom(); exportDocPNG(); });
 
 /* ---------- 저장 탭 ---------- */
 function syncMeta(){
@@ -5068,4 +5090,5 @@ window.addEventListener('popstate',function(){ if(!/^#v=/.test(location.hash)) r
 })();
 })();
 </script>
+
 </body></html>
