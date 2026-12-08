@@ -1184,7 +1184,7 @@ function clrMarks(k,G,ui){
     return '<g data-t="a" data-id="'+key+'">'+(selA(key)?'<rect x="'+(lx-bw/2)+'" y="'+(ly-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="'+(30*k)+'" fill="'+ACC+'" opacity=".25"/>':'')+inner+'<rect x="'+(lx-bw/2)+'" y="'+(ly-bh/2)+'" width="'+bw+'" height="'+bh+'" fill="transparent"/></g>';
   }
   function stdMark(key,x,y,t){
-    if(hidden(key)) return ''; var sf=Math.max(fs*1.1,(ui?13/view.sc:0)), ty=y+sf*0.95;
+    if(hidden(key)) return ''; var sf=Math.max(fs*0.85,(ui?9/view.sc:0)), ty=y+sf*0.95;
     var inner='<text x="'+x+'" y="'+(ty+sf*0.36)+'" text-anchor="middle" font-size="'+sf+'" font-weight="600" fill="'+col+'" stroke="#fff" stroke-width="'+(sf*0.25)+'" stroke-linejoin="round" paint-order="stroke" font-family=\''+FONT+'\'>'+t+'</text>';
     if(!ui) return inner; autoSeen[key]=1; var bw=Math.max(estW(t,sf,false)+40*k,20/view.sc), bh=Math.max(sf+40*k,18/view.sc);
     return '<g data-t="a" data-id="'+key+'">'+(selA(key)?'<rect x="'+(x-bw/2)+'" y="'+(ty-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="'+(30*k)+'" fill="'+ACC+'" opacity=".25"/>':'')+inner+'<rect x="'+(x-bw/2)+'" y="'+(ty-bh/2)+'" width="'+bw+'" height="'+bh+'" fill="transparent"/></g>';
