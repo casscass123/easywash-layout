@@ -211,7 +211,7 @@ table.walls tr.flag td{background:var(--warn-bg)}
 .sgPosT{font-size:13px;font-weight:700;margin:4px 0 6px}.sgPosT small{font-weight:500;color:#5d6870;margin-left:4px}
 .sgPos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}#v3 .sgPos button{min-height:44px;padding:0 4px;border:2px solid #e3e7ea;border-radius:10px;background:#fff;color:#16252f;font-size:14.5px;font-weight:600}#v3 .sgPos button[aria-pressed=true]{border-color:#0f7a45;background:#f0f8f3;color:#0f5e36}
 .lkList.sgDim{opacity:.55}
-.lkSw.sgSw{display:flex;align-items:center;justify-content:center;background:#e9ebec;padding:0 6px}.lkSw.sgSw i{flex:1;height:30px;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.18)}.lkSw.sgSw i b{left:8px;right:auto;top:9px;width:58%;height:6px;border-radius:2px}.sgSw i em{position:absolute;left:8px;top:18px;width:30%;height:3px;border-radius:2px;opacity:.8}.lkSw.sgSw.off i{background:repeating-linear-gradient(135deg,#d5d9dc 0 4px,transparent 4px 9px);border:1px dashed #b6bcc1;box-shadow:none}
+.lkSw.sgSw{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:6px 0 0}.lkSw.sgSw i{flex:0 0 22px;height:22px;margin:0 4px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}.lkSw.sgSw i b{left:7px;right:auto;top:6px;width:58%;height:5px;border-radius:2px}.lkSw.sgSw i em{position:absolute;left:7px;top:14px;width:30%;height:2px;border-radius:2px;opacity:.8}.lkSw.sgSw u{display:block;height:4px;margin:2px 2px 0;border-radius:1px}.lkSw.sgSw s{display:flex;flex-direction:column;justify-content:flex-end;flex:1;margin:0 6px;border:2px solid;border-bottom:0;background:linear-gradient(160deg,#dfe9ee,#c3d3db)}.lkSw.sgSw s span{display:block;height:9px}
 .lkSw{flex:0 0 66px;height:66px;border-radius:8px;overflow:hidden;display:grid;grid-template-rows:12px 1fr 20px;border:1px solid #d5dadd}.lkSw i{display:block;position:relative}.lkSw i b{position:absolute;left:8px;right:8px;top:0;height:55%}
 .lkTx{display:flex;flex-direction:column;gap:2px}.lkTx b{font-size:14px}.lkTx small{font-size:11.5px;color:#5d6870;line-height:1.35}
 #tools .t3d{font-weight:700;color:var(--accent)}
@@ -4527,9 +4527,9 @@ function cleanTileTex3(){ return envTex3('ctile',1024,1024,function(q,w,h){ var 
     q.fillStyle='rgba(255,255,255,.18)'; q.fillRect(x*s+gr/2,y*s+gr/2,s-gr,2); q.fillStyle='rgba(0,0,0,.06)'; q.fillRect(x*s+gr/2,y*s+s-gr/2-2,s-gr,2); }
   speck3(q,w,h,12000,0.05,2); }); }
 /* 통창 아래 시트지 (실제 매장 사진 기준): 진회색 바탕, 위에 흰 글자 띠, 흰 그림(티셔츠·운동화·패딩·커피) */
-var FILMBG='#59616a';
+var FILMBG='#59616a', FILMINK='#ffffff';
 function filmIcon3(q,t){
-  q.fillStyle='#ffffff'; q.strokeStyle='#ffffff'; q.lineJoin='round'; q.lineCap='round';
+  q.fillStyle=FILMINK; q.strokeStyle=FILMINK; q.lineJoin='round'; q.lineCap='round';
   if(t===0){ /* 티셔츠 */ q.beginPath(); q.moveTo(-18,-46); q.quadraticCurveTo(0,-34,18,-46); q.lineTo(52,-30); q.lineTo(42,-6); q.lineTo(30,-12); q.lineTo(30,48); q.lineTo(-30,48); q.lineTo(-30,-12); q.lineTo(-42,-6); q.lineTo(-52,-30); q.closePath(); q.fill(); }
   else if(t===1){ /* 운동화 */ q.beginPath(); q.moveTo(-58,30); q.lineTo(-58,-6); q.quadraticCurveTo(-56,-26,-36,-28); q.lineTo(-20,-28); q.quadraticCurveTo(-10,-6,14,0); q.lineTo(40,8); q.quadraticCurveTo(60,14,60,30); q.closePath(); q.fill();
     q.fillStyle=FILMBG; q.fillRect(-60,22,122,4); q.lineWidth=3; q.strokeStyle=FILMBG; for(var i=0;i<3;i++){ q.beginPath(); q.moveTo(-26+i*10,-20+i*6); q.lineTo(-14+i*10,-16+i*6); q.stroke(); } }
@@ -4538,11 +4538,11 @@ function filmIcon3(q,t){
   else { /* 커피 */ q.beginPath(); q.moveTo(-30,-30); q.lineTo(30,-30); q.lineTo(24,48); q.lineTo(-24,48); q.closePath(); q.fill(); q.fillRect(-36,-44,72,12); q.fillRect(-28,-52,56,8);
     q.fillStyle=FILMBG; q.fillRect(-29,0,58,18); }
 }
-function filmTex3(w,nb){ nb=nb||1; var px=Math.min(4096,Math.max(64,Math.round(w*320))), ph=160, key='film5_'+px+'_'+nb; if(!ENVTX[key]){ var c=document.createElement('canvas'); c.width=px; c.height=ph; var q=c.getContext('2d');
-  q.fillStyle=FILMBG; q.fillRect(0,0,px,ph); q.fillStyle='#f7f8f8'; q.fillRect(0,0,px,28);
+function filmTex3(w,nb){ nb=nb||1; var fa=facade3(); FILMBG=fa.film; FILMINK=fa.ink; var px=Math.min(4096,Math.max(64,Math.round(w*320))), ph=160, key='film6_'+px+'_'+nb+'_'+fa.film; if(!ENVTX[key]){ var c=document.createElement('canvas'); c.width=px; c.height=ph; var q=c.getContext('2d');
+  q.fillStyle=FILMBG; q.fillRect(0,0,px,ph); q.fillStyle=fa.strip; q.fillRect(0,0,px,28);
   q.font='700 15px '+FONT; q.textBaseline='middle'; q.textAlign='center'; var words=['EASY WASH','셀프빨래방','24시','LAUNDRY SHOP'];
   var bw=px/nb;
-  for(var j=0;j<nb;j++){ var cx=(j+0.5)*bw; q.fillStyle='#4a525a'; q.fillText(words[j%4],cx,15); q.save(); q.translate(cx,94); q.scale(0.7,0.7); filmIcon3(q,j%4); q.restore(); }
+  for(var j=0;j<nb;j++){ var cx=(j+0.5)*bw; q.fillStyle=fa.stripTx; q.fillText(words[j%4],cx,15); q.save(); q.translate(cx,94); q.scale(0.7,0.7); filmIcon3(q,j%4); q.restore(); }
   ENVTX[key]=c; } var t2=new THREE.CanvasTexture(ENVTX[key]); t2.anisotropy=8; return t2; }
 /* 사각 보도블록: tiles×tiles 장, 모서리 빛·그늘로 도톰하게 */
 function paverTex3(kind){ return envTex3('pv_'+kind,1024,1024,function(q,w,h){
@@ -4697,9 +4697,14 @@ function signFront3(walls){
 }
 /* 바깥 간판 (최신 매장 사진 기준): 매장 위 외벽 + 간판판 + 튀어나온 입체 글자, 얇은 차양, 양끝 나무 기둥, 돌계단.
    간판색은 「간판」 단추로 진회색 · 흰색 · 하늘색 중에서 골라요 */
-var SIGNS3={dark:{n:'진회색',board:'#33383e',text:'#ffffff',side:'#8b949d',sub:'#ffffff',canopy:0x2a2f34},
-  white:{n:'흰색',board:'#f6f3ec',text:'#2b3238',side:'#9aa1a8',sub:'#5d666e',canopy:0x33383e},
-  blue:{n:'하늘색',board:'#4aa9e2',text:'#ffffff',side:'#1f6fa6',sub:'#eaf6fd',canopy:0x33383e}};
+/* 간판 색마다 가게 앞 전체(위 외벽·차양·창틀·시트지·기둥)를 한 세트로 맞춰요 */
+var SIGNS3={dark:{n:'진회색',board:'#33383e',text:'#ffffff',side:'#8b949d',sub:'#ffffff',canopy:0x2a2f34,
+    fa:{wall:0x4a4f55,groove:0x3d4247,coping:0x33373c,canopyTx:'#ffffff',frame:0x2b2f34,film:'#33383e',ink:'#ffffff',strip:'#eceeef',stripTx:'#33383e',filmSide:0x2b2f34,pillar:'wood',step:0xb9b6af}},
+  white:{n:'흰색',board:'#f6f3ec',text:'#2b3238',side:'#9aa1a8',sub:'#5d666e',canopy:0xefebe3,
+    fa:{wall:0xfdfbf7,groove:0,coping:0xe9e5dd,canopyTx:'#2b3238',frame:0xdedad2,film:'#f3f0e9',ink:'#3a4148',strip:'#3a4148',stripTx:'#f6f3ec',filmSide:0xdedad2,pillar:'wood',step:0xc9c5bd}},
+  blue:{n:'하늘색',board:'#4aa9e2',text:'#ffffff',side:'#1f6fa6',sub:'#eaf6fd',canopy:0xf4f7f9,
+    fa:{wall:0xffffff,groove:0,coping:0xe6ecf0,canopyTx:'#2f8fcb',frame:0xeef2f5,film:'#4aa9e2',ink:'#ffffff',strip:'#ffffff',stripTx:'#2f8fcb',filmSide:0x3c97cf,pillar:0xf1f4f6,step:0xc6c9cc}}};
+function facade3(){ return SIGNS3[S.meta.sign===false?'dark':signKey3()].fa }
 function signKey3(){return SIGNS3[S.meta.signStyle]?S.meta.signStyle:'dark'}
 /* 그림의 흐린 번짐만 그려요 (사파리에서도 되는 방식) */
 function blur3(src,blur,col){ var c=document.createElement('canvas'); c.width=src.width; c.height=src.height; var q=c.getContext('2d'); q.shadowColor=col; q.shadowBlur=blur; q.shadowOffsetX=src.width*2; q.drawImage(src,-src.width*2,0); return c; }
@@ -4738,18 +4743,18 @@ function facadeSign3(sc,walls,H){
   for(var i=1;i<=5;i++) flat(sideC,dep+0.01*i,true);
   flat(lc,dep+0.06,true);
   /* 간판 위 건물 외벽 (가로 홈) */
-  var uw=lam3(0x8d9094), top=0.5; box(len+0.1,top,WT+0.06,uw,0,H+fh+top/2,(WT+0.06)/2);
-  var gv=lam3(0x6f7277); [0.12,0.25,0.38].forEach(function(y){ box(len+0.1,0.012,0.008,gv,0,H+fh+y,WT+0.064); });
-  var cop=lam3(0x3a3f44); box(len+0.16,0.06,WT+0.14,cop,0,H+fh+top+0.03,(WT+0.14)/2);
+  var FA=st.fa, uw=lam3(FA.wall), top=0.5; if(uw.emissive) uw.emissive=new THREE.Color(FA.wall).multiplyScalar(0.32); /* 길 쪽을 보는 면이 어둡게 나와서 살짝 밝혀요 */ box(len+0.1,top,WT+0.06,uw,0,H+fh+top/2,(WT+0.06)/2);
+  if(FA.groove){ var gv=lam3(FA.groove); [0.12,0.25,0.38].forEach(function(y){ box(len+0.1,0.012,0.008,gv,0,H+fh+y,WT+0.064); }); }
+  var cop=lam3(FA.coping); box(len+0.16,0.06,WT+0.14,cop,0,H+fh+top+0.03,(WT+0.14)/2);
   /* 얇은 차양 + 아래 조명 줄 */
   var am=phong3(st.canopy,30,0x333333); box(len+0.06,0.075,0.36,am,0,H-0.04,WT+0.18);
-  var ac=document.createElement('canvas'); ac.width=512; ac.height=64; var aq=ac.getContext('2d'); aq.fillStyle='#ffffff'; aq.font='700 40px '+FONT; aq.textBaseline='middle'; aq.textAlign='right'; aq.fillText('EASY WASH 24',506,34);
+  var ac=document.createElement('canvas'); ac.width=512; ac.height=64; var aq=ac.getContext('2d'); aq.fillStyle=FA.canopyTx; aq.font='700 40px '+FONT; aq.textBaseline='middle'; aq.textAlign='right'; aq.fillText('EASY WASH 24',506,34);
   var an=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.07),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ac),transparent:true,depthWrite:false})); an.position.set(len/2-0.42,H-0.04,WT+0.362); G.add(an);
   box(len-0.2,0.012,0.04,new THREE.MeshBasicMaterial({color:0xffe9bd}),0,H-0.084,WT+0.3);
   /* 양끝 나무 기둥 */
-  var wd=woodMat3(lookOf().wood,true); [-1,1].forEach(function(s){ box(0.22,H-0.075,WT+0.07,wd,s*(len/2-0.07),(H-0.075)/2,(WT+0.07)/2+0.02); });
+  var wd=FA.pillar==='wood'?woodMat3(lookOf().wood,true):phong3(FA.pillar,20,0x222222); [-1,1].forEach(function(s){ box(0.22,H-0.075,WT+0.07,wd,s*(len/2-0.07),(H-0.075)/2,(WT+0.07)/2+0.02); });
   /* 돌계단 */
-  var sm=lam3(0xb9b6af); box(len+0.1,0.07,0.4,sm,0,0.035,WT+0.2);
+  var sm=lam3(FA.step); box(len+0.1,0.07,0.4,sm,0,0.035,WT+0.2);
   var gr=lam3(0x6f8f4e); box(len-0.3,0.012,0.14,gr,0,0.076,WT+0.3);
   FW.signWall=true; FW.signGroup=G;
 }
@@ -4767,7 +4772,7 @@ function scene3(low){
   /* 간판 벽은 실제 매장처럼 통창(검은 창틀 + 아래 시트지)으로 */
   var gw=-1; if(!low&&H>2.2&&S.meta.sign!==false){ var stubs=[]; for(var k0=0;k0<n;k0++){ var A0=P[k0],B0=P[(k0+1)%P.length], l0=Math.hypot(B0.x-A0.x,B0.y-A0.y)*M; if(l0<0.02) continue; var iv0=inwardN(G,A0,B0); stubs.push({a:A0,b:B0,nx:-iv0.x,nz:-iv0.y,len:l0,mx:(A0.x+B0.x)/2*M,mz:(A0.y+B0.y)/2*M,k:k0}); }
     var fw0=signWall3(stubs); if(fw0&&fw0.len>=1.6) gw=fw0.k; }
-  var GLS=new THREE.MeshPhongMaterial({color:0xcfe0e8,transparent:true,opacity:0.14,shininess:120,specular:0xffffff,depthWrite:false}), FRM=phong3(0x464c53,40,0x333333);
+  var GLS=new THREE.MeshPhongMaterial({color:0xcfe0e8,transparent:true,opacity:0.14,shininess:120,specular:0xffffff,depthWrite:false}), FRM=phong3(facade3().frame,40,0x333333);
   for(var i=0;i<n;i++){
     var A=P[i], B=P[(i+1)%P.length], len=Math.hypot(B.x-A.x,B.y-A.y)*M; if(len<0.02) continue;
     var iv=inwardN(G,A,B), nx=-iv.x, nz=-iv.y, mx=(A.x+B.x)/2*M, mz=(A.y+B.y)/2*M, W={mx:mx,mz:mz,nx:nx,nz:nz,a:A,b:B,mats:[]};
@@ -4777,7 +4782,7 @@ function scene3(low){
       at(c,(y0+y1)/2,w,y1-y0,0.02,GLS);
       var nf=Math.max(1,Math.round(w/1.9)); for(var f=0;f<=nf;f++) at(a+w*f/nf,(y0+y1)/2,0.035,y1-y0,0.07,FRM);
       if(y1>H-0.01&&y0<H-0.6) at(c,H-0.45,w,0.025,0.07,FRM);
-      if(y0<0.01&&y1>1.1){ at(c,0.05,w,0.1,0.1,FRM); var fm2=new THREE.MeshBasicMaterial({map:filmTex3(w,nf)}), sd=lam3(0x59616a); var fl2=box3(w,0.5,0.008,[sd,sd,sd,sd,fm2,fm2],A.x*M+ux*c+nx*(o+0.016),0.37,A.y*M+uy*c+nz*(o+0.016)); fl2.rotation.y=rotY; sc.add(fl2); } };
+      if(y0<0.01&&y1>1.1){ at(c,0.05,w,0.1,0.1,FRM); var fm2=new THREE.MeshBasicMaterial({map:filmTex3(w,nf)}), sd=lam3(facade3().filmSide); var fl2=box3(w,0.5,0.008,[sd,sd,sd,sd,fm2,fm2],A.x*M+ux*c+nx*(o+0.016),0.37,A.y*M+uy*c+nz*(o+0.016)); fl2.rotation.y=rotY; sc.add(fl2); } };
     var piece=function(a,b,y0,y1,skirt){ if(b-a<0.004||y1-y0<0.004)return; if(isG){ gpiece(a,b,y0,y1); return; } var c=(a+b)/2, wm=L.ply?plyMat3(L,b-a,y1-y0):phong3(L.wall,4,0x050505); if(L.ply) wm.map.offset.set(a/1.22,y0/2.44);
       var o=box3(b-a,y1-y0,WT,wm,A.x*M+ux*c+nx*WT/2,(y0+y1)/2,A.y*M+uy*c+nz*WT/2); o.rotation.y=rotY; o.receiveShadow=true; sc.add(o); W.mats.push(wm);
       if(skirt){var s0=Math.max(a,0),s1=Math.min(b,len); if(s1-s0>0.01){var sk=box3(s1-s0,0.08,0.012,bm,A.x*M+ux*(s0+s1)/2-nx*0.006,0.04,A.y*M+uy*(s0+s1)/2-nz*0.006); sk.rotation.y=rotY; sc.add(sk)}} };
@@ -5115,7 +5120,8 @@ function openLook(){ var box=$('#v3LookPop'), cur=lookKey(); box.dataset.kind='l
 /* 간판도 인테리어처럼 목록에서 바로 골라요 (예전엔 누를 때마다 한 칸씩 돌았어요) */
 var SIGNDESC={dark:'최신 매장 기본 · 짙은 판에 흰 글자',white:'밝은 판에 진회색 글자',blue:'이지워시 하늘색 판에 흰 글자'};
 function signSw(k){ if(k==='off') return '<span class="lkSw sgSw off" aria-hidden="true"><i></i></span>'; var g=SIGNS3[k];
-  return '<span class="lkSw sgSw" aria-hidden="true"><i style="background:'+g.board+'"><b style="background:'+g.text+'"></b><em style="background:'+g.sub+'"></em></i></span>'}
+  var f=g.fa, hx=function(n){return '#'+('00000'+n.toString(16)).slice(-6)};
+  return '<span class="lkSw sgSw" aria-hidden="true" style="background:'+hx(f.wall)+'"><i style="background:'+g.board+'"><b style="background:'+g.text+'"></b><em style="background:'+g.sub+'"></em></i><u style="background:'+hx(g.canopy)+'"></u><s style="border-color:'+hx(f.frame)+'"><span style="background:'+f.film+'"></span></s></span>'}
 function openSign(){ var box=$('#v3LookPop'), off=S.meta.sign===false, cur=off?'':signKey3(), pos=off?'off':signPos3(); box.dataset.kind='sign';
   var it=function(k,n,d){return '<button type="button" class="lkItem" data-sign="'+k+'" aria-pressed="'+(k===cur)+'">'+signSw(k)+'<span class="lkTx"><b>'+esc(n)+'</b><small>'+esc(d)+'</small></span></button>'};
   box.innerHTML='<div class="lkHead"><b>바깥 간판 고르기</b><button type="button" id="lkClose" aria-label="닫기">✕</button></div><p class="lkNote">매장 외벽에 다는 간판이에요. 로고는 공식 로고 그대로고 판 색만 바뀌어요.'+(storeLabel3()?'':' 매장 이름을 적으면 간판에 나와요.')+'</p>'+
