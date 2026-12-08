@@ -3768,6 +3768,23 @@ function load3(){
     s.onload=function(){window.THREE?ok():no()};s.onerror=function(){three3=null;s.remove();no()};document.head.appendChild(s)});
   return three3;
 }
+/* ---------- 3D 화면 효과: 빛 번짐(블룸) + 색 보정 + 가장자리 어둡게 ----------
+   three r128 예제 파일을 3D를 처음 열 때 뒤에서 불러와요. 못 불러오면 예전처럼 그냥 그려요 */
+var fx3p=null;
+function loadFx3(){ if(fx3p) return fx3p; var base='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/', files=['shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js'];
+  fx3p=files.reduce(function(pr,f){ return pr.then(function(){ return new Promise(function(ok,no){ var sc=document.createElement('script'); sc.src=base+f; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }); },Promise.resolve()).catch(function(){ fx3p=null; });
+  return fx3p; }
+var GRADE3={uniforms:{tDiffuse:{value:null},sat:{value:1.06},con:{value:1.06},vig:{value:0.18},warm:{value:0.5}},
+  vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader:'uniform sampler2D tDiffuse; uniform float sat; uniform float con; uniform float vig; uniform float warm; varying vec2 vUv;'+
+    'void main(){ vec4 c=texture2D(tDiffuse,vUv); vec3 col=c.rgb; float l=dot(col,vec3(0.2126,0.7152,0.0722)); col=mix(vec3(l),col,sat); col=(col-0.5)*con+0.5;'+
+    ' col.r+=warm*0.018; col.b-=warm*0.018; float d=distance(vUv,vec2(0.5)); col*=1.0-vig*smoothstep(0.42,0.86,d); gl_FragColor=vec4(clamp(col,0.0,1.0),c.a); }'};
+function fx3(){ if(!V3||V3.fx||!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.ShaderPass) return;
+  try{ var r=V3.r, pr=Math.min(1.5,r.getPixelRatio()), sz=new THREE.Vector2(Math.round(V3.w*pr),Math.round(V3.h*pr));
+    var rt=r.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(sz.x,sz.y,{format:THREE.RGBAFormat}):undefined;
+    var comp=new THREE.EffectComposer(r,rt), rp=new THREE.RenderPass(V3.scene,V3.cam), bloom=new THREE.UnrealBloomPass(new THREE.Vector2(V3.w,V3.h),0.22,0.35,0.93), grade=new THREE.ShaderPass(GRADE3);
+    comp.addPass(rp); comp.addPass(bloom); comp.addPass(grade); comp.setPixelRatio(pr); comp.setSize(V3.w,V3.h);
+    V3.fx={comp:comp,rp:rp,bloom:bloom,grade:grade}; draw3(); }catch(e){ console.warn(e); V3.fx=null; } }
 function open3(){
   if(!roomGeom().pts.length){toast('먼저 방을 그려 주세요');return}
   closeMemo();closeGaps();closeWallEdit();if(tool)endTool();select(null);
@@ -3778,6 +3795,7 @@ function open3(){
     if(!V3) init3();
     if(!V3) return;
     $('#v3Msg').textContent=''; V3.sel=null; size3(); build3(); home3();
+    if(!V3.fx) loadFx3().then(function(){ if(V3&&!$('#v3').hidden) fx3(); });
   }).catch(function(){$('#v3Msg').textContent='3D 화면을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'});
 }
 var wasFull3=false;
@@ -3817,7 +3835,7 @@ function init3(){
 }
 function req3(){ if(!V3||V3.raf) return; V3.raf=requestAnimationFrame(function(){V3.raf=0;draw3()}) }
 function clamp3(v,a,b){return Math.max(a,Math.min(b,v))}
-function size3(){var b=$('#v3Stage').getBoundingClientRect();V3.w=Math.max(100,b.width);V3.h=Math.max(100,b.height);V3.r.setSize(V3.w,V3.h,false);V3.cam.aspect=V3.w/V3.h;V3.cam.updateProjectionMatrix()}
+function size3(){var b=$('#v3Stage').getBoundingClientRect();V3.w=Math.max(100,b.width);V3.h=Math.max(100,b.height);V3.r.setSize(V3.w,V3.h,false);if(V3.fx)V3.fx.comp.setSize(V3.w,V3.h);V3.cam.aspect=V3.w/V3.h;V3.cam.updateProjectionMatrix()}
 function home3(top){
   var b=bboxPts(roomGeom().pts), H=V3.low?1.0:(+S.meta.ceiling||2600)*M; V3.tg.set((b.l+b.r)/2*M,0.5,(b.t+b.b)/2*M);
   V3.th=0; V3.ph=top?0.02:0.82;
@@ -3834,6 +3852,9 @@ function draw3(dry){
   if(!V3||!V3.scene) return; var c=V3.cam, s=Math.sin(V3.ph);
   c.position.set(V3.tg.x+V3.dist*s*Math.sin(V3.th),V3.tg.y+V3.dist*Math.cos(V3.ph),V3.tg.z+V3.dist*s*Math.cos(V3.th)); c.lookAt(V3.tg); c.updateMatrixWorld(); if(dry) return;
   cut3(V3.walls,c,0,V3.scene,true);
+  if(V3.fx){ try{ var f=V3.fx, nt=!!V3.scene.userData.night, u=f.grade.uniforms; f.rp.scene=V3.scene; f.rp.camera=c;
+      var T=window.FX3T||{}; f.bloom.strength=nt?(T.ns||0.42):(T.ds||0.18); f.bloom.threshold=nt?(T.nt||0.88):(T.dt||0.94); f.bloom.radius=nt?(T.nr||0.45):0.3;
+      u.sat.value=nt?1.12:1.06; u.con.value=nt?1.1:1.06; u.vig.value=nt?0.38:0.16; u.warm.value=nt?0.0:0.5; f.comp.render(); return; }catch(e){ console.warn(e); V3.fx=null; } }
   V3.r.render(V3.scene,c);
 }
 function mat3(col,op){var m=new THREE.MeshLambertMaterial({color:col,transparent:op<1,opacity:op===undefined?1:op});m.userData.op=op===undefined?1:op;return m}
@@ -4737,8 +4758,8 @@ function facadeSign3(sc,walls,H){
   /* 1) 위 건물 외벽: 한 가지 색 깔끔한 외장 (외벽형은 가로 줄) */
   var wc=cv(512,512), wq=wc.getContext('2d'); wq.fillStyle='#'+new THREE.Color(FA.wall).getHexString(); wq.fillRect(0,0,512,512);
   if(siding){ for(var y=0;y<512;y+=32){ wq.fillStyle='rgba(0,0,0,.16)'; wq.fillRect(0,y,512,2); } }
-  var wt=tex(wc); wt.wrapS=wt.wrapT=THREE.RepeatWrapping; var wallH=siding?fh+top:top; wt.repeat.set(len/2,wallH/2);
-  var wm=lit(0xffffff,NT?0.04:0.22); wm.map=wt; box(len+0.1,wallH,WT+0.05,wm,0,H+(siding?0:fh)+wallH/2,(WT+0.05)/2);
+  /* 간판 위 외벽은 그리지 않아요 (판과 투톤이 돼서). 외벽형만 글자 뒤 회색 판 */
+  if(siding){ var wt=tex(wc); wt.wrapS=wt.wrapT=THREE.RepeatWrapping; wt.repeat.set(len/2,fh/2); var wm=lit(0xffffff,NT?0.04:0.22); wm.map=wt; box(len,fh,dep,wm,0,H+fh/2,dep/2); }
   /* 2) 간판판: 한 덩어리 무광 진회색 (테·줄 없음) */
   var boardHex=new THREE.Color(st.board).getHex();
   if(!siding){ var bm=lit(boardHex,NT?0.03:0.12); box(len,fh,dep,bm,0,H+fh/2,dep/2); }
