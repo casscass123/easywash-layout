@@ -260,6 +260,7 @@ header.top .topbtns button{min-height:44px;font-size:15px}
 details.setBox{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px;background:var(--card)}
 details.setBox>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 details.setBox>summary small{font-weight:400;color:var(--muted);font-size:13px}
+details.setBox.flash{box-shadow:0 0 0 3px var(--accent);transition:box-shadow .3s}
 details.setBox[open]>summary{margin-bottom:8px}
 .nextBtn{width:100%;min-height:52px;font-size:17px;margin:12px 0}
 .nextBtn.stick{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 14px rgba(255,255,255,.95)}
@@ -452,6 +453,7 @@ body.viewOnly #goHome{display:none}
           <button type="button" id="tMulti" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6V3h3M9 3h2M14 3h3v3M17 9v2M17 14v3h-3M11 17H9M6 17H3v-3M3 11V9"/></svg>여러 개 선택</button>
           <button type="button" id="tMore" aria-expanded="false" style="display:none">⋯ 더보기</button>
           <button type="button" id="tDim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5v10M18 5v10M2 10h16M5 7.5 2 10l3 2.5M15 7.5l3 2.5-3 2.5"/></svg>치수선 넣기</button>
+          <button type="button" id="tSet" title="장비 사이 틈 · 기계 뒤 공간 · 틈 표시 · 정렬 자석"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h9M15 6h2M3 14h2M8 14h9"/><circle cx="13.5" cy="6" r="1.8"/><circle cx="6.5" cy="14" r="1.8"/></svg>간격·자석</button>
         </div>
         <div class="grp more" style="display:none!important"><button type="button" id="tPipe" hidden></button>
           <button type="button" id="tFront" class="swb" aria-pressed="true" title="장비·가구의 앞쪽에 작은 ▼ 표시"><span>앞 표시</span><i class="sw" aria-hidden="true"></i></button>
@@ -3308,6 +3310,7 @@ function relayout(){ if(S.items.some(isMachine)&&roomGeom().closed) alignAll({al
 $('#tMore').addEventListener('click',function(){var on=!$('#tools').classList.contains('showMore');$('#tools').classList.toggle('showMore',on);this.setAttribute('aria-expanded',on);this.textContent=on?'✕ 접기':'⋯ 더보기';resize();render()});
 function setSum(){ var el=$('#setSum'); if(!el||!S.meta) return; el.textContent='(옆 '+clrMm()+'mm · 뒤 '+(S.meta.backOn===false?'없음':backMm({k:'eq'})+'mm')+' · 틈 표시 '+(S.meta.clrMark===false?'꺼짐':'켜짐')+' · 정렬 자석 '+(snapOn?'켜짐':'꺼짐')+')' }
 function syncSnapBtn(){setSum();$('#tSnap').classList.toggle('sw-on',snapOn);$('#tSnap').setAttribute('aria-pressed',snapOn?'true':'false')}
+$('#tSet').addEventListener('click',function(){ if(document.body.classList.contains('full')) setFull(false); setTab('eq'); var d=$('details.setBox'); d.open=true; setTimeout(function(){ d.scrollIntoView({block:'start',behavior:'smooth'}); d.classList.add('flash'); setTimeout(function(){d.classList.remove('flash')},1400) },60) });
 $('#tSnap').addEventListener('click',function(){snapOn=!snapOn;lsSet('ewl.snap',snapOn?1:0);syncSnapBtn();toast(snapOn?'정렬 자석을 켰어요':'정렬 자석을 껐어요. 원하는 곳에 자유롭게 놓을 수 있어요')});
 $('#tRestore').addEventListener('click',function(){S.hid={};sel=null;commit();render();updSel();toast('지운 치수선을 모두 되살렸어요')});
 [['tFront','frontMark','장비 앞쪽 표시'],['tBack','backDim','장비 뒤 치수선'],['tWin','winAlign','맞은편 창문 맞추기']].forEach(function(a){$('#'+a[0]).addEventListener('click',function(){S.meta[a[1]]=S.meta[a[1]]===false;commit();syncMoreSw();render();updatePreview();toast(a[2]+(S.meta[a[1]]===false?'를 껐어요':'를 켰어요'))})});
