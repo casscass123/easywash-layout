@@ -3043,15 +3043,25 @@ var SK_PROMPT='This image shows the floor plan of one shop room (a self-service 
 'Return JSON only, with this shape: {"kind":"sketch"|"cad","start":{"x":number,"y":number},"walls":[{"heading":number,"len_mm":number|null,"rel":number,"sure":boolean}],"items":[{"type":string,"label":string,"box":[x1,y1,x2,y2],"front":"up"|"down"|"left"|"right"|null,"w_mm":number|null,"d_mm":number|null}],"notes":string}. '+
 '"start" is the pixel position of the first corner. One "walls" entry per straight wall, in walking order. "heading" is the walking direction in degrees: 0 = right, 90 = down, 180 = left, 270 = up; use exact multiples of 90 unless the wall is clearly diagonal. "rel" is the wall length in pixels of this image. '+
 '"len_mm" is the number written for that wall, in millimetres (Korean plans write mm, for example 2000, 3500, 8450); null when no number is written for that wall. On a CAD drawing use the dimension that measures that wall; if only a total over several walls is written, split it only when the split is certain, otherwise null. Never invent a number. If a number is unclear give your best reading and set "sure" to false. The polygon must close. '+
-'Item "type" is one of: washer, dryer, stack (two machines stacked, 2단), sneaker (운동화), folding (빨래정리대 / work table), coin (동전교환기), coffee, table, chair, column, column_round, door, window, glass (glass shop front), toilet, storage, staffroom, base (concrete base under machines), blocked, other. '+
+'Item "type" is one of: wall (inner partition), washer, dryer, stack (two machines stacked, 2단), sneaker (운동화), folding (빨래정리대 / work table), coin (동전교환기), coffee, table, chair, column, column_round, door, window, glass (glass shop front), toilet, storage, staffroom, base (concrete base under machines), blocked, other. '+
 '"label" is the model name or text written on or next to the item (for example "TW3100", "건조기 30kg", "MDG500"), or "" if none. "box" is the item\'s bounding box in pixels. "front" is the side the machine door faces (usually toward the open floor), null if unknown or not a machine. "w_mm"/"d_mm" only when a size is written for that item, else null. '+
-'"notes": anything worth knowing, in short Korean.';
+'"notes": anything worth knowing, in short Korean. '+
+'RULES FOR CAD DRAWINGS: (a) The outline is the whole shop unit inside its outer walls, including the area behind the machines; partition walls inside the shop are NOT part of the outline, list them as items of type "wall". (b) Follow the INNER face of thick walls; a wall thickness written as its own small dimension (like 270, 200, 100) is not a room wall. (c) Dimension chains: an overall dimension equals the sum of the smaller dimensions in the chain beside it (for example 13,165 = 8,050 + 270 + 4,845). Give each wall the chain segment(s) that measure exactly that wall; add segments when a wall spans several; check that opposite sides add up, so the outline closes. (d) An angled wall (for example a diagonal entrance) keeps its real heading (45, 135, 225, 315 or similar) and its own written length (for example 3,920 measured along the diagonal). (e) Text on CAD drawings is often rotated 90 degrees; read it anyway. Machine labels often look like "2단세탁기 건조기 W840*D1100*H2070": then w_mm=840, d_mm=1100.';
 /* PDF는 첫 쪽을 그림으로 바꿔요 (pdf.js). 흰 여백은 잘라서 도면을 크게 */
 var pdfjsP=null;
 function loadPdfJs(){ if(pdfjsP) return pdfjsP; var V='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
   pdfjsP=new Promise(function(ok,no){ var sc=document.createElement('script'); sc.src=V+'pdf.min.js'; sc.onload=function(){ var L=window.pdfjsLib; if(!L) return no(new Error('pdfjs')); L.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js'; ok(L); }; sc.onerror=no; document.head.appendChild(sc); }).catch(function(e){ pdfjsP=null; throw e; });
   return pdfjsP; }
 function isPdf(f){ return f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name||'')); }
+function pdfToCanvas(file,maxd){
+  return Promise.all([loadPdfJs(),file.arrayBuffer()]).then(function(r){ return r[0].getDocument({data:new Uint8Array(r[1])}).promise; }).then(function(doc){
+    return doc.getPage(1).then(function(pg){
+      var v1=pg.getViewport({scale:1}), sc=Math.min(8,maxd/Math.max(v1.width,v1.height)), vp=pg.getViewport({scale:sc});
+      var c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+      return pg.render({canvasContext:x,viewport:vp}).promise.then(function(){ c._pg=pg; c._sc=sc; return {cv:c,pages:doc.numPages}; });
+    });
+  });
+}
 function pdfToImage(file,maxd){
   return Promise.all([loadPdfJs(),file.arrayBuffer()]).then(function(r){ return r[0].getDocument({data:new Uint8Array(r[1])}).promise; }).then(function(doc){
     return doc.getPage(1).then(function(pg){
@@ -3066,6 +3076,81 @@ function pdfToImage(file,maxd){
         return new Promise(function(ok,no){ o.toBlob(function(b){ b?ok({blob:b,pages:doc.numPages}):no(new Error('img')); },'image/png'); });
       });
     });
+  });
+}
+/* 여러 번 읽기 (v151): 1차 도면 부분 찾기 → 2차 그 부분만 고화질로 잘라 방·장비 → 3차 장비 몰린 곳 더 크게 */
+var SK_LOC='This image is a whole sheet that contains a floor plan of a shop (it may also contain a title block, logos, legends, notes, tables or other drawings). Return JSON only: {"plan":[x1,y1,x2,y2]} = the pixel box (x right, y down) that tightly contains the shop floor plan itself: all its walls, the things inside and the dimension lines and numbers around it. Exclude the title block, logos, legends, notes and other drawings. If the whole image is the plan, return the whole image.';
+var SK_DET='This is a ZOOMED-IN part of a laundromat floor plan (CAD drawing or sketch). List every washer, dryer, stacked washer-dryer, sneaker machine, coin changer, coffee machine and folding table that is at least half visible. Read the text on or next to each one carefully (it is often rotated 90 degrees), for example "세탁기 TW3100", "건조기 MDG500", "2단세탁기 건조기 W840*D1100*H2070". '+
+'Return JSON only: {"items":[{"type":"washer"|"dryer"|"stack"|"sneaker"|"coin"|"coffee"|"folding","label":string,"box":[x1,y1,x2,y2],"front":"up"|"down"|"left"|"right"|null,"w_mm":number|null,"d_mm":number|null}]}. Pixels of THIS image, x right, y down. One entry per machine, even when they stand side by side touching each other; never list one twice. "front" is the side the machine door faces (toward the open floor). w_mm = written width (W), d_mm = written depth (D), else null.';
+var SK_MAX=1568, SK_MACH={washer:1,dryer:1,stack:1,sneaker:1,coin:1,coffee:1,folding:1};
+function blobToCanvas(file,maxd){
+  return new Promise(function(res,rej){ var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){ var sc=Math.min(1,maxd/Math.max(img.width,img.height)),c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*sc)); c.height=Math.max(1,Math.round(img.height*sc)); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res({cv:c,pages:1}); };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('img'))}; img.src=url; });
+}
+/* 잘라서 보내기: box는 고화질 그림 픽셀. 돌려주는 k = 보낸 그림 픽셀 / 고화질 픽셀 */
+function cropBlob(cv,box,maxd){
+  var x0=Math.max(0,Math.floor(box[0])),y0=Math.max(0,Math.floor(box[1])),x1=Math.min(cv.width,Math.ceil(box[2])),y1=Math.min(cv.height,Math.ceil(box[3])),w=Math.max(1,x1-x0),h=Math.max(1,y1-y0);
+  /* PDF는 원본에서 그 부분만 다시 그려서 더 선명하게 (최대 4배) */
+  var k=Math.min(cv._pg?4:1,maxd/Math.max(w,h)),o=document.createElement('canvas'); o.width=Math.max(1,Math.round(w*k)); o.height=Math.max(1,Math.round(h*k));
+  var ox=o.getContext('2d'); ox.fillStyle='#fff'; ox.fillRect(0,0,o.width,o.height);
+  var draw=(cv._pg&&k>1.05)?cv._pg.render({canvasContext:ox,viewport:cv._pg.getViewport({scale:cv._sc*k,offsetX:-x0*k,offsetY:-y0*k})}).promise.catch(function(){ ox.fillRect(0,0,o.width,o.height); ox.drawImage(cv,x0,y0,w,h,0,0,o.width,o.height); })
+    :Promise.resolve(ox.imageSmoothingQuality='high').then(function(){ ox.drawImage(cv,x0,y0,w,h,0,0,o.width,o.height); });
+  return draw.then(function(){ return new Promise(function(ok,no){ o.toBlob(function(b){ b?ok({blob:b,x0:x0,y0:y0,k:o.width/w,w:o.width,h:o.height}):no(new Error('img')); },'image/png'); }); });
+}
+function skBox(b){ if(!Array.isArray(b)||b.length!==4) return null; b=b.map(Number); if(b.some(function(v){return !isFinite(v)})) return null; return [Math.min(b[0],b[2]),Math.min(b[1],b[3]),Math.max(b[0],b[2]),Math.max(b[1],b[3])]; }
+/* 장비 상자들을 가까운 것끼리 묶기 (최대 3묶음, 2대 이상만) */
+function skClusters(items,gap){
+  var B=items.map(function(o){return skBox(o.box)}).filter(Boolean), G=[];
+  B.forEach(function(b){ var hit=G.filter(function(g){ return b[0]<g.b[2]+gap&&b[2]>g.b[0]-gap&&b[1]<g.b[3]+gap&&b[3]>g.b[1]-gap; });
+    var n={b:b.slice(),n:1}; hit.forEach(function(g){ n.b=[Math.min(n.b[0],g.b[0]),Math.min(n.b[1],g.b[1]),Math.max(n.b[2],g.b[2]),Math.max(n.b[3],g.b[3])]; n.n+=g.n; G.splice(G.indexOf(g),1); });
+    G.push(n); });
+  G.forEach(function(g){ g.b0=g.b; g.x0=g.b[0];g.y0=g.b[1];g.x1=g.b[2];g.y1=g.b[3]; });
+  return G.filter(function(g){return g.n>=2}).sort(function(a,b){return b.n-a.n}).slice(0,3);
+}
+function skRead(sample,f,say){
+  var pdf=isPdf(f), pages=1, cv;
+  say(pdf?'PDF를 고화질 그림으로 바꾸고 있어요…':'그림을 준비하고 있어요…');
+  return (pdf?pdfToCanvas(f,3200):blobToCanvas(f,4200)).catch(function(){ throw {code:pdf?'bad_pdf':'bad_img'}; }).then(function(r){
+    cv=r.cv; pages=r.pages; say('1/3 도면 부분을 찾고 있어요…');
+    return cropBlob(cv,[0,0,cv.width,cv.height],SK_MAX).then(function(ov){
+      return sample.json(SK_LOC,{images:ov.blob,modelTier:'complex'}).then(function(d){
+        var b=skBox(d&&d.plan); if(!b) return null;
+        var hb=[b[0]/ov.k,b[1]/ov.k,b[2]/ov.k,b[3]/ov.k], pw=(hb[2]-hb[0]), ph=(hb[3]-hb[1]);
+        if(pw<cv.width*0.15||ph<cv.height*0.15) return null;
+        if(pw*ph>cv.width*cv.height*0.9) return null;
+        var m=Math.max(pw,ph)*0.03; return [hb[0]-m,hb[1]-m,hb[2]+m,hb[3]+m];
+      }).catch(function(e){ if(e&&(e.code==='not_granted'||e.code==='declined'||e.code==='rate_limited')) throw e; return null; });
+    });
+  }).then(function(pb){
+    say('2/3 방 모양·치수·장비를 읽고 있어요… (30초~1분)');
+    return cropBlob(cv,pb||[0,0,cv.width,cv.height],SK_MAX).then(function(c2){
+      return sample.json(SK_PROMPT,{images:c2.blob,modelTier:'complex'}).then(function(d){ return {d:d,c2:c2}; });
+    });
+  }).then(function(r){
+    var d=r.d, c2=r.c2; if(!d||!Array.isArray(d.walls)) return {d:d,pages:pages,det:0};
+    var its=Array.isArray(d.items)?d.items:[], mach=its.filter(function(o){return SK_MACH[o&&o.type]&&skBox(o.box)});
+    var CL=skClusters(mach,Math.max(c2.w,c2.h)*0.04);
+    /* 고화질에서 1.3배 이상 크게 볼 수 있을 때만 */
+    CL=CL.filter(function(g){ var hw=(g.x1-g.x0)/c2.k, hh=(g.y1-g.y0)/c2.k; return Math.min(cv._pg?4:1,SK_MAX/(Math.max(hw,hh)*1.12))/c2.k>1.3; });
+    if(!CL.length) return {d:d,pages:pages,det:0};
+    var done=0;
+    return CL.reduce(function(pr,g,gi){ return pr.then(function(){
+      say('3/3 장비를 크게 읽고 있어요… ('+(gi+1)+'/'+CL.length+'곳)');
+      var pw=(g.x1-g.x0), ph=(g.y1-g.y0), m=Math.max(pw,ph)*0.06+8;
+      var hb=[(g.x0-m)/c2.k+c2.x0,(g.y0-m)/c2.k+c2.y0,(g.x1+m)/c2.k+c2.x0,(g.y1+m)/c2.k+c2.y0];
+      return cropBlob(cv,hb,SK_MAX).then(function(c3){
+        return sample.json(SK_DET,{images:c3.blob,modelTier:'complex'}).then(function(z){
+          var L=(z&&Array.isArray(z.items))?z.items:[]; if(!L.length) return;
+          /* 3차 픽셀 → 2차 픽셀 */
+          var conv=function(b){ return [((b[0]/c3.k+c3.x0)-c2.x0)*c2.k,((b[1]/c3.k+c3.y0)-c2.y0)*c2.k,((b[2]/c3.k+c3.x0)-c2.x0)*c2.k,((b[3]/c3.k+c3.y0)-c2.y0)*c2.k]; };
+          var pad=Math.max(pw,ph)*0.03, inG=function(b){ var cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2; return cx>=g.x0-pad&&cx<=g.x1+pad&&cy>=g.y0-pad&&cy<=g.y1+pad; };
+          var add=L.map(function(o){ var b=skBox(o&&o.box); if(!b||!SK_MACH[o.type]) return null; var o2=JSON.parse(JSON.stringify(o)); o2.box=conv(b); return o2; }).filter(function(o){return o&&inG(o.box)});
+          if(!add.length) return;
+          d.items=d.items.filter(function(o){ var b=skBox(o&&o.box); return !(o&&SK_MACH[o.type]&&b&&inG(b)); }).concat(add); done++;
+        });
+      }).catch(function(e){ if(e&&e.code==='rate_limited') throw e; });
+    }); },Promise.resolve()).then(function(){ return {d:d,pages:pages,det:done}; });
   });
 }
 function shrinkImage(file,maxd){
@@ -3101,7 +3186,7 @@ function applySketch(data){
     (localPage()?'<br>다 고친 뒤 위 「링크 보내기」로 직원용 주소에 넘겨서 「내 도면으로 가져와 고치기」를 누르면 함께 쓰는 도면 목록에 저장돼요.':'');
 }
 /* 읽은 항목 → 장비 목록에서 고르기: 적힌 모델명 > 적힌 kg > 크기가 가장 비슷한 것(기본 모델 우선) */
-var SK_FIX={folding:'빨래정리대',coin:'동전교환기 + 쓰레기통',coffee:'스타벅스 커피머신',table:'테이블 (원형)',chair:'의자',column:'기둥 (네모)',column_round:'기둥 (원형)',door:'문 (여닫이)',window:'창문 (파란선)',glass:'통유리 (매장 앞면)',toilet:'화장실',storage:'창고',staffroom:'직원실',base:'콘크리트 받침',blocked:'막힌 곳',sneaker:'운동화 세탁건조기'};
+var SK_FIX={folding:'빨래정리대',coin:'동전교환기 + 쓰레기통',coffee:'스타벅스 커피머신',table:'테이블 (원형)',chair:'의자',column:'기둥 (네모)',column_round:'기둥 (원형)',door:'문 (여닫이)',window:'창문 (파란선)',glass:'통유리 (매장 앞면)',toilet:'화장실',storage:'창고',staffroom:'직원실',base:'콘크리트 받침',blocked:'막힌 곳',wall:'벽',sneaker:'운동화 세탁건조기'};
 function skKey(t){return String(t||'').toUpperCase().replace(/\(.*?\)|[^A-Z0-9]/g,'')}
 function skCat(o,W,D){
   var t=String(o.type||''), lab=skKey(String(o.label||'').replace(/\d+(\.\d+)?\s*kg/ig,' '));
@@ -3139,11 +3224,10 @@ function recognizeSketch(f){
     msg.textContent='그림을 읽고 있어요… (20초~1분 걸려요)';
     return Promise.resolve(sample.limits?sample.limits():null).catch(function(){return null}).then(function(lim){
       if(lim&&!lim.images){msg.innerHTML='<span class="warn">이 화면에서는 그림을 보낼 수 없어요. "벽 직접 그리기"를 써 주세요.</span>';return}
-      var pdf=isPdf(f); if(pdf) msg.textContent='PDF를 그림으로 바꾸고 있어요…';
-      return (pdf?pdfToImage(f,1500):shrinkImage(f,1500).then(function(b){return {blob:b,pages:1}})).catch(function(){ throw {code:pdf?'bad_pdf':'bad_img'}; }).then(function(r){
-        msg.textContent='그림을 읽고 있어요… (20초~1분 걸려요)'+(r.pages>1?' · PDF '+r.pages+'쪽 중 첫 쪽만 읽어요':'');
-        return sample.json(SK_PROMPT,{images:r.blob,modelTier:'complex'}).then(function(d){ applySketch(d); if(r.pages>1) $('#skMsg').insertAdjacentHTML('beforeend','<br><span class="muted">PDF '+r.pages+'쪽 중 첫 쪽만 읽었어요. 다른 쪽이 도면이면 그 쪽만 따로 저장해서 올려 주세요.</span>'); });
-      });
+      var t0=Date.now(), say=function(t){ msg.textContent=t+' · '+Math.round((Date.now()-t0)/1000)+'초'; };
+      return skRead(sample,f,say).then(function(r){ applySketch(r.d);
+        if(r.det) $('#skMsg').insertAdjacentHTML('beforeend','<br><span class="muted">장비가 몰린 곳 '+r.det+'곳은 크게 확대해서 다시 읽었어요.</span>');
+        if(r.pages>1) $('#skMsg').insertAdjacentHTML('beforeend','<br><span class="muted">PDF '+r.pages+'쪽 중 첫 쪽만 읽었어요. 다른 쪽이 도면이면 그 쪽만 따로 저장해서 올려 주세요.</span>'); });
     });
   }).catch(function(err){
     var c=err&&err.code, t='그림을 읽지 못했어요. 숫자를 더 크게 적어서 다시 찍어 보거나, "벽 직접 그리기"를 써 주세요.';
