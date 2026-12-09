@@ -2059,7 +2059,13 @@ svg.addEventListener('pointerdown',function(e){
   else if(tool==='dim'){ drag.mode='dim'; var m0=magnet(w,e.pointerType); drag.a=m0?m0.p:snapPoint(w); drag.m0=m0; magFx=m0?[m0]:[]; toolPts=[drag.a]; render(); }
   else if(tool==='room'){
     var near=-1, nd=(mouse?14:24)/view.sc; toolPts.forEach(function(p,i){var d=Math.hypot(p.x-w.x,p.y-w.y);if(d<nd){nd=d;near=i}});
-    if(near>=0){drag.mode='rpt';drag.ri=near;} else if(!mouse) drag.mode='pan';
+    if(near>=0){drag.mode='rpt';drag.ri=near;}
+    else { /* 그리던 선(벽)을 눌러 끌면 그 선을 나란히 옮겨요 */
+      var sd=(mouse?10:20)/view.sc, si=-1, n=toolPts.length, last=n>2?n:n-1;
+      for(var k=0;k<last;k++){ var A=toolPts[k],B=toolPts[(k+1)%n],ex=B.x-A.x,ey=B.y-A.y,L2=ex*ex+ey*ey; if(L2<1) continue; var t=((w.x-A.x)*ex+(w.y-A.y)*ey)/L2; if(t<0.05||t>0.95) continue; var dd=Math.hypot(A.x+t*ex-w.x,A.y+t*ey-w.y); if(dd<sd){sd=dd;si=k;} }
+      if(si>=0){ drag.mode='rseg'; drag.si=si; drag.pts=toolPts.map(function(p){return {x:p.x,y:p.y}}); }
+      else if(!mouse) drag.mode='pan';
+    }
   }
   else if(tool){ if(!mouse) drag.mode='pan'; }
   else if(h&&h.t==='rot'){ drag.mode='rotb'; }
@@ -2112,7 +2118,7 @@ function movKey(h){
 function nearC(v,list,pt){var thr=(pt==='touch'?20:11)/view.sc,best=null;list.forEach(function(c){if(Math.abs(c-v)<thr&&(best===null||Math.abs(c-v)<Math.abs(best-v)))best=c});return best}
 function centerGuide(vert,c,a,b){var g={col:'#14924f',label:'가운데 ✓',lx:vert?c:(a.x+b.x)/2,ly:vert?(a.y+b.y)/2:c}; g[vert?'x':'y']=c; return g}
 function cancelDrag(){
-  if(drag){ if(drag.mode==='dim') toolPts=[]; boxR=null; guides=[]; magFx=[]; var undoIt=drag.moved&&drag.mode!=='pan'&&drag.mode!=='box'&&drag.mode!=='dim'&&drag.mode!=='rpt'; drag=null; if(undoIt){loadS(curSnap);renderWalls();updSel();renderEdit();} render(); }
+  if(drag){ if(drag.mode==='dim') toolPts=[]; if(drag.mode==='rseg'&&drag.pts) toolPts=drag.pts; boxR=null; guides=[]; magFx=[]; var undoIt=drag.moved&&drag.mode!=='pan'&&drag.mode!=='box'&&drag.mode!=='dim'&&drag.mode!=='rpt'&&drag.mode!=='rseg'; drag=null; if(undoIt){loadS(curSnap);renderWalls();updSel();renderEdit();} render(); }
 }
 svg.addEventListener('pointermove',function(e){
   if(tool==='dim'&&!drag&&e.pointerType==='mouse'){var hm=magnet(toWorld(e),'mouse'); if(hm||magFx.length){magFx=hm?[hm]:[];render()} return}
@@ -2178,6 +2184,14 @@ svg.addEventListener('pointermove',function(e){
     if(drag.a){magFx=drag.m0?[drag.m0]:[]; var en=dimEnd(drag.a,w,e.pointerType); if(drag.m0){guides=[];toolPts=[drag.a,en]} else toolPts=alignNew(drag.a,en,'new'); render();}
   } else if(drag.mode==='rpt'){
     guides=[]; toolPts[drag.ri]=snapVert(w,toolPts,drag.ri); render();
+  } else if(drag.mode==='rseg'){
+    var RP=drag.pts, rn=RP.length, ia=drag.si, ib=(ia+1)%rn, RA=RP[ia], RB=RP[ib], rdx=RB.x-RA.x, rdy=RB.y-RA.y, RL=Math.hypot(rdx,rdy)||1, rnx=-rdy/RL, rny=rdx/RL;
+    var rd=(w.x-drag.w0.x)*rnx+(w.y-drag.w0.y)*rny, rst=gridStep(); guides=[];
+    if(Math.abs(rdy)<1){ var ny=RD((RA.y+rny*rd)/rst)*rst; rd=(ny-RA.y)/rny; guides.push({y:ny}); }
+    else if(Math.abs(rdx)<1){ var nx=RD((RA.x+rnx*rd)/rst)*rst; rd=(nx-RA.x)/rnx; guides.push({x:nx}); }
+    else rd=RD(rd/100)*100;
+    toolPts=RP.map(function(p){return {x:p.x,y:p.y}});
+    toolPts[ia]={x:RD(RA.x+rnx*rd),y:RD(RA.y+rny*rd)}; toolPts[ib]={x:RD(RB.x+rnx*rd),y:RD(RB.y+rny*rd)}; render();
   } else if(drag.mode==='vert'){
     guides=[]; var VP=drag.pts.map(function(p){return {x:p.x,y:p.y}}); VP[drag.vi]=snapVert(w,drag.pts,drag.vi);
     if(polyOk(VP)){ setRoomFromPoly(VP); reattach(drag.att,VP); sel={t:'c',id:drag.vi}; render(); }
@@ -2210,7 +2224,7 @@ function endPtr(e){
     else if(d.mode==='group'||d.mode==='size'||d.mode==='dmove'||d.mode==='dend'||d.mode==='dpos'){ commit(); render(); renderEdit(); updSel(); }
     else if(d.mode==='wall'||d.mode==='vert'){ commit(); renderWalls(); render(); updSel(); }
     else if(d.mode==='box'){ boxR=null; select(sel); }
-    else if(d.mode==='rpt'){ render(); }
+    else if(d.mode==='rpt'||d.mode==='rseg'){ guides=[]; render(); }
     return;
   }
   if(d.forced) return;
@@ -2258,7 +2272,7 @@ function toolTap(w){
     if(rp){var ddx=q.x-rp.x,ddy=q.y-rp.y,lim=Math.max(st,30/view.sc);if(Math.abs(ddx)<=Math.min(Math.abs(ddy)*0.3,lim))q.x=rp.x;else if(Math.abs(ddy)<=Math.min(Math.abs(ddx)*0.3,lim))q.y=rp.y;}
     if(toolPts.length>=2){var f0=toolPts[0],th=Math.min(22/view.sc,st*0.99);if(Math.abs(q.x-f0.x)<th)q.x=f0.x;if(Math.abs(q.y-f0.y)<th)q.y=f0.y;}
     if(rp&&q.x===rp.x&&q.y===rp.y) return;
-    toolPts.push(q); setHint('모서리 '+toolPts.length+'개 · 찍은 점은 끌어서 옮길 수 있어요'); $('#hintDone').hidden=toolPts.length<3; $('#hintBack').hidden=false; refreshButtons(); render();
+    toolPts.push(q); setHint('모서리 '+toolPts.length+'개 · 점이나 선을 끌어서 옮길 수 있어요'); $('#hintDone').hidden=toolPts.length<3; $('#hintBack').hidden=false; refreshButtons(); render();
   } else if(tool==='pipe'){
     toolPts.push(snapPoint(w)); setHint('배관선: 꺾이는 곳을 계속 누르고, 다 됐으면 "끝내기"'); $('#hintDone').hidden=toolPts.length<2; refreshButtons(); render();
   }
