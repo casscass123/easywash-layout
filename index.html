@@ -355,7 +355,7 @@ body.viewOnly #goHome{display:none}
 /* ---------- 견적서 화면 ---------- */
 #quote{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;word-break:keep-all}
 #quote[hidden]{display:none}
-#toast{z-index:6000!important}#cfm,#dlDlg{z-index:5500!important}
+#toast{z-index:6000!important}#cfm,#dlDlg{z-index:5500!important}#admDlg:not([hidden])~#cfm{z-index:6000!important}
 #quote input,#quote textarea,#quote select{font:inherit;font-size:15px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line-2);border-radius:9px;background:#fff;color:var(--fg);min-width:0}
 #quote textarea{resize:vertical;line-height:1.45}
 #quote label{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
