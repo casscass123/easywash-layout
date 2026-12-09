@@ -241,6 +241,7 @@ header.top #projName{font-size:16.5px;font-weight:800}
 .item{gap:12px;border-radius:14px;padding:9px 10px 9px 9px}
 .item .handle{width:56px;height:56px;flex:0 0 56px;border:0;border-radius:13px;background:var(--sw,#eef2f5)}
 .item .handle:active{cursor:grabbing}
+.item .ordGrip{flex:0 0 34px;width:34px;height:44px;display:grid;place-items:center;margin-left:2px;border-radius:9px;color:#6b7a86;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.item .ordGrip svg{width:20px;height:20px;fill:currentColor;pointer-events:none}.item .ordGrip:hover{background:#eef2f5;color:#1f6fb2}.item.ordOn{box-shadow:0 6px 18px rgba(20,40,60,.22);background:#f4f9ff;position:relative;z-index:2}.item.ordOn .ordGrip{cursor:grabbing;color:#1f6fb2}
 .item .handle svg{width:46px;height:46px;pointer-events:none}
 .item .t1{font-size:14px;font-weight:700}.item .t2{font-size:11.8px}.item button.primary{padding:0 12px}
 .item button.primary{min-height:42px;border-radius:11px;font-weight:700}
@@ -735,9 +736,9 @@ header.top .brand .ic{display:inline-block}
         <p class="lead" id="eqLead">아래 목록에서 <b>넣기</b>를 누르면 도면에 놓여요. 두 번째부터는 옆에 붙어요.</p>
         <details class="setBox"><summary>간격 설정 <small id="setSum"></small></summary>
         <div class="clrbox">
-          <div class="clrRow"><b>장비 사이 틈</b><div class="chips clrChips" id="clrChips"><button type="button" class="chip" data-gap="20">20</button><button type="button" class="chip" data-gap="30">30</button></div><input id="clrIn" inputmode="numeric" autocomplete="off" placeholder="직접" aria-label="장비 사이 틈 직접 입력 (mm)"><span class="mm">mm</span></div>
-          <p class="clrNote">최소 20mm · 장비를 놓을 때 벽·옆 장비와 이만큼 띄워요</p>
-          <div class="clrRow setSw"><button type="button" id="tClr" class="swb" aria-pressed="false"><span>틈 표시</span><i class="sw" aria-hidden="true"></i></button><select id="tClrV" hidden title="기계 사이 틈을 한 번에 바꿔요 (놓은 기계도 다시 맞춰요)"><option value="20">틈 20mm</option><option value="30">틈 30mm</option><option value="40">틈 40mm</option><option value="50">틈 50mm</option><option value="custom">직접 입력…</option></select>
+          <div class="clrRow"><b>장비 사이 틈</b><div class="chips clrChips" id="clrChips"><button type="button" class="chip" data-gap="15">15</button><button type="button" class="chip" data-gap="20">20</button><button type="button" class="chip" data-gap="30">30</button></div><input id="clrIn" inputmode="numeric" autocomplete="off" placeholder="직접" aria-label="장비 사이 틈 직접 입력 (mm)"><span class="mm">mm</span></div>
+          <p class="clrNote">최소 15mm · 장비를 놓을 때 벽·옆 장비와 이만큼 띄워요</p>
+          <div class="clrRow setSw"><button type="button" id="tClr" class="swb" aria-pressed="false"><span>틈 표시</span><i class="sw" aria-hidden="true"></i></button><select id="tClrV" hidden title="기계 사이 틈을 한 번에 바꿔요 (놓은 기계도 다시 맞춰요)"><option value="15">틈 15mm</option><option value="20">틈 20mm</option><option value="30">틈 30mm</option><option value="40">틈 40mm</option><option value="50">틈 50mm</option><option value="custom">직접 입력…</option></select>
           <button type="button" id="tSnap" class="swb sw-on" aria-pressed="true" title="켜면 벽·옆 장비에 붙고 틈·줄을 맞춰 줘요. 끄면 놓은 자리에 그대로 놓여요 (컴퓨터는 Alt 키를 누르고 끌면 잠깐 꺼져요)"><span>정렬 자석</span><i class="sw" aria-hidden="true"></i></button></div>
           <div class="clrRow setSw"><button type="button" id="tClrStd" class="swb" aria-pressed="false" title="켜면 기준 틈(예: 20)도 장비 가로 치수 사이에 작게 보여요"><span>기준 틈도 작게</span><i class="sw" aria-hidden="true"></i></button></div>
           <p class="clrNote">틈 표시: 위 기준과 <b>다른</b> 틈만 도면에 숫자로 보여요. 「기준 틈도 작게」를 켜면 기준 틈도 가로 치수 사이에 작게 보여요</p>
@@ -951,7 +952,7 @@ var COARSE=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)
 
 function ser(){return JSON.stringify(S)}
 function loadS(str){S=JSON.parse(str); fixState(); }
-function fixState(){if(S.meta&&!S.meta.clrV2){S.meta.clrMark=false;S.meta.clrV2=1} if(S.meta&&!(S.meta.clr>=20)) S.meta.clr=20; var d=defaultState(); for(var k in d){ if(S[k]==null) S[k]=d[k]; } for(var m in d.meta){ if(S.meta[m]==null) S.meta[m]=d.meta[m]; } if(!S.items) S.items=[]; if(!S.dims) S.dims=[]; if(!S.pipes) S.pipes=[]; if(!S.hid) S.hid={}; if(!S.dpos) S.dpos={}; S.items.forEach(fixItem); }
+function fixState(){if(S.meta&&!S.meta.clrV2){S.meta.clrMark=false;S.meta.clrV2=1} if(S.meta&&!(S.meta.clr>=15)) S.meta.clr=20; var d=defaultState(); for(var k in d){ if(S[k]==null) S[k]=d[k]; } for(var m in d.meta){ if(S.meta[m]==null) S.meta[m]=d.meta[m]; } if(!S.items) S.items=[]; if(!S.dims) S.dims=[]; if(!S.pipes) S.pipes=[]; if(!S.hid) S.hid={}; if(!S.dpos) S.dpos={}; S.items.forEach(fixItem); }
 function commit(){
   followDims(); var s=ser(); if(s===curSnap) return;
   undoSt.push(curSnap); if(undoSt.length>80) undoSt.shift(); redoSt=[]; curSnap=s; autosave(); refreshButtons();
@@ -1436,6 +1437,8 @@ function clrMarks(k,G,ui){
       var ex=d.x>0?q.r:q.l, ey=d.y>0?q.b:q.t, cx=(q.l+q.r)/2, t=fmt(gp);
       var wx=d.x?ex+d.x*gp:cx, wy=d.y?ey+d.y*gp:ey, key=(d.x?'x'+Math.round(wx):'y'+Math.round(wy))+'|'+Math.round(gp)+'|'+d.x+d.y; if(seenW[key]) return; seenW[key]=1;
       var hk='cw:'+it.id+':'+d.x+'_'+d.y;
+      /* 벽 틈이 기준과 같아도 「기준 틈도 작게」를 켜면 작게 보이고 눌러서 고칠 수 있어요 (예: 장비 사이 20, 벽 15) */
+      if(Math.abs(gp-c)<1){ if(S.meta.clrStd===true&&!isBase(it)) o+=d.x?stdMark(hk,(ex+wx)/2,q.t-50*k-fs*1.6,t):stdMark(hk,cx+fs*1.2,(ey+wy)/2-fs*0.5,t); return; }
       if(d.x){ var mx2=(ex+wx)/2; o+=mark(hk,mx2,q.t-50*k,mx2,q.t+60*k,mx2,q.t-50*k-fs*0.75,t); }
       else o+=mark(hk,cx,ey,cx,wy+d.y*130*k,cx,wy+d.y*(170*k+fs*0.5),t);
     });
@@ -1812,7 +1815,7 @@ function measureDir(it,dir,G){
   });
   return {wb:wb,ib:ib,ibM:ibM,ibO:ibO};
 }
-var CLR_MIN=20;
+var CLR_MIN=15;
 /* 틈(기본 20mm)은 세탁기·건조기 같은 기계에만. 동전교환기·의자·콘크리트 받침·공간은 바로 붙어요 */
 function needGap(it){return !!it&&(it.k==='eq'||it.k==='fx')&&!isMdoor(it)&&!isBase(it)&&isMachine(it)}
 function slackDir(it,d,G){var m=measureDir(it,d,G), g=needGap(it)?clrMm():0; return Math.min(m.wb-g,m.ibM-g,m.ibO)}
@@ -2492,6 +2495,13 @@ function askStore(then){
   var ok=function(){ var v=$('#asIn').value.trim(); if(!v){toast('매장 이름을 적어 주세요');$('#asIn').focus();return} S.meta.store=v; S.meta.date=$('#asDate').value.trim(); if(!S.name){S.name=v;$('#projName').value=v} $('#mStore').value=v; $('#mDate').value=S.meta.date; commit(); bx.hidden=true; then(); };
   $('#asOk').onclick=ok; $('#asIn').onkeydown=$('#asDate').onkeydown=function(e){if(e.key==='Enter')ok()}; $('#asNo').onclick=function(){bx.hidden=true};
 }
+/* 장비 목록 순서: 관리자가 끌어서 바꾸면 파이어베이스 settings/eqOrder에 저장 → 모든 사람 화면에 바로 반영 (2026-12-09)
+   로그인 안 한 사람은 이 기기에 마지막으로 받은 순서(없으면 기본 순서) */
+var EQORD=lsGet('ewl.eqOrder',[])||[], ordDrag=null;
+function ordKey(c){return [c.cat,c.model,c.title,c.w,c.d].join('|')}
+function ordSort(L){ if(!EQORD.length) return L; var rk={}; EQORD.forEach(function(k,i){rk[k]=i}); return L.map(function(c,i){var r=rk[ordKey(c)];return {c:c,r:r==null?1e6+i:r}}).sort(function(a,b){return a.r-b.r}).map(function(o){return o.c}); }
+function canOrd(){return isAdminU()&&CL.status==='approved'&&!!CL.db}
+function ordWatch(){ CL.un.push(CL.db.collection('settings').doc('eqOrder').onSnapshot(function(d){ var o=d.exists&&d.data().order; EQORD=Array.isArray(o)?o:[]; lsSet('ewl.eqOrder',EQORD); if(!ordDrag) renderList(); },function(e){console.warn(e)})); }
 function allCatalog(){return CATALOG.concat(customList.map(function(c){var o=JSON.parse(JSON.stringify(c));o.cat='내 장비';o.src='내가 만듦';return o}))}
 function norm(s){return String(s).toLowerCase().replace(/[^0-9a-z가-힣]/g,'')}
 function kwOf(c){return norm([c.cat,c.title,c.model,c.kg,c.kg?c.kg+'kg':'',c.w+'x'+c.d,c.fuel,c.elec,c.cat==='세탁기'?'washer 워셔':'',c.cat==='건조기'?'dryer 드라이어':'',c.title.indexOf('커피')>=0?'coffee 스타벅스 starbucks':''].join(' '))}
@@ -2540,17 +2550,18 @@ function renderList(){
     if(!q.length&&catSel!=='전체'&&grpOf(c)!==catSel) return false;
     var kw=kwOf(c); return q.every(function(t){return kw.indexOf(t)>=0});
   });
+  L=ordSort(L);
   if(!q.length){ var seen={}; L=L.filter(function(c){ if(c.k!=='eq') return true; var key=[c.cat,c.w,c.d,c.h,c.kg].join('|'); if(seen[key]) return false; seen[key]=1; return true; }); }
   var hasStd=L.some(function(c){return c.std}), moreN=0;
   if(!q.length&&hasStd){ var main=L.filter(function(c){return c.std||c.k!=='eq'}), rest=L.filter(function(c){return !c.std&&c.k==='eq'}); moreN=rest.length; L=main.concat(rest); var cut=main.length; }
-  window.__list=L;
+  window.__list=L; var ordOk=canOrd()&&!q.length;
   $('#eqList').innerHTML=L.length?L.map(function(c,i){ var pre=(moreN&&i===cut)?'<button type="button" class="moreBtn" data-more aria-expanded="'+(!!eqMore)+'">'+(eqMore?'다른 모델 접기':'다른 모델 '+moreN+'개 더 보기')+'</button>':''; var hideIt=moreN&&i>=cut&&!eqMore;
     var size=c.k==='text'?'':'W'+c.w+' × D'+c.d+(c.h?' × H'+c.h:'');
     var sub=[size,c.kg?(/[0-9]$/.test(String(c.kg))&&c.cat!=='2단 세탁건조기'?c.kg+'kg':c.kg):'',c.elec,c.fuel].filter(Boolean).join(' · ');
     var name=easyName(c);
     var sw=(c.k==='eq'||c.k==='fx')?tintOf(c):c.k==='blk'?'#d3d8dd':c.k==='win'?'#d6ecfa':'#ffffff';
     return pre+'<div class="item'+(c.std?' std':'')+'"'+(hideIt?' hidden':'')+' data-i="'+i+'"><span class="handle" title="끌어서 놓기" style="--sw:'+sw+'">'+iconOf(c)+'</span><div class="txt"><div class="t1">'+esc(name)+(c.src==='내가 만듦'?'<span class="tag">'+esc(c.src)+'</span>':'')+'</div><div class="t2">'+esc((c.model&&c.k==='eq'?c.model.replace(/\s*\(도면값\)/,'')+' · ':'')+sub)+'</div></div>'+
-      (c.zone?'<label class="dwSel" title="넣을 때 문 폭">문 폭<select data-dw="'+i+'">'+[600,700,800,900].map(function(v){return '<option value="'+v+'"'+(v===(c.doorW||800)?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>':'')+(c.src==='내가 만듦'?'<button type="button" class="small danger" data-delc="'+i+'">목록에서 지우기</button>':'')+'<button type="button" class="small addBtn" data-add="'+i+'">넣기</button></div>';
+      (c.zone?'<label class="dwSel" title="넣을 때 문 폭">문 폭<select data-dw="'+i+'">'+[600,700,800,900].map(function(v){return '<option value="'+v+'"'+(v===(c.doorW||800)?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>':'')+(c.src==='내가 만듦'?'<button type="button" class="small danger" data-delc="'+i+'">목록에서 지우기</button>':'')+'<button type="button" class="small addBtn" data-add="'+i+'">넣기</button>'+(ordOk?'<span class="ordGrip" data-k="'+esc(ordKey(c))+'" title="위아래로 끌어서 순서 바꾸기 (관리자)" aria-label="순서 바꾸기">'+'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></span>':'')+'</div>';
   }).join(''):'<p class="muted">찾는 이름이 없어요. 아래 "직접 만들기"에서 크기를 넣어 추가하세요.</p>';
 }
 $('#catChips').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(!b)return;catSel=b.getAttribute('data-cat');renderCatChips();renderList()});
@@ -2562,10 +2573,27 @@ $('#eqList').addEventListener('click',function(e){
   if(b.hasAttribute('data-add')){ var na=addFromCatalog(window.__list[+b.getAttribute('data-add')]); toast(lastBase?'세탁기 줄 밑에 콘크리트 받침을 깔았어요. 높이는 「수정」의 H에서 바꿔요':lastBeside?(S.items.filter(isMachine).length>1?'옆 장비에 '+clrMm()+'mm 띄워 붙였어요':'안쪽 벽 구석에 놓았어요. 다음 장비는 옆에 붙어요'):'도면에 넣었어요. 끌어서 옮기세요',3000); }
   if(b.hasAttribute('data-delc')){ var c=window.__list[+b.getAttribute('data-delc')]; askConfirm('"'+(c.model||c.title||'이 장비')+'" 를 내 목록에서 지울까요?','','⚠ 이 장비가 "내 장비" 목록에서 완전히 사라지고 되돌릴 수 없어요. (이미 도면에 놓은 장비는 그대로예요)','목록에서 지우기',function(){customList=customList.filter(function(x){return x.id!==c.id}); lsSet('ewl.custom',customList); renderCatChips(); renderList();}); return; }
 });
+/* 관리자: 손잡이(⠿)를 위아래로 끌어 순서 바꾸기 (마우스·터치) */
+function scrollParent(el){ while(el&&el!==document.body){ var st=getComputedStyle(el); if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight) return el; el=el.parentElement; } return null; }
+$('#eqList').addEventListener('pointerdown',function(e){ var g=e.target.closest('.ordGrip'); if(!g||!canOrd()) return; e.preventDefault(); e.stopPropagation();
+  var row=g.closest('.item'); try{g.setPointerCapture(e.pointerId)}catch(_){} ordDrag={row:row,g:g,pid:e.pointerId,sp:scrollParent(row),y0:e.clientY,moved:false}; row.classList.add('ordOn'); });
+function ordMove(y){ var d=ordDrag, rows=[].slice.call($('#eqList').querySelectorAll('.item:not([hidden])')).filter(function(r){return r!==d.row}), before=null;
+  for(var i=0;i<rows.length;i++){ var b=rows[i].getBoundingClientRect(); if(y<b.top+b.height/2){ before=rows[i]; break; } }
+  if(before){ if(d.row.nextElementSibling!==before) before.parentNode.insertBefore(d.row,before); } else if(rows.length){ var last=rows[rows.length-1]; if(last.nextElementSibling!==d.row) last.parentNode.insertBefore(d.row,last.nextElementSibling); } }
+$('#eqList').addEventListener('pointermove',function(e){ var d=ordDrag; if(!d||e.pointerId!==d.pid) return; e.preventDefault(); if(Math.abs(e.clientY-d.y0)>3) d.moved=true; if(d.moved) ordMove(e.clientY);
+  if(d.sp){ var r=d.sp.getBoundingClientRect(); if(e.clientY<r.top+40) d.sp.scrollTop-=12; else if(e.clientY>r.bottom-40) d.sp.scrollTop+=12; } });
+function ordEnd(e){ var d=ordDrag; if(!d||(e&&e.pointerId!==d.pid)) return; ordDrag=null; d.row.classList.remove('ordOn'); if(!d.moved) { renderList(); return; }
+  var vis=[].slice.call($('#eqList').querySelectorAll('.item .ordGrip')).map(function(g){return g.getAttribute('data-k')}), seen={}; vis.forEach(function(k){seen[k]=1});
+  var all=ordSort(allCatalog()).map(ordKey), rest=all.filter(function(k){return !seen[k]});
+  /* 보이는 목록 순서를 그대로, 보이지 않는 것(다른 분류)은 원래 자리 순서 유지 */
+  var out=[], vi=0; all.forEach(function(k){ if(seen[k]){ if(vi<vis.length) out.push(vis[vi++]); } else out.push(k); }); while(vi<vis.length) out.push(vis[vi++]);
+  EQORD=out.filter(function(k,i){return out.indexOf(k)===i}); lsSet('ewl.eqOrder',EQORD); renderList();
+  CL.db.collection('settings').doc('eqOrder').set({order:EQORD,by:(CL.user&&CL.user.email)||'',at:Date.now()}).then(function(){toast('장비 순서를 저장했어요 · 모든 사람 화면에 바로 반영돼요')}).catch(function(){toast('순서를 저장하지 못했어요. 인터넷 연결을 확인해 주세요',4000)}); }
+$('#eqList').addEventListener('pointerup',ordEnd); $('#eqList').addEventListener('pointercancel',ordEnd);
 /* 목록에서 도면으로 끌어서 놓기 */
 var ghost=$('#ghost'), ld=null;
 $('#eqList').addEventListener('pointerdown',function(e){
-  var row=e.target.closest('.item'); if(!row||e.target.closest('button,select,label')) return;
+  var row=e.target.closest('.item'); if(!row||e.target.closest('button,select,label,.ordGrip')) return;
   var onHandle=!!e.target.closest('.handle'); if(!(onHandle||e.pointerType==='mouse')) return;
   ld={row:row,i:+row.getAttribute('data-i'),sx:e.clientX,sy:e.clientY,on:false,pid:e.pointerId};
   if(onHandle){ try{e.target.setPointerCapture(e.pointerId)}catch(_){} }
@@ -2910,7 +2938,7 @@ $('#bkOn').addEventListener('change',function(){S.meta.backOn=this.checked;commi
 $('#bkIn').addEventListener('change',function(){var v=Math.round(parseFloat(this.value)); if(!(v>=0)){syncClrPic();return} S.meta.back=Math.min(2000,v); S.meta.backOn=true; commit(); syncClrPic(); toast('기계 뒤 공간 '+S.meta.back+'mm'); relayout()});
 $('#clrChips').addEventListener('click',function(e){var b=e.target.closest('[data-gap]');if(!b)return;S.meta.clr=+b.getAttribute('data-gap');commit();syncClrPic();render();toast('장비를 벽·옆 장비와 '+S.meta.clr+'mm 띄워 놓아요');relayout()});
 function syncClrPic(){setSum();var c=clrMm(), g=Math.min(30,c)*0.8;
-  $$('#clrChips [data-gap]').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-gap')===c?'true':'false')}); var cu=c!==20&&c!==30; $('#clrIn').value=cu?c:''; $('#clrIn').classList.toggle('on',cu); var tl=$('#tClr span'); if(tl) tl.textContent='틈 표시'; var tv=$('#tClrV'); if(tv){ var has=[].some.call(tv.options,function(o){return o.value===String(c)}); if(!has){ var op=document.createElement('option'); op.value=String(c); op.textContent='틈 '+c+'mm'; tv.insertBefore(op,tv.lastElementChild); } tv.value=String(c); } $('#bkOn').checked=S.meta.backOn!==false; $('#bkIn').value=+S.meta.back||600; $('#bkIn').disabled=S.meta.backOn===false;
+  $$('#clrChips [data-gap]').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-gap')===c?'true':'false')}); var cu=c!==15&&c!==20&&c!==30; $('#clrIn').value=cu?c:''; $('#clrIn').classList.toggle('on',cu); var tl=$('#tClr span'); if(tl) tl.textContent='틈 표시'; var tv=$('#tClrV'); if(tv){ var has=[].some.call(tv.options,function(o){return o.value===String(c)}); if(!has){ var op=document.createElement('option'); op.value=String(c); op.textContent='틈 '+c+'mm'; tv.insertBefore(op,tv.lastElementChild); } tv.value=String(c); } $('#bkOn').checked=S.meta.backOn!==false; $('#bkIn').value=+S.meta.back||600; $('#bkIn').disabled=S.meta.backOn===false;
 }
 
 $('#showGaps').addEventListener('change',function(){S.meta.autoGap=this.checked;commit();render()});
@@ -3288,7 +3316,7 @@ function onUser(u){
 function cloudStart(){
   CL.un.push(CL.db.collection('drawings').orderBy('updatedAt','desc').limit(300).onSnapshot(function(q){ CL.list=q.docs.map(function(d){var v=d.data();v.id=d.id;return v}); lockUi(); if(!CL.listed){ CL.listed=true; watchDoc(true); cloudMigrate(); } renderProjects(); },function(e){console.warn(e)}));
   if(isAdminU()) CL.un.push(CL.db.collection('users').where('status','==','pending').onSnapshot(function(q){ CL.pending=q.docs.map(function(d){var v=d.data();v.uid=d.id;return v}); cloudUi(); renderProjects(); },function(e){console.warn(e)}));
-  qWatch();
+  qWatch(); ordWatch(); renderList();
 }
 /* 로그인·승인되면 이 기기에만 있던 도면을 모두 함께 쓰는 목록으로 자동으로 옮겨요 (단추 없음) */
 function cloudMigrate(){
