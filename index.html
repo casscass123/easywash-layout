@@ -412,7 +412,7 @@ body.viewOnly #goHome{display:none}
 .admAct{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .admAct button{min-height:38px;font-size:14px}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:2px;white-space:nowrap}
-.pill.ok{background:#e4f4ea;color:#17683a}.pill.wait{background:#fff1d9;color:#8a5600}.pill.no{background:#f9e3e1;color:#a2291f}.pill.boss{background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:#e4f4ea;color:#17683a}.pill.wait{background:#fff1d9;color:#8a5600}.pill.no{background:#f9e3e1;color:#a2291f}.pill.boss{background:var(--accent-soft);color:var(--accent)}.pill.ok.pt{background:#efe7fb;color:#5b2d9e}
 .admEmpty{padding:28px 0;text-align:center;color:var(--muted)}
 .admNote{margin:12px 0 0;font-size:13px;color:var(--muted)}
 @media (max-width:640px){.admRow{grid-template-columns:minmax(0,1fr)}.admAct{justify-content:flex-start}.admCard{padding:18px 16px 12px}}
@@ -3511,7 +3511,10 @@ $('#btnList').addEventListener('click',openPjDlg);
    users/{uid}: 이름·이메일·status(pending/approved/rejected). 관리자(FB_ADMIN)가 승인해요. */
 var FB_CFG={apiKey:"AIzaSyCI9ta5GMTskIPLnjOJ1qXxSQvC3d9QqHc",authDomain:"easywash-layout.firebaseapp.com",projectId:"easywash-layout",storageBucket:"easywash-layout.firebasestorage.app",messagingSenderId:"1069954902754",appId:"1:1069954902754:web:3aeecf3cbf9e4af9714cbb"};
 var FB_ADMIN='cass9481@naver.com'; var FB_ADMIN_UIDS=[]; /* 추가 관리자 (계정 번호). 넣을 때는 보안규칙 isAdmin()에도 똑같이 넣어야 해요 */
-var CL={user:null,status:'',db:null,list:[],pending:[],un:[],unDoc:null,saveT:null,dirty:false,lastSaved:0,lastApplied:0,hb:null,p:null};
+var CL={role:'',user:null,status:'',db:null,list:[],pending:[],un:[],unDoc:null,saveT:null,dirty:false,lastSaved:0,lastApplied:0,hb:null,p:null};
+/* 등급 (2026-12-09): 본사(hq)와 협력사(partner). 협력사는 자기 회사 도면만 보고, 견적서·회사 정보·단가는 못 봐요. 보안 규칙에서도 막아요 */
+function isPartnerU(){return CL.role==='partner'&&!isAdminU()}
+function myGrp(){return isPartnerU()?'partner':'hq'}
 function cloudHost(){return /github\.io$/.test(location.hostname)||location.hostname==='localhost'}
 function cloudReady(){return !!(CL.user&&CL.status==='approved'&&CL.db&&!viewOnly)}
 /* 로그인·승인한 사람만 도면·견적서를 써요 (2026-12-09). 링크로 받은 도면 보기는 누구나 */
@@ -3547,20 +3550,23 @@ function loadFB(){ if(CL.p) return CL.p; var base='https://www.gstatic.com/fireb
   return CL.p; }
 function cloudStop(){ prStop(); CL.un.forEach(function(f){try{f()}catch(e){}}); CL.un=[]; if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null; CL.list=[]; CL.listed=false; CL.pending=[]; qReset(); }
 function onUser(u){
-  cloudStop(); CL.user=u; CL.status=''; CL.realName=''; CL.profile=false; CL.editName=false; if(!u){lockUi();cloudUi();renderProjects();return}
+  cloudStop(); CL.user=u; CL.status=''; CL.role=''; CL.realName=''; CL.profile=false; CL.editName=false; if(!u){lockUi();cloudUi();renderProjects();return}
   var ref=CL.db.collection('users').doc(u.uid), adm=isAdminU(), first=true;
   CL.un.push(ref.onSnapshot(function(d){
     if(!d.exists){ ref.set({name:meOf().name,email:u.email||'',status:adm?'approved':'pending',at:Date.now()}).catch(function(){}); if(!adm){CL.status='pending';cloudUi();renderProjects();return} }
     if(d.exists){ CL.realName=d.data().realName||''; CL.profile=true; }
-    var st=adm?'approved':(d.exists?d.data().status:'pending'), was=CL.status; CL.status=st;
+    var st=adm?'approved':(d.exists?d.data().status:'pending'), was=CL.status, rl=adm?'hq':(d.exists&&d.data().role==='partner'?'partner':'hq');
+    if(was==='approved'&&CL.role&&CL.role!==rl){ toast('등급이 바뀌어서 다시 불러와요',2500); setTimeout(function(){location.reload()},1500); return; }
+    CL.role=rl; CL.status=st;
     if(st==='approved'&&was!=='approved'){ cloudStart(); if(!first&&!adm) toast('승인됐어요! 이제 함께 쓰는 도면 목록을 볼 수 있어요',5000); }
     first=false; cloudUi(); renderProjects();
   },function(){ CL.status='error'; cloudUi(); }));
 }
 function cloudStart(){
-  CL.un.push(CL.db.collection('drawings').orderBy('updatedAt','desc').limit(300).onSnapshot(function(q){ CL.list=q.docs.map(function(d){var v=d.data();v.id=d.id;return v}); lockUi(); if(!CL.listed){ CL.listed=true; watchDoc(true); cloudMigrate(); } renderProjects(); },function(e){console.warn(e)}));
+  var dq=isPartnerU()?CL.db.collection('drawings').where('grp','==','partner'):CL.db.collection('drawings').orderBy('updatedAt','desc').limit(300);
+  CL.un.push(dq.onSnapshot(function(q){ var g=myGrp(); CL.list=q.docs.map(function(d){var v=d.data();v.id=d.id;return v}).filter(function(v){return (v.grp||'hq')===g}).sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0)}); lockUi(); if(!CL.listed){ CL.listed=true; watchDoc(true); cloudMigrate(); } renderProjects(); },function(e){console.warn(e)}));
   if(isAdminU()) CL.un.push(CL.db.collection('users').where('status','==','pending').onSnapshot(function(q){ CL.pending=q.docs.map(function(d){var v=d.data();v.uid=d.id;return v}); cloudUi(); renderProjects(); },function(e){console.warn(e)}));
-  qWatch(); ordWatch(); renderList();
+  if(!isPartnerU()) qWatch(); ordWatch(); renderList();
 }
 /* 로그인·승인되면 이 기기에만 있던 도면을 모두 함께 쓰는 목록으로 자동으로 옮겨요 (단추 없음) */
 function cloudMigrate(){
@@ -3570,7 +3576,7 @@ function cloudMigrate(){
     if(k===curId){ cloudAdopt(); return; }
     var d=p[k], ref=CL.db.collection('drawings').doc(), t=d.updated||Date.now(), b=CL.db.batch();
     b.set(CL.db.collection('drawData').doc(ref.id),{data:JSON.stringify(d.data),at:t,by:me.uid,byName:me.name});
-    b.set(ref,{name:d.name||'이름 없는 도면',createdAt:t,createdBy:me,updatedAt:t,updatedBy:me});
+    b.set(ref,{name:d.name||'이름 없는 도면',grp:myGrp(),createdAt:t,createdBy:me,updatedAt:t,updatedBy:me});
     b.commit().then(function(){ var q=lsGet('ewl.projects',{}); delete q[k]; lsSet('ewl.projects',q); renderProjects(); }).catch(function(e){console.warn(e)});
   });
   toast('이 기기에 있던 도면 '+ids.length+'개를 함께 쓰는 목록에 넣었어요',4000);
@@ -3606,7 +3612,7 @@ function lockUi(){
 function toggleShare(cid){
   var m=metaOf(cid); if(!m) return; if(!canManage(m)){ toast('만든 사람이나 대표님만 바꿀 수 있어요'); return }
   var on=m.share!=='all';
-  CL.db.collection('drawings').doc(m.id).set({share:on?'all':'owner'},{merge:true}).then(function(){ toast(on?'「같이 수정」으로 바꿨어요. 승인된 직원 모두 고칠 수 있어요':'「나만 수정」으로 바꿨어요. 다른 사람은 보기만 해요',4000) }).catch(function(){ toast('바꾸지 못했어요') });
+  CL.db.collection('drawings').doc(m.id).set({share:on?'all':'owner'},{merge:true}).then(function(){ toast(on?'「같이 수정」으로 바꿨어요. '+(isPartnerU()?'같은 회사 사람':'본사 직원')+' 모두 고칠 수 있어요':'「나만 수정」으로 바꿨어요. 다른 사람은 보기만 해요',4000) }).catch(function(){ toast('바꾸지 못했어요') });
 }
 function copyDoc(){
   var d=JSON.parse(ser()); d.name=(d.name||d.meta.store||'이름 없는 도면')+' (복사)';
@@ -3620,7 +3626,7 @@ function cloudAdopt(){
   var p=lsGet('ewl.projects',{}); delete p[old]; curId='c_'+id; p[curId]={name:S.name||S.meta.store||'이름 없는 도면',updated:t,data:S}; lsSet('ewl.projects',p); lsSet('ewl.cur',curId);
   var b=CL.db.batch(); CL.lastSaved=t; CL.lastApplied=t;
   b.set(CL.db.collection('drawData').doc(id),{data:JSON.stringify(S),at:t,by:me.uid,byName:me.name});
-  b.set(ref,{name:p[curId].name,createdAt:t,createdBy:me,updatedAt:t,updatedBy:me,editing:{uid:me.uid,name:me.name,at:t}});
+  b.set(ref,{name:p[curId].name,grp:myGrp(),createdAt:t,createdBy:me,updatedAt:t,updatedBy:me,editing:{uid:me.uid,name:me.name,at:t}});
   b.commit().then(function(){cloudSaved('ok')}).catch(function(){cloudSaved('bad');CL.dirty=true});
   watchDoc(); renderProjects();
 }
@@ -3659,7 +3665,7 @@ function prLabel(it){ if(!it) return ''; var t=it.title||(it.k==='door'?'문':it
 function prSend(kind,w,it,now){
   if(!cloudReady()||!/^c_/.test(curId)||!w) return;
   var me=meOf(), doc=curId.slice(2);
-  PR.pend={doc:doc,uid:CL.user.uid,sid:PR.sid,name:me.name||'이름 없음',kind:kind,x:Math.round(w.x),y:Math.round(w.y),pg:S.pg,item:it?it.id:'',label:prLabel(it),at:Date.now()};
+  PR.pend={doc:doc,grp:myGrp(),uid:CL.user.uid,sid:PR.sid,name:me.name||'이름 없음',kind:kind,x:Math.round(w.x),y:Math.round(w.y),pg:S.pg,item:it?it.id:'',label:prLabel(it),at:Date.now()};
   var gap=now?0:350, el=Date.now()-PR.last;
   if(el>=gap) prFlush(); else if(!PR.tm) PR.tm=setTimeout(prFlush,gap-el);
 }
@@ -3667,7 +3673,8 @@ function prFlush(){ clearTimeout(PR.tm); PR.tm=null; var d=PR.pend; if(!d||!CL.d
   CL.db.collection('presence').doc(d.doc+'_'+d.uid).set(d).catch(function(e){ if(!PR.warned){ PR.warned=true; console.warn('같이 보기 표시를 보내지 못했어요',e); } }); }
 function prStop(){ if(PR.un){ try{PR.un()}catch(e){} PR.un=null; } PR.peers={}; prDraw(); }
 function prWatch(id){
-  PR.un=CL.db.collection('presence').where('doc','==',id).onSnapshot(function(q){
+  var pq=CL.db.collection('presence').where('doc','==',id); if(isPartnerU()) pq=pq.where('grp','==','partner');
+  PR.un=pq.onSnapshot(function(q){
     q.docChanges().forEach(function(ch){ var v=ch.doc.data(), k=ch.doc.id; if(ch.type==='removed'||v.sid===PR.sid){ delete PR.peers[k]; return; }
       if(Date.now()-v.at>30000) return; /* 오래된 것은 안 보여요 */
       var old=PR.peers[k]; PR.peers[k]={v:v,seen:Date.now(),rip:((v.kind==='down'||(v.kind==='up'&&!(old&&(old.v.kind==='down'||old.v.kind==='drag'))))&&(!old||old.v.at!==v.at))?Date.now():(old?old.rip:0)}; });
@@ -3723,8 +3730,8 @@ function cloudClick(b){
   if(b.hasAttribute('data-up')){ closePjDlg(); uploadLocal(a('data-up')); return true }
   if(b.hasAttribute('data-upall')){ var p=lsGet('ewl.projects',{}), ids=Object.keys(p).filter(function(k){return !/^c_/.test(k)});
     askConfirm('이 기기 도면 '+ids.length+'개를 모두 올릴까요?','','함께 쓰는 사람 모두가 볼 수 있게 돼요. 이 기기 목록에서는 공동 목록으로 옮겨져요.','모두 올리기',function(){ ids.forEach(function(k){uploadLocal(k,true)}); toast(ids.length+'개를 올렸어요',3000); }); return true }
-  if(b.hasAttribute('data-appr')||b.hasAttribute('data-rej')){ var ok=b.hasAttribute('data-appr'), uid2=a(ok?'data-appr':'data-rej');
-    CL.db.collection('users').doc(uid2).set({status:ok?'approved':'rejected',decidedAt:Date.now()},{merge:true}).then(function(){toast(ok?'승인했어요':'거절했어요')}).catch(function(){toast('바꾸지 못했어요')}); return true }
+  if(b.hasAttribute('data-appr')||b.hasAttribute('data-rej')){ var ok=b.hasAttribute('data-appr'), uid2=a(ok?'data-appr':'data-rej'), rl=a('data-role')==='partner'?'partner':'hq', v={status:ok?'approved':'rejected',decidedAt:Date.now()}; if(ok) v.role=rl;
+    CL.db.collection('users').doc(uid2).set(v,{merge:true}).then(function(){toast(ok?(rl==='partner'?'협력사로':'본사로')+' 승인했어요':'거절했어요')}).catch(function(){toast('바꾸지 못했어요')}); return true }
   return false;
 }
 function cloudRender(){
@@ -3768,7 +3775,7 @@ function hmAuth(){
         if(CL.status==='pending') mid+='<span class="sub">승인을 기다리고 있어요</span>';
         else if(CL.status==='rejected') mid+='<span class="sub">승인되지 않은 계정이에요 ('+esc(CL.user.email||'')+')</span>';
       }
-      if(CL.status==='approved'&&CL.pending.length) below='<b>승인 기다리는 사람</b>'+CL.pending.map(function(u){return '<div class="row"><span>'+esc(u.realName||u.name)+'<br><small>'+esc(u.email)+'</small></span><span><button type="button" class="primary" data-appr="'+esc(u.uid)+'">승인</button> <button type="button" class="danger" data-rej="'+esc(u.uid)+'">거절</button></span></div>'}).join('');
+      if(CL.status==='approved'&&CL.pending.length) below='<b>승인 기다리는 사람</b>'+CL.pending.map(function(u){return '<div class="row"><span>'+esc(u.realName||u.name)+'<br><small>'+esc(u.email)+'</small></span><span><button type="button" class="primary" data-appr="'+esc(u.uid)+'" data-role="hq">본사로 승인</button> <button type="button" class="primary" data-appr="'+esc(u.uid)+'" data-role="partner">협력사로 승인</button> <button type="button" class="danger" data-rej="'+esc(u.uid)+'">거절</button></span></div>'}).join('');
     }
   }
   hmPut('#hmTop',top); hmPut('#hmAuth',mid); hmPut('#hmBelow',below);
@@ -3810,34 +3817,39 @@ function admDay(t){ if(!t) return '-'; var d=new Date(t); return d.getFullYear()
 function admRender(){ if($('#admDlg').hidden) return;
   var U=ADM.users.slice(), cnt={all:U.length,ok:0,wait:0,no:0}; U.forEach(function(u){var k=admStat(u); if(k==='boss')k='ok'; cnt[k]++});
   var drw={}, last={}; (CL.list||[]).forEach(function(m){ var c=m.createdBy&&m.createdBy.uid, b=m.updatedBy&&m.updatedBy.uid; if(c) drw[c]=(drw[c]||0)+1; if(b&&m.updatedAt>(last[b]||0)) last[b]=m.updatedAt; });
-  $('#admSum').textContent='모두 '+cnt.all+'명 · 사용 중 '+cnt.ok+'명'+(cnt.wait?' · 승인 기다림 '+cnt.wait+'명':'')+(cnt.no?' · 사용 중지 '+cnt.no+'명':'');
+  var npt=U.filter(function(u){return admStat(u)==='ok'&&u.role==='partner'}).length;
+  $('#admSum').textContent='모두 '+cnt.all+'명 · 사용 중 '+cnt.ok+'명'+(npt?' (협력사 '+npt+'명)':'')+(cnt.wait?' · 승인 기다림 '+cnt.wait+'명':'')+(cnt.no?' · 사용 중지 '+cnt.no+'명':'');
   $('#admF').innerHTML=[['all','전체'],['wait','승인 기다림'],['ok','사용 중'],['no','사용 중지']].map(function(f){return '<button type="button" class="chip" data-admf="'+f[0]+'" aria-pressed="'+(ADM.f===f[0])+'">'+f[1]+' '+(f[0]==='all'?cnt.all:cnt[f[0]])+'</button>'}).join('');
   var q=norm(ADM.q||'');
   U=U.filter(function(u){ var k=admStat(u); if(k==='boss')k='ok'; if(ADM.f!=='all'&&k!==ADM.f) return false; return !q||norm((u.realName||'')+(u.name||'')+(u.email||'')).indexOf(q)>=0; });
   var rank={wait:0,ok:1,boss:1,no:2}; U.sort(function(a,b){ return rank[admStat(a)]-rank[admStat(b)]||(b.at||0)-(a.at||0); });
   var lab={boss:'대표',ok:'사용 중',wait:'승인 기다림',no:'사용 중지'};
   $('#admList').innerHTML=U.length?U.map(function(u){ var k=admStat(u), id=esc(u.uid);
-    var act=k==='boss'?'':k==='wait'?'<button type="button" class="primary" data-ust="approved" data-uid="'+id+'">승인</button><button type="button" class="danger" data-ust="rejected" data-uid="'+id+'">거절</button>':k==='ok'?'<button type="button" class="danger" data-ust="rejected" data-uid="'+id+'">사용 중지</button>':'<button type="button" class="primary" data-ust="approved" data-uid="'+id+'">다시 승인</button>';
-    return '<div class="admRow"><div class="admWho"><b>'+esc(u.realName||u.name||'이름 없음')+'</b><span class="pill '+k+'">'+(k==='boss'&&u.email!==FB_ADMIN?'관리자':lab[k])+'</span><small>'+esc(u.email||'')+'</small></div>'+
+    var pt=u.role==='partner', A=function(r,t){return '<button type="button" class="primary" data-ust="approved" data-role="'+r+'" data-uid="'+id+'">'+t+'</button>'};
+    var act=k==='boss'?'':k==='wait'?A('hq','본사로 승인')+A('partner','협력사로 승인')+'<button type="button" class="danger" data-ust="rejected" data-uid="'+id+'">거절</button>':k==='ok'?'<button type="button" data-ust="approved" data-role="'+(pt?'hq':'partner')+'" data-uid="'+id+'">'+(pt?'본사로 바꾸기':'협력사로 바꾸기')+'</button><button type="button" class="danger" data-ust="rejected" data-uid="'+id+'">사용 중지</button>':A('hq','본사로 다시 승인')+A('partner','협력사로 다시 승인');
+    return '<div class="admRow"><div class="admWho"><b>'+esc(u.realName||u.name||'이름 없음')+'</b><span class="pill '+k+(k==='ok'&&pt?' pt':'')+'">'+(k==='boss'&&u.email!==FB_ADMIN?'관리자':k==='ok'?(pt?'협력사':'본사'):lab[k])+'</span><small>'+esc(u.email||'')+'</small></div>'+
       '<div class="admMeta">가입 <b>'+admDay(u.at)+'</b><br>도면 <b>'+(drw[u.uid]||0)+'개</b>'+(last[u.uid]?' · 최근 작업 '+hm2(last[u.uid]):'')+'</div><div class="admAct">'+act+'</div></div>'; }).join(''):'<p class="admEmpty">'+(ADM.users.length?'찾는 사람이 없어요.':'불러오는 중…')+'</p>';
 }
 $('#admDlg').addEventListener('click',function(e){
   if(e.target===e.currentTarget||e.target.closest('[data-adm="close"]')){ admClose(); return; }
   var f=e.target.closest('[data-admf]'); if(f){ ADM.f=f.getAttribute('data-admf'); admRender(); return; }
   var b=e.target.closest('[data-ust]'); if(!b) return; var st=b.getAttribute('data-ust'), uid=b.getAttribute('data-uid'), u=ADM.users.filter(function(x){return x.uid===uid})[0]; if(!u) return;
-  var go=function(){ CL.db.collection('users').doc(uid).set({status:st,decidedAt:Date.now()},{merge:true}).then(function(){ toast(st==='approved'?(u.realName||u.name)+'님을 승인했어요':(u.realName||u.name)+'님을 '+(u.status==='approved'?'사용 중지했어요':'거절했어요')); }).catch(function(){ toast('바꾸지 못했어요. 인터넷 연결을 확인해 주세요',4000); }); };
-  if(st==='rejected'&&u.status==='approved') askConfirm((u.realName||u.name)+'님을 사용 중지할까요?','바로 도면·견적서를 볼 수 없게 돼요. 만든 도면은 그대로 남아요.','나중에 「다시 승인」으로 되돌릴 수 있어요.','사용 중지',go); else go();
+  var rl=b.getAttribute('data-role'), v={status:st,decidedAt:Date.now()}, nm=u.realName||u.name, chg=st==='approved'&&u.status==='approved'; if(rl) v.role=rl==='partner'?'partner':'hq';
+  var go=function(){ CL.db.collection('users').doc(uid).set(v,{merge:true}).then(function(){ toast(chg?nm+'님을 '+(v.role==='partner'?'협력사':'본사')+'로 바꿨어요':st==='approved'?nm+'님을 '+(v.role==='partner'?'협력사로 ':v.role?'본사로 ':'')+'승인했어요':(u.realName||u.name)+'님을 '+(u.status==='approved'?'사용 중지했어요':'거절했어요')); }).catch(function(){ toast('바꾸지 못했어요. 인터넷 연결을 확인해 주세요',4000); }); };
+  if(chg&&v.role==='hq') askConfirm(nm+'님을 본사로 바꿀까요?','본사 도면 목록·견적서·회사 정보·단가를 모두 보게 돼요.','협력사 도면 목록은 더 이상 안 보여요.','본사로 바꾸기',go);
+  else if(chg) askConfirm(nm+'님을 협력사로 바꿀까요?','본사 도면·견적서·단가를 더 이상 볼 수 없게 돼요.','협력사끼리 만든 도면만 보여요.','협력사로 바꾸기',go);
+  else if(st==='rejected'&&u.status==='approved') askConfirm((u.realName||u.name)+'님을 사용 중지할까요?','바로 도면·견적서를 볼 수 없게 돼요. 만든 도면은 그대로 남아요.','나중에 「다시 승인」으로 되돌릴 수 있어요.','사용 중지',go); else go();
 });
 $('#admQ').addEventListener('input',function(){ ADM.q=this.value; admRender(); });
 window.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('#admDlg').hidden&&$('#cfm').hidden){ e.stopPropagation(); admClose(); } },true);
 
 function cloudUi(){
   gateUi(); var bl=$('#btnList'); if(bl) bl.innerHTML=ico('folder')+'도면 목록';
-  if(Q.d) qDraw(); hmAuth(); qWho(); qRender();
+  if(Q.d) qDraw(); hmAuth(); qWho(); qRender(); $('#hmQuote').hidden=isPartnerU(); if(isPartnerU()&&!$('#quote').hidden) goHome();
   var b=$('#cloudBtn'); if(!b) return; if(!cloudHost()||viewOnly){b.hidden=true;return} b.hidden=false; b.className='cloudBtn';
   if(!CL.user&&!CL.ready){ b.textContent='확인 중…'; b.title='로그인 상태를 확인하고 있어요'; }
   else if(!CL.user){ b.innerHTML=ico('user')+'로그인 안 됨'; b.title='누르면 첫 화면에서 로그인할 수 있어요'; }
-  else if(CL.status==='approved'){ b.classList.add('on'); b.innerHTML=ico('user')+esc(meOf().name)+'님'+(isAdminU()&&CL.pending.length?'<span class="bdg">'+CL.pending.length+'</span>':''); b.title='내 계정: 이름 수정·로그아웃'; }
+  else if(CL.status==='approved'){ b.classList.add('on'); b.innerHTML=ico('user')+esc(meOf().name)+'님'+(isPartnerU()?' · 협력사':'')+(isAdminU()&&CL.pending.length?'<span class="bdg">'+CL.pending.length+'</span>':''); b.title='내 계정: 이름 수정·로그아웃'; }
   else { b.classList.add('wait'); b.innerHTML=ico('user')+(CL.status==='rejected'?'승인 안 됨':'승인 기다리는 중'); b.title='관리자가 승인하면 함께 쓰는 목록이 보여요'; }
 }
 $('#cloudBtn').addEventListener('click',function(){ if(!CL.ready) return; if(!CL.user) goHome(); else acOpen(); });
@@ -5781,7 +5793,7 @@ $('#qProdBox').addEventListener('click',function(e){ var a=e.target.closest('[da
 $('#qGate').addEventListener('click',function(e){if(e.target.closest('#qLogin')) goHome()});
 
 /* ---------- 처음 화면 ↔ 도면·견적서 (주소 끝 #draw·#quote 는 새로고침해도 그대로, 뒤로 가기는 처음 화면) ---------- */
-function route(n){ $('#home').hidden=n!=='home'; hmBgPlay(n==='home'); $('#quote').hidden=n!=='quote'; $('#app').inert=n!=='draw'; gateUi(); if(n==='draw') setTimeout(function(){resize();render()},0); if(n==='quote') qOpen(); }
+function route(n){ if(n==='quote'&&isPartnerU()){ n='home'; toast('견적서는 본사만 쓸 수 있어요',3000); } $('#home').hidden=n!=='home'; hmBgPlay(n==='home'); $('#quote').hidden=n!=='quote'; $('#app').inert=n!=='draw'; gateUi(); if(n==='draw') setTimeout(function(){resize();render()},0); if(n==='quote') qOpen(); }
 function routeOf(){var h=location.hash;return h==='#draw'||/^#v=/.test(h)?'draw':h==='#quote'?'quote':'home'}
 function goTo(n){ try{history.pushState({ew:n},'','#'+n)}catch(e){} route(n); }
 function goHome(){ if(history.state&&history.state.ew) history.back(); else { try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){} } route('home'); }
