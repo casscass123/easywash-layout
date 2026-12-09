@@ -2791,6 +2791,8 @@ function renderEdit(onlyPos){
     if(it.shape==='bar') h+='<div class="row"><div><label for="eNst">의자 개수</label><input id="eNst" data-f="nst" type="number" inputmode="numeric" min="0" value="'+barLay(it).n+'"></div><div></div></div>';
     if(isPetable(it)) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="ePet"'+(it.pet?' checked':'')+'> 반려동물용품 전용 2단 (위 건조기 · 아래 세탁기)</label>';
     if(/벤치/.test(it.title||'')) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eScr"'+(it.screen!==false?' checked':'')+'> 뒤 가림벽 (빨래정리대 쪽을 막는 나무 벽, 높이 1.2m)</label>';
+    if(isMdoor(it)) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eDwall"'+(it.noWall?'':' checked')+'> 3D에서 문 양옆을 나무 벽으로 채우기 (옆 장비·벽까지)</label>';
+    if(isMachine(it)&&!isBase(it)) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eFill"'+(it.noFill?'':' checked')+'> 3D에서 장비 옆 빈자리를 나무판으로 채우기</label>';
     if(/TV/.test(it.title||'')) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eVid"'+(it.video!==false?' checked':'')+'> 3D에서 이지워시 홈 영상 틀기</label>';
     if(!isPost(it)&&(it.colCut||colHit(it).length)) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eCol"'+(it.colCut?' checked':'')+'> 기둥과 겹치는 부분은 빼고 그리기 (기둥 자리만큼 비워요)</label>';
     if(isEq&&mach) h+='<div><label for="eE">전기용량</label><input id="eE" data-f="elec" value="'+esc(it.elec||'')+'"></div><div><label for="eG">가스소비량</label><input id="eG" data-f="gas" placeholder="예: 31,820kcal" value="'+esc(it.gas||'')+'"></div>';
@@ -2811,6 +2813,8 @@ $('#pane-edit').addEventListener('change',function(e){
   if(el.id==='ePet'){ if(!it0) return; setPet(it0,el.checked); commit(); render(); updSel(); toast(el.checked?'반려동물용품 전용 2단으로 바꿨어요 (3D에서 보여요)':'일반 건조기로 되돌렸어요'); return; }
   if(el.id==='eScr'){ if(!it0) return; it0.screen=el.checked; commit(); render(); return; }
   if(el.id==='eVid'){ if(!it0) return; it0.video=el.checked; commit(); render(); return; }
+  if(el.id==='eDwall'){ if(!it0) return; it0.noWall=!el.checked; commit(); render(); return; }
+  if(el.id==='eFill'){ if(!it0) return; it0.noFill=!el.checked; commit(); render(); return; }
   if(el.id==='eCol'){ if(!it0) return; if(el.checked) it0.colCut=true; else delete it0.colCut; commit(); render(); updSel(); return; }
   if(el.id==='eLock'){ if(!it0) return; it0.unlock=!el.checked; if(!it0.unlock&&it0.k==='door') delete it0.swing; else if(it0.unlock&&it0.k==='door') it0.swing=it0.w; commit(); render(); renderEdit(); return; }
   var f=el.getAttribute('data-f'); if(!f) return; var it=it0; if(!it) return;
@@ -4548,7 +4552,7 @@ function mSideFree3(it,s,gap){var D=mDirs3(it),P=roomGeom().pts,b0=it.d/2+gap/2,
   for(var t=40;t<=1500;t+=40){var q={x:ox+D.rx*s*t,y:oy+D.ry*s*t};if(!pointIn(q,P))return t;if(S.items.some(function(o){if(o===it||o.k==='text'||!o.w||o.k==='door'||o.k==='win'||isBase(o))return false;var r=aabb(o);return q.x>r.l&&q.x<r.r&&q.y>r.t&&q.y<r.b}))return t}return 1500}
 /* 기계실 문은 줄마다 하나: 양 끝 중 더 넓게 비어 있는 쪽 (문 앞이 400mm 이상 비어야 해요. 문은 기계실 안쪽으로 열려요) */
 /* 줄 끝에서 방 벽까지 거리 (사이에 다른 것이 있으면 0): 앞쪽·뒤쪽 두 곳에서 재요 */
-function mWallFill3(it,s,gap){ var D=mDirs3(it), P=roomGeom().pts, best=0;
+function mWallFill3(it,s,gap){ var D=mDirs3(it), P=roomGeom().pts, best=0; if(it.noFill) return 0;
   for(var k=0;k<2;k++){ var b0=k?it.d/2+gap/2:-it.d/2+40, ox=it.x+D.bx*b0+D.rx*s*it.w/2, oy=it.y+D.by*b0+D.ry*s*it.w/2, hit=0;
     for(var t=5;t<=700;t+=5){ var q={x:ox+D.rx*s*t,y:oy+D.ry*s*t}; if(!pointIn(q,P)){hit=t;break}
       if(S.items.some(function(o){if(o===it||o.k==='text'||!o.w||o.k==='win'||isBase(o))return false;var r=o.k==='door'?bboxPts(outline(o)):aabb(o);return q.x>r.l&&q.x<r.r&&q.y>r.t&&q.y<r.b})) return 0; }
@@ -4820,9 +4824,13 @@ function qset3(g,it,L){
 /* 기계실 문 · 일반 문: 옆 장비나 벽까지 가벽을 이어 붙이고, 가벽 매립이면 문 위도 천장까지 막아요 */
 function mdoorWall3(g,it,w,dh){
   var G=roomGeom(); if(!G.closed) return; var r=(((it.rot||0)%360)+360)%360; if(r%90) return;
-  var ax=rotPt(1,0,r), L=lookOf(), mat=panelMat3(L,true), built=S.meta.built!==false, T=built?(+S.meta.ceiling||2600)*M-0.004:dh+0.03, th=0.06;
+  if(it.noWall) return; var ax=rotPt(1,0,r), L=lookOf(), mat=panelMat3(L,true), built=S.meta.built!==false, T=built?(+S.meta.ceiling||2600)*M-0.004:dh+0.03, th=0.06;
   [1,-1].forEach(function(sg){ var dir={x:Math.round(ax.x)*sg,y:Math.round(ax.y)*sg}, m=measureDir(it,dir,G), v=Math.min(m.wb,m.ib);
-    if(!(v>5&&v<=1800)) return; var pw=v*M-0.025; rbox3(g,pw,T,th,mat,sg*(w/2+0.03+pw/2),T/2,0); });
+    if(!(v>5&&v<=1800)) return;
+    /* 판이 지나는 자리에 다른 문·창·통유리(자동문 등)가 있으면 그쪽은 채우지 않아요 (v162) */
+    var x0=it.x+dir.x*it.w/2, y0=it.y+dir.y*it.w/2, x1=x0+dir.x*(v+200), y1=y0+dir.y*(v+200), bl={l:Math.min(x0,x1)-150,r:Math.max(x0,x1)+150,t:Math.min(y0,y1)-150,b:Math.max(y0,y1)+150};
+    if(S.items.some(function(o){ if(o===it||(o.k!=='door'&&o.k!=='win'&&!isMdoor(o))) return false; var q=bboxPts(outline(o)); return q.l<bl.r&&q.r>bl.l&&q.t<bl.b&&q.b>bl.t; })) return;
+    var pw=v*M-0.025; rbox3(g,pw,T,th,mat,sg*(w/2+0.03+pw/2),T/2,0); });
   if(built&&T>dh+0.06) rbox3(g,w+0.06,T-dh-0.03,th,mat,0,dh+0.03+(T-dh-0.03)/2,0);
   g.userData.wallMats=[mat];
 }
