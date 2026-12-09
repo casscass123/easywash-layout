@@ -727,7 +727,7 @@ header.top .brand .ic{display:inline-block}
           <select id="h0"><option value="0">오른쪽 →</option><option value="90">아래쪽 ↓</option><option value="180">왼쪽 ←</option><option value="270">위쪽 ↑</option></select>
           <div style="overflow-x:auto"><table class="walls" id="wallTbl"></table></div>
           <div class="btns"><button type="button" id="addWall" class="small">벽 하나 더 넣기</button></div>
-          <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="autoAdj" checked> 벽 길이를 고치면 마주 보는 벽도 같이 맞추기</label>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="autoAdj" checked> 벽 길이를 고치면 옆 벽도 같이 맞추기 (각도는 그대로)</label>
           <div id="closeMsg" class="muted" style="margin-top:6px"></div>
           <div class="btns"><button type="button" class="small" id="autoClose" hidden>남는 벽 길이 자동으로 맞추기</button></div>
         </details>
@@ -2379,7 +2379,7 @@ function delSel(){
   else if(sel.t==='r') nm='벽 '+(sel.id+1); else nm='점 '+(sel.id+1);
   if(sel.t==='r'||sel.t==='c'){
     if(S.room.segs.length<=3){toast('방은 벽이 3개 이상 있어야 해서 더 지울 수 없어요');return;}
-    askConfirm(nm+' 지울까요?','','⚠ 방 모양이 바뀌어요. 이웃한 벽이 서로 붙어서 비스듬한 벽이 생길 수 있어요. 벽에 붙인 문·창문은 제자리에 남으니 확인하세요. '+UNDO_WARN,'지우기',doDelSel);
+    askConfirm(nm+' 지울까요?','','⚠ 방 모양이 바뀌어요. 양옆 벽을 늘여서 서로 만나게 해요(오각형처럼). 만날 수 없으면 가운데에서 붙어요. 벽에 붙인 문·창문은 제자리에 남으니 확인하세요. '+UNDO_WARN,'지우기',doDelSel);
   } else askConfirm(nm+'을(를) 지울까요?','',UNDO_WARN,'지우기',doDelSel);
 }
 function doDelSel(){
@@ -2388,7 +2388,11 @@ function doDelSel(){
     var G=roomGeom(), pts=G.pts.map(function(q){return {x:q.x,y:q.y}}), n=pts.length, i=sel.id;
     if(n<=3) return;
     if(sel.t==='c') pts.splice(i,1);
-    else { var a=pts[i], b=pts[(i+1)%n]; pts[i]={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; pts.splice((i+1)%n,1); }
+    else { /* 벽 지우기: 양옆 벽을 그대로 늘여서 서로 만나는 곳을 새 모서리로 (안 되면 가운데) */
+      var a=pts[i], b=pts[(i+1)%n], z=pts[(i-1+n)%n], c=pts[(i+2)%n], X=lineX(z,{x:a.x-z.x,y:a.y-z.y},c,{x:b.x-c.x,y:b.y-c.y}), bb=bboxPts(pts), big=Math.max(bb.r-bb.l,bb.b-bb.t);
+      var mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}, np=null;
+      if(X&&X.t>1&&X.u>1&&Math.hypot(X.x-mid.x,X.y-mid.y)<big){ np=pts.slice(); np[i]={x:RD(X.x),y:RD(X.y)}; np.splice((i+1)%n,1); if(!polyOk(np)) np=null; }
+      if(np) pts=np; else { pts[i]=mid; pts.splice((i+1)%n,1); } }
     setRoomFromPoly(pts,null); clearWallHid(); sel=null; commit(); afterLoad(); return;
   }
   var ss=selSet(), keep=function(L){return function(q){return L.indexOf(q.id)<0}};
@@ -2778,7 +2782,27 @@ function setRoomFromPoly(poly,flag){
   var o=polyToSegs(poly); if(o.segs.length!==S.room.segs.length) clearWallHid(); S.room={sx:o.sx,sy:o.sy,h0:o.h0,segs:o.segs}; wallFlags=flag?o.segs.map(function(){return flag}):[];
 }
 function headingsArr(){var hs=[S.room.h0||0];S.room.segs.forEach(function(s,i){hs.push(hs[i]+(s.turn||0))});return hs}
+/* 두 직선이 만나는 점 (p+t·r = q+u·s) */
+function lineX(p,r,q,s2){ var den=r.x*s2.y-r.y*s2.x; if(Math.abs(den)<1e-9) return null; var t=((q.x-p.x)*s2.y-(q.y-p.y)*s2.x)/den, u=((q.x-p.x)*r.y-(q.y-p.y)*r.x)/den; return {x:p.x+t*r.x,y:p.y+t*r.y,t:t,u:u}; }
+/* 닫힌 방에서 벽 길이 바꾸기 (v153): 다른 벽들의 방향(각도)은 그대로 두고, 바로 옆 벽을 나란히 밀어서 그 다음 벽과 다시 만나게 해요.
+   끝쪽(다음 벽)을 먼저 해 보고 안 되면 시작쪽(앞 벽)을 움직여요. 안 되면 null */
+function wallLenPoly(i,v){
+  var G=roomGeom(); if(!G.closed) return null; var P=G.pts, n=P.length; if(n<4) return null;
+  var A=P[i], B=P[(i+1)%n], L=Math.hypot(B.x-A.x,B.y-A.y); if(L<1) return null; var d={x:(B.x-A.x)/L,y:(B.y-A.y)/L};
+  function ok(Q){ if(!polyOk(Q)) return false; for(var k=0;k<Q.length;k++){ var a=Q[k],b=Q[(k+1)%Q.length]; if(Math.hypot(b.x-a.x,b.y-a.y)<50) return false; } return true; }
+  var tries=[];
+  /* 끝쪽: B를 옮기고, 다음 벽(B→C)을 나란히 밀어 그 다음 벽(C→D)과 만나게 */
+  (function(){ var C=P[(i+2)%n], D=P[(i+3)%n], B2={x:A.x+d.x*v,y:A.y+d.y*v}, X=lineX(B2,{x:C.x-B.x,y:C.y-B.y},C,{x:D.x-C.x,y:D.y-C.y}); if(!X) return;
+    var Q=P.map(function(q){return {x:q.x,y:q.y}}); Q[(i+1)%n]=B2; Q[(i+2)%n]={x:X.x,y:X.y}; tries.push(Q); })();
+  /* 시작쪽: A를 옮기고, 앞 벽(Z→A)을 나란히 밀어 그 앞 벽(Y→Z)과 만나게 */
+  (function(){ var Z=P[(i-1+n)%n], Y=P[(i-2+n)%n], A2={x:B.x-d.x*v,y:B.y-d.y*v}, X=lineX(A2,{x:Z.x-A.x,y:Z.y-A.y},Z,{x:Y.x-Z.x,y:Y.y-Z.y}); if(!X) return;
+    var Q=P.map(function(q){return {x:q.x,y:q.y}}); Q[i]=A2; Q[(i-1+n)%n]={x:X.x,y:X.y}; tries.push(Q); })();
+  for(var k=0;k<tries.length;k++) if(ok(tries[k])) return {from:P,to:tries[k]};
+  return null;
+}
 function setWallLen(i,v){
+  if($('#autoAdj').checked){ var wp=wallLenPoly(i,v);
+    if(wp){ var fl=wallFlags.slice(), att=attachList(wp.from.map(function(q){return {x:q.x,y:q.y}})); setRoomFromPoly(wp.to,null); wallFlags=fl; wallFlags[i]=null; S.room.segs[i].len=Math.round(v*10)/10; reattach(att,roomGeom().pts); return; } }
   var segs=S.room.segs, n=segs.length, delta=v-segs[i].len; segs[i].len=Math.round(v*10)/10; wallFlags[i]=null;
   if($('#autoAdj').checked&&delta){
     var hs=headingsArr(), j=(i+2<n)?i+2:(i-2>=0?i-2:-1);
