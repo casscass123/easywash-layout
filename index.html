@@ -376,6 +376,7 @@ body.viewOnly #goHome{display:none}
 .qLine summary{cursor:pointer;font-size:13px;color:var(--accent);padding:8px 0 2px}.qLine details label{margin-top:6px}
 #qTot{position:sticky;bottom:-14px;background:var(--card);border-top:2px solid var(--line-2);padding:10px 0 12px;margin-bottom:-14px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
 #qTot b{font-size:18px;color:var(--accent)}
+.skLen{display:block;margin:8px 0}.skLen small{color:var(--muted);font-weight:400}.skLen input{display:block;width:100%;margin-top:4px}
 #gate{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:20px;background:rgba(236,241,245,.97)}#gate[hidden]{display:none}#gate .gBox{max-width:440px;width:100%;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(20,40,60,.18);padding:26px 24px;text-align:center}#gate .gBox img{height:44px;margin-bottom:10px}#gate h2{font-size:21px;margin:0 0 8px}#gate p{margin:0 0 18px;color:var(--muted);line-height:1.55}#gate .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#gate .btns button,#gate .btns a{min-height:46px;padding:0 18px;border-radius:12px;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
 #qTot .qDcT{font-style:normal;color:#c2410c;font-size:14px}
 .qDcAll{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px}#quote .qDcAll label{display:flex;align-items:center;gap:8px;margin:0;width:auto;font-weight:700}#quote .qDcAll input{width:150px;background:#fff}.qDcAll small{color:var(--muted)}
@@ -711,10 +712,11 @@ header.top .brand .ic{display:inline-block}
         </div>
         <button type="button" class="primary nextBtn" data-go="eq">다음: 장비 놓기 →</button>
         <p class="muted">벽 숫자를 누르면 길이를 고칠 수 있어요.</p>
-        <details id="skBox">
-          <summary>그림(사진) 올려서 만들기</summary>
-          <p class="muted">손으로 대충 그린 방 그림(사진·캡처)을 올리면 모양과 적힌 숫자를 읽어서 방을 만들어 줘요. 읽은 숫자가 틀리면 아래 표에서 고치세요. 벽마다 숫자를 크게 적으면 더 잘 읽어요.</p>
-          <div class="btns"><button type="button" class="primary" id="skBtn">그림 올리기</button></div>
+        <details id="skBox" open>
+          <summary>사진·도면 올려서 만들기</summary>
+          <p class="muted">손으로 그린 그림이든 캐드 도면이든 사진(캡처)을 올리면 방 모양, 적힌 치수, 세탁기·건조기·기둥·문까지 읽어서 도면을 만들어 줘요. 읽은 숫자는 벽 숫자를 눌러 고칠 수 있어요.</p>
+          <label class="skLen">가장 긴 벽 길이 <small>(mm, 치수가 안 적혀 있을 때만)</small><input id="skLen" inputmode="numeric" placeholder="예: 8500" autocomplete="off"></label>
+          <div class="btns"><button type="button" class="primary" id="skBtn">사진·도면 올리기</button></div>
           <input type="file" id="skInput" accept="image/*" hidden>
           <div id="skMsg" class="muted"></div>
         </details>
@@ -3033,14 +3035,17 @@ $('#mkRect').addEventListener('click',function(){
 });
 
 /* ---------- 그림으로 방 만들기 (Claude가 읽어요) ---------- */
-var SK_PROMPT='This image is a hand-drawn rough sketch of the floor outline of a shop room (a laundromat). It may be a photo, a screenshot, white lines on a black background, or pen on paper. '+
-'Trace ONLY the outline of the room as a closed polygon, walking clockwise as seen on the screen, starting at the top-left-most corner. Ignore furniture. '+
-'Return JSON only, with this shape: {"walls":[{"heading":number,"len_mm":number|null,"rel":number,"sure":boolean}],"notes":string}. '+
-'One entry per straight wall, in walking order. "heading" is the direction of walking along that wall in degrees: 0 = to the right, 90 = down, 180 = to the left, 270 = up. Use exact multiples of 90 unless the wall is clearly diagonal (then use the real angle such as 45 or 135 or a measured angle). '+
-'"rel" is the length of the wall AS DRAWN, in any unit but consistent across all walls (for example pixels). '+
-'"len_mm" is the number written next to that wall, in millimetres; use null when no number is written for that wall. Korean room sizes are normally written in mm (for example 2000, 3500, 8000). Never invent a number that is not written. '+
-'If a handwritten number is unclear, cut off by a line, or could be read two ways, give your best reading and set "sure" to false. '+
-'The polygon must be closed: walking all walls returns to the start. Mention doors, windows or anything else worth knowing in "notes" (Korean, short).';
+/* 사진·도면 읽기 (2026-12-09): 손그림이든 캐드 도면이든 한 단추로. 방 모양 + 장비·기둥·문까지 */
+var SK_PROMPT='This image shows the floor plan of one shop room (a self-service laundromat in Korea). It may be a rough hand sketch (pen on paper, a photo, a screenshot, white lines on black) OR a proper CAD / architect drawing with dimension lines. Decide which it is yourself and handle both. '+
+'All positions are PIXELS of this image exactly as you see it: x grows to the right, y grows downward. '+
+'STEP 1, room outline: trace the INNER outline of the shop room as a closed polygon, walking clockwise on screen, starting at the top-left-most corner. On a CAD drawing follow the inside face of the walls and ignore dimension lines, grid lines, hatching, furniture and text. '+
+'STEP 2, things in the room: list every washer, dryer, stacked washer-dryer, sneaker machine, folding table, coin changer, coffee machine, table, chair, column (pillar), door, window, glass shop front, toilet, storage room, staff room, concrete base and blocked area that is drawn. List each machine separately even when they stand in a row. Never list the same object twice. '+
+'Return JSON only, with this shape: {"kind":"sketch"|"cad","start":{"x":number,"y":number},"walls":[{"heading":number,"len_mm":number|null,"rel":number,"sure":boolean}],"items":[{"type":string,"label":string,"box":[x1,y1,x2,y2],"front":"up"|"down"|"left"|"right"|null,"w_mm":number|null,"d_mm":number|null}],"notes":string}. '+
+'"start" is the pixel position of the first corner. One "walls" entry per straight wall, in walking order. "heading" is the walking direction in degrees: 0 = right, 90 = down, 180 = left, 270 = up; use exact multiples of 90 unless the wall is clearly diagonal. "rel" is the wall length in pixels of this image. '+
+'"len_mm" is the number written for that wall, in millimetres (Korean plans write mm, for example 2000, 3500, 8450); null when no number is written for that wall. On a CAD drawing use the dimension that measures that wall; if only a total over several walls is written, split it only when the split is certain, otherwise null. Never invent a number. If a number is unclear give your best reading and set "sure" to false. The polygon must close. '+
+'Item "type" is one of: washer, dryer, stack (two machines stacked, 2단), sneaker (운동화), folding (빨래정리대 / work table), coin (동전교환기), coffee, table, chair, column, column_round, door, window, glass (glass shop front), toilet, storage, staffroom, base (concrete base under machines), blocked, other. '+
+'"label" is the model name or text written on or next to the item (for example "TW3100", "건조기 30kg", "MDG500"), or "" if none. "box" is the item\'s bounding box in pixels. "front" is the side the machine door faces (usually toward the open floor), null if unknown or not a machine. "w_mm"/"d_mm" only when a size is written for that item, else null. '+
+'"notes": anything worth knowing, in short Korean.';
 function shrinkImage(file,maxd){
   return new Promise(function(res,rej){
     var url=URL.createObjectURL(file), img=new Image();
@@ -3054,27 +3059,65 @@ function applySketch(data){
   if(W.length<3) throw {code:'bad_shape'};
   var ratios=[]; W.forEach(function(w){if(+w.len_mm>0) ratios.push(+w.len_mm/+w.rel)});
   ratios.sort(function(a,b){return a-b});
-  var maxRel=Math.max.apply(null,W.map(function(w){return +w.rel})), ratio=ratios.length?ratios[Math.floor(ratios.length/2)]:8000/maxRel;
+  var maxRel=Math.max.apply(null,W.map(function(w){return +w.rel})), kn=qNum($('#skLen')&&$('#skLen').value), ratio=ratios.length?ratios[Math.floor(ratios.length/2)]:(kn>=500?kn:8000)/maxRel;
   var segs=[], flags=[];
   W.forEach(function(w,i){
     var known=+w.len_mm>0, len=known?+w.len_mm:Math.round(+w.rel*ratio/100)*100;
     var h=+w.heading, hn=+W[(i+1)%W.length].heading, t=hn-h; while(t>180)t-=360; while(t<=-180)t+=360;
     segs.push({len:Math.round(len*10)/10,turn:Math.round(t*100)/100}); flags.push(!known?'est':(w.sure===false?'unsure':null));
   });
-  wipePage(); S.room={sx:0,sy:0,h0:+W[0].heading,segs:segs}; clearWallHid(); wallFlags=flags; commit(); renderWalls(); render(); fitView();
-  toast('그림을 읽었어요. 주황색 벽 숫자를 눌러 확인해 주세요');
+  wipePage(); S.room={sx:0,sy:0,h0:+W[0].heading,segs:segs}; clearWallHid(); wallFlags=flags;
+  var st=data.start&&isFinite(+data.start.x)&&isFinite(+data.start.y)?{x:+data.start.x,y:+data.start.y}:null, P=st?skPlace(data.items,ratio,st):{made:[],miss:[]};
+  commit(); renderWalls(); render(); fitView();
+  toast('그림을 읽었어요. 주황색 벽 숫자와 장비 모델을 확인해 주세요',4500);
   S.meta.roomDims=true; if($('#showRoomDims'))$('#showRoomDims').checked=true; render();
   var bad=flags.filter(Boolean).length, G=roomGeom();
-  $('#skMsg').innerHTML='<b>'+segs.length+'개 벽을 읽었어요.</b> '+(bad?'<b style="color:#e07b00">주황색 숫자</b>('+bad+'개)는 확인이 필요해요. 도면에서 그 숫자를 눌러 실측 길이로 고치세요. ':'')+(G.closed?'':'<span class="warn">방이 완전히 닫히지 않아서 숫자를 고쳐야 해요. </span>')+(data.notes?'<br>메모: '+esc(data.notes):'');
+  $('#skMsg').innerHTML='<b>'+segs.length+'개 벽을 읽었어요.</b> '+(bad?'<b style="color:#e07b00">주황색 숫자</b>('+bad+'개)는 확인이 필요해요. 도면에서 그 숫자를 눌러 실측 길이로 고치세요. ':'')+(G.closed?'':'<span class="warn">방이 완전히 닫히지 않아서 숫자를 고쳐야 해요. </span>')+(data.notes?'<br>메모: '+esc(data.notes):'')+
+    (P.made.length?'<br><b>장비·기둥·문 '+P.made.length+'개</b>를 놓았어요. 모델은 적힌 이름이나 크기로 짐작했으니 「수정」에서 확인해 주세요.':'')+
+    (P.miss.length?'<br><span class="muted">못 놓은 것: '+esc(P.miss.slice(0,8).join(', '))+(P.miss.length>8?' 외 '+(P.miss.length-8)+'개':'')+'</span>':'')+
+    (!ratios.length&&!(kn>=500)?'<br><span class="warn">적힌 치수가 없어서 크기를 짐작했어요. 「가장 긴 벽 길이」를 적고 다시 올리면 더 정확해요.</span>':'')+
+    (localPage()?'<br>다 고친 뒤 위 「링크 보내기」로 직원용 주소에 넘겨서 「내 도면으로 가져와 고치기」를 누르면 함께 쓰는 도면 목록에 저장돼요.':'');
+}
+/* 읽은 항목 → 장비 목록에서 고르기: 적힌 모델명 > 적힌 kg > 크기가 가장 비슷한 것(기본 모델 우선) */
+var SK_FIX={folding:'빨래정리대',coin:'동전교환기 + 쓰레기통',coffee:'스타벅스 커피머신',table:'테이블 (원형)',chair:'의자',column:'기둥 (네모)',column_round:'기둥 (원형)',door:'문 (여닫이)',window:'창문 (파란선)',glass:'통유리 (매장 앞면)',toilet:'화장실',storage:'창고',staffroom:'직원실',base:'콘크리트 받침',blocked:'막힌 곳',sneaker:'운동화 세탁건조기'};
+function skKey(t){return String(t||'').toUpperCase().replace(/\(.*?\)|[^A-Z0-9]/g,'')}
+function skCat(o,W,D){
+  var t=String(o.type||''), lab=skKey(String(o.label||'').replace(/\d+(\.\d+)?\s*kg/ig,' '));
+  if(SK_FIX[t]) return CATALOG.filter(function(c){return c.title===SK_FIX[t]})[0]||null;
+  var grp=t==='washer'?['세탁기']:t==='dryer'?['건조기']:t==='stack'?['2단 세탁건조기','일체형']:null; if(!grp) return null;
+  var eqs=CATALOG.filter(function(c){return c.k==='eq'});
+  if(lab.length>=4&&/[A-Z]/.test(lab)&&/\d/.test(lab)){ var hit=eqs.filter(function(c){var m=skKey(c.model);return m.length>=4&&(lab.indexOf(m)>=0||m.indexOf(lab)>=0)}).sort(function(a,b){return (grp.indexOf(b.cat)>=0?2:0)+(b.std?1:0)-(grp.indexOf(a.cat)>=0?2:0)-(a.std?1:0)})[0]; if(hit) return hit; }
+  var L=eqs.filter(function(c){return grp.indexOf(c.cat)>=0}), kg=/(\d+)\s*kg/i.exec(o.label||'');
+  if(kg){ var kk=L.filter(function(c){return String(c.kg)===kg[1]}); if(kk.length) L=kk; }
+  if(!L.length) return null;
+  var sz=W>300&&D>300;
+  return L.slice().sort(function(a,b){ var sa=(sz?Math.abs(a.w-W)+Math.abs(a.d-D):0)+(a.std?0:250), sb=(sz?Math.abs(b.w-W)+Math.abs(b.d-D):0)+(b.std?0:250); return sa-sb; })[0];
+}
+function skPlace(list,ratio,st){
+  var made=[], miss=[], RT={down:0,left:90,up:180,right:270};
+  (Array.isArray(list)?list:[]).slice(0,120).forEach(function(o){
+    if(!o||!Array.isArray(o.box)||o.box.length!==4) return; var b=o.box.map(Number); if(b.some(function(v){return !isFinite(v)})) return;
+    var x1=Math.min(b[0],b[2]),x2=Math.max(b[0],b[2]),y1=Math.min(b[1],b[3]),y2=Math.max(b[1],b[3]);
+    var bw=(x2-x1)*ratio, bh=(y2-y1)*ratio, rot=RT[o.front]!=null?RT[o.front]:0, side=rot===90||rot===270;
+    var Wm=side?bh:bw, Dm=side?bw:bh; if(+o.w_mm>0) Wm=+o.w_mm; if(+o.d_mm>0) Dm=+o.d_mm;
+    var c=skCat(o,Wm,Dm); if(!c){ miss.push(String(o.label||o.type||'?')); return; }
+    var it=JSON.parse(JSON.stringify(c)); it.id=uid(); delete it.cat; delete it.src; delete it.kg_;
+    it.x=Math.round(((x1+x2)/2-st.x)*ratio); it.y=Math.round(((y1+y2)/2-st.y)*ratio); it.rot=rot;
+    var r10=function(v){return Math.max(100,Math.round(v/10)*10)};
+    if(it.k==='door'||it.k==='win'){ it.w=r10(+o.w_mm>0?+o.w_mm:Math.max(bw,bh)); snapWall(it,1200); if(it.k==='door') splitWins(it); }
+    else if(it.k==='blk'||(it.k==='fx'&&(isBase(it)||it.title==='빨래정리대'))){ it.w=r10(Wm); it.d=r10(Dm); if(it.col&&!it.wall){ var m=r10(Math.min(Wm,Dm)); if(it.round){it.w=it.d=m;} } }
+    S.items.push(it); made.push(it);
+  });
+  return {made:made,miss:miss};
 }
 function recognizeSketch(f){
   var msg=$('#skMsg'), p=(window.claude&&window.claude.use)?window.claude.use('sample'):Promise.resolve(null);
   Promise.resolve(p).catch(function(){return null}).then(function(sample){
     if(!sample){msg.innerHTML='<span class="warn">그림 읽기는 Claude에서 연 링크 페이지에서만 돼요. 이 화면에서는 "벽 직접 그리기"나 "네모난 방 새로 만들기"를 써 주세요.</span>';return}
-    msg.textContent='그림을 읽고 있어요… (10~30초 걸려요)';
+    msg.textContent='그림을 읽고 있어요… (20초~1분 걸려요)';
     return Promise.resolve(sample.limits?sample.limits():null).catch(function(){return null}).then(function(lim){
       if(lim&&!lim.images){msg.innerHTML='<span class="warn">이 화면에서는 그림을 보낼 수 없어요. "벽 직접 그리기"를 써 주세요.</span>';return}
-      return shrinkImage(f,1600).then(function(blob){return sample.json(SK_PROMPT,{images:blob,modelTier:'complex'})}).then(applySketch);
+      return shrinkImage(f,1500).then(function(blob){return sample.json(SK_PROMPT,{images:blob,modelTier:'complex'})}).then(applySketch);
     });
   }).catch(function(err){
     var c=err&&err.code, t='그림을 읽지 못했어요. 숫자를 더 크게 적어서 다시 찍어 보거나, "벽 직접 그리기"를 써 주세요.';
@@ -3309,11 +3352,20 @@ var CL={user:null,status:'',db:null,list:[],pending:[],un:[],unDoc:null,saveT:nu
 function cloudHost(){return /github\.io$/.test(location.hostname)||location.hostname==='localhost'}
 function cloudReady(){return !!(CL.user&&CL.status==='approved'&&CL.db&&!viewOnly)}
 /* 로그인·승인한 사람만 도면·견적서를 써요 (2026-12-09). 링크로 받은 도면 보기는 누구나 */
-function gateOk(){ return viewOnly||!!(CL.user&&CL.status==='approved') }
+/* 아티팩트 주소(claude.ai)에서는 파이어베이스 로그인이 안 돼서, 아티팩트 주인(대표)·편집 권한 있는 사람만 써요 */
+var ART={ok:false,chk:false,done:false};
+function artCheck(n){ if(cloudHost()||!localPage()||ART.chk) return;
+  if(!(window.claude&&window.claude.use)){ if((n||0)<24) setTimeout(function(){artCheck((n||0)+1)},500); else { ART.done=true; gateUi(); } return; }
+  ART.chk=true;
+  Promise.resolve(window.claude.use('user')).catch(function(){return null}).then(function(u){ if(!u) return false;
+    return Promise.resolve(u.isOwner()).then(function(o){ return o||u.canEdit(); }); }).catch(function(){return false})
+  .then(function(ok){ ART.ok=!!ok; ART.done=true; gateUi(); }); }
+function gateOk(){ return viewOnly||!!(CL.user&&CL.status==='approved')||ART.ok }
 function gateUi(){ var g=$('#gate'); if(!g) return; var onTool=$('#home').hidden&&(!$('#quote').hidden||!$('#app').inert);
   if(!onTool||gateOk()){ if(!g.hidden){ g.hidden=true; g.innerHTML=''; } return; }
   var t, m, b='';
-  if(!cloudHost()){ t='직원용 주소에서 써 주세요'; m='도면과 견적서는 로그인하고 승인받은 사람만 쓸 수 있어요.<br>casscass123.github.io/easywash-layout 에서 로그인해 주세요.'; b='<a class="primary" href="'+SHARE_BASE+'" target="_blank" rel="noopener">직원용 주소 열기</a>'; }
+  if(!cloudHost()&&localPage()&&!ART.done){ artCheck(); t='확인 중…'; m='잠시만 기다려 주세요.'; }
+  else if(!cloudHost()){ t='직원용 주소에서 써 주세요'; m='도면과 견적서는 로그인하고 승인받은 사람만 쓸 수 있어요.<br>casscass123.github.io/easywash-layout 에서 로그인해 주세요.'; b='<a class="primary" href="'+SHARE_BASE+'" target="_blank" rel="noopener">직원용 주소 열기</a>'; }
   else if(CL.offline){ t='연결할 수 없어요'; m='인터넷 연결을 확인하고 새로고침해 주세요.'; }
   else if(!CL.ready||(CL.user&&!CL.status)){ t='로그인 확인 중…'; m='잠시만 기다려 주세요.'; }
   else if(!CL.user){ t='로그인해 주세요'; m='도면과 견적서는 구글로 로그인하고<br>관리자 승인을 받은 사람만 쓸 수 있어요.'; b='<button type="button" class="primary" data-gate="home">첫 화면에서 로그인</button>'; }
