@@ -1683,6 +1683,14 @@ function resizeTo(d,w){
   var ax=onX?rotPt(1,0,o.rot||0):rotPt(0,1,o.rot||0), delta=((w.x-d.w0.x)*ax.x+(w.y-d.w0.y)*ax.y)*sg;
   var old=onX?o.w:o.d, min=minOf(it,onX?'w':'d'), nv=Math.max(min,RD((old+delta)/100)*100);
   if(Math.abs(delta)<30) nv=old;
+  /* 정렬 자석: 늘리는 끝을 옆 장비 끝·벽에 딱 맞춰요 (예: 콘크리트 받침을 옆 건조기 끝까지). 2026-12-09 */
+  guides=[]; var r0=(((o.rot||0)%360)+360)%360;
+  if(snapOn&&Math.abs(delta)>=30&&r0%90===0){ var wx=Math.abs(ax.x)>0.5, s1=(wx?ax.x:ax.y)*sg, oc=wx?o.x:o.y, perp=onX?o.d:o.w, pc=wx?o.y:o.x,
+      raw=oc+s1*(old+delta-old/2), thr=Math.max(60,14/view.sc), best=null, p0=pc-perp/2-2500, p1=pc+perp/2+2500;
+    var cand=function(v){ var dd=Math.abs(v-raw); if(dd<=thr&&(!best||dd<best.d)) best={v:v,d:dd}; };
+    S.items.forEach(function(q){ if(q===it||!(q.k==='eq'||q.k==='fx'||q.k==='blk')) return; var b=aabb(q); if(!b) return; var q0=wx?b.t:b.l, q1=wx?b.b:b.r; if(q1<p0||q0>p1) return; if(wx){cand(b.l);cand(b.r)}else{cand(b.t);cand(b.b)} });
+    var P=roomGeom().pts; for(var i=0;i<P.length;i++){ var A=P[i],B=P[(i+1)%P.length]; if(wx&&Math.abs(A.x-B.x)<1) cand(A.x); if(!wx&&Math.abs(A.y-B.y)<1) cand(A.y); }
+    if(best){ var nv3=s1*(best.v-oc)+old/2; if(nv3>=min){ nv=RD(nv3); guides.push(wx?{x:best.v}:{y:best.v}); } } }
   it.w=o.w; it.d=o.d; it[onX?'w':'d']=nv;
   if(isSet(it)&&isLocked(it)&&it.k!=='door'&&old>0) it[onX?'d':'w']=RD((onX?o.d:o.w)*nv/old);
   it.x=o.x+ax.x*sg*(nv-old)/2; it.y=o.y+ax.y*sg*(nv-old)/2;
