@@ -714,10 +714,10 @@ header.top .brand .ic{display:inline-block}
         <p class="muted">벽 숫자를 누르면 길이를 고칠 수 있어요.</p>
         <details id="skBox" open>
           <summary>사진·도면 올려서 만들기</summary>
-          <p class="muted">손으로 그린 그림이든 캐드 도면이든 사진(캡처)을 올리면 방 모양, 적힌 치수, 세탁기·건조기·기둥·문까지 읽어서 도면을 만들어 줘요. 읽은 숫자는 벽 숫자를 눌러 고칠 수 있어요.</p>
+          <p class="muted">손으로 그린 그림이든 캐드 도면이든 사진·캡처·PDF를 올리면 방 모양, 적힌 치수, 세탁기·건조기·기둥·문까지 읽어서 도면을 만들어 줘요. 읽은 숫자는 벽 숫자를 눌러 고칠 수 있어요.</p>
           <label class="skLen">가장 긴 벽 길이 <small>(mm, 치수가 안 적혀 있을 때만)</small><input id="skLen" inputmode="numeric" placeholder="예: 8500" autocomplete="off"></label>
           <div class="btns"><button type="button" class="primary" id="skBtn">사진·도면 올리기</button></div>
-          <input type="file" id="skInput" accept="image/*" hidden>
+          <input type="file" id="skInput" accept="image/*,application/pdf,.pdf" hidden>
           <div id="skMsg" class="muted"></div>
         </details>
         <details id="wallsBox" hidden>
@@ -3046,6 +3046,28 @@ var SK_PROMPT='This image shows the floor plan of one shop room (a self-service 
 'Item "type" is one of: washer, dryer, stack (two machines stacked, 2단), sneaker (운동화), folding (빨래정리대 / work table), coin (동전교환기), coffee, table, chair, column, column_round, door, window, glass (glass shop front), toilet, storage, staffroom, base (concrete base under machines), blocked, other. '+
 '"label" is the model name or text written on or next to the item (for example "TW3100", "건조기 30kg", "MDG500"), or "" if none. "box" is the item\'s bounding box in pixels. "front" is the side the machine door faces (usually toward the open floor), null if unknown or not a machine. "w_mm"/"d_mm" only when a size is written for that item, else null. '+
 '"notes": anything worth knowing, in short Korean.';
+/* PDF는 첫 쪽을 그림으로 바꿔요 (pdf.js). 흰 여백은 잘라서 도면을 크게 */
+var pdfjsP=null;
+function loadPdfJs(){ if(pdfjsP) return pdfjsP; var V='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+  pdfjsP=new Promise(function(ok,no){ var sc=document.createElement('script'); sc.src=V+'pdf.min.js'; sc.onload=function(){ var L=window.pdfjsLib; if(!L) return no(new Error('pdfjs')); L.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js'; ok(L); }; sc.onerror=no; document.head.appendChild(sc); }).catch(function(e){ pdfjsP=null; throw e; });
+  return pdfjsP; }
+function isPdf(f){ return f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name||'')); }
+function pdfToImage(file,maxd){
+  return Promise.all([loadPdfJs(),file.arrayBuffer()]).then(function(r){ return r[0].getDocument({data:new Uint8Array(r[1])}).promise; }).then(function(doc){
+    return doc.getPage(1).then(function(pg){
+      var v1=pg.getViewport({scale:1}), sc=Math.min(6,3200/Math.max(v1.width,v1.height)), vp=pg.getViewport({scale:sc});
+      var c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+      return pg.render({canvasContext:x,viewport:vp}).promise.then(function(){
+        var W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,x0=W,y0=H,x1=-1,y1=-1;
+        for(var yy=0;yy<H;yy+=2) for(var xx=0;xx<W;xx+=2){ var i=(yy*W+xx)*4; if(d[i]<235||d[i+1]<235||d[i+2]<235){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; } }
+        if(x1<0){x0=0;y0=0;x1=W-1;y1=H-1;} var m=Math.round(Math.max(W,H)*0.01); x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(W-1,x1+m); y1=Math.min(H-1,y1+m);
+        var cw=x1-x0+1, ch=y1-y0+1, k=Math.min(1,maxd/Math.max(cw,ch)), o=document.createElement('canvas'); o.width=Math.round(cw*k); o.height=Math.round(ch*k);
+        var ox=o.getContext('2d'); ox.fillStyle='#fff'; ox.fillRect(0,0,o.width,o.height); ox.imageSmoothingQuality='high'; ox.drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);
+        return new Promise(function(ok,no){ o.toBlob(function(b){ b?ok({blob:b,pages:doc.numPages}):no(new Error('img')); },'image/png'); });
+      });
+    });
+  });
+}
 function shrinkImage(file,maxd){
   return new Promise(function(res,rej){
     var url=URL.createObjectURL(file), img=new Image();
@@ -3117,12 +3139,18 @@ function recognizeSketch(f){
     msg.textContent='그림을 읽고 있어요… (20초~1분 걸려요)';
     return Promise.resolve(sample.limits?sample.limits():null).catch(function(){return null}).then(function(lim){
       if(lim&&!lim.images){msg.innerHTML='<span class="warn">이 화면에서는 그림을 보낼 수 없어요. "벽 직접 그리기"를 써 주세요.</span>';return}
-      return shrinkImage(f,1500).then(function(blob){return sample.json(SK_PROMPT,{images:blob,modelTier:'complex'})}).then(applySketch);
+      var pdf=isPdf(f); if(pdf) msg.textContent='PDF를 그림으로 바꾸고 있어요…';
+      return (pdf?pdfToImage(f,1500):shrinkImage(f,1500).then(function(b){return {blob:b,pages:1}})).catch(function(){ throw {code:pdf?'bad_pdf':'bad_img'}; }).then(function(r){
+        msg.textContent='그림을 읽고 있어요… (20초~1분 걸려요)'+(r.pages>1?' · PDF '+r.pages+'쪽 중 첫 쪽만 읽어요':'');
+        return sample.json(SK_PROMPT,{images:r.blob,modelTier:'complex'}).then(function(d){ applySketch(d); if(r.pages>1) $('#skMsg').insertAdjacentHTML('beforeend','<br><span class="muted">PDF '+r.pages+'쪽 중 첫 쪽만 읽었어요. 다른 쪽이 도면이면 그 쪽만 따로 저장해서 올려 주세요.</span>'); });
+      });
     });
   }).catch(function(err){
     var c=err&&err.code, t='그림을 읽지 못했어요. 숫자를 더 크게 적어서 다시 찍어 보거나, "벽 직접 그리기"를 써 주세요.';
     if(c==='not_granted'||c==='declined') t='Claude에게 그림을 보내는 걸 허용하지 않아서 읽지 못했어요.';
     else if(c==='rate_limited') t='잠시 뒤에 다시 시도해 주세요. 사용 한도에 닿았어요.';
+    else if(c==='bad_pdf') t='PDF를 열지 못했어요. 암호가 걸린 PDF인지 확인하거나, 도면 부분을 캡처해서 올려 주세요.';
+    else if(c==='bad_img') t='그림 파일을 열지 못했어요. JPG나 PNG로 다시 올려 주세요.';
     else if(c==='bad_shape') t='방 모양을 읽지 못했어요. 벽선을 굵고 또렷하게 그려서 다시 올려 주세요.';
     msg.innerHTML='<span class="warn">'+t+'</span>';
   });
