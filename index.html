@@ -5430,6 +5430,8 @@ function scene3(low){
     var isG=i===gw||i===gf; W.glass=isG; W.signSide=i===gw;
     var gpiece=function(a,b,y0,y1){ var w=b-a, c=(a+b)/2, o=WT*0.55, at=function(cc,y,ww,hh,dd,mat){ var m=box3(ww,hh,dd,mat,A.x*M+ux*cc+nx*o,y,A.y*M+uy*cc+nz*o); m.rotation.y=rotY; sc.add(m); return m; };
       at(c,(y0+y1)/2,w,y1-y0,0.02,GLS);
+      /* 문 옆에 남는 40cm 안쪽 좁은 유리는 검은 틀·시트지 없이 유리만 (자동문 옆 겹틀, v163) */
+      if(w<0.4) return;
       var nf=Math.max(1,Math.round(w/1.9)); for(var f=0;f<=nf;f++) at(a+w*f/nf,(y0+y1)/2,0.035,y1-y0,0.07,FRM);
       if(y1>H-0.01&&y0<H-0.6) at(c,H-0.45,w,0.025,0.07,FRM);
       if(y0<0.01&&y1>1.1){ at(c,0.05,w,0.1,0.1,FRM); var fm2=new THREE.MeshBasicMaterial({map:filmTex3(w,nf)}), sd=lam3(facade3().filmSide); var fl2=box3(w,0.82,0.008,[sd,sd,sd,sd,fm2,fm2],A.x*M+ux*c+nx*(o+0.016),0.51,A.y*M+uy*c+nz*(o+0.016)); fl2.rotation.y=rotY; sc.add(fl2); } };
