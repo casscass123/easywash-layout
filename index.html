@@ -909,6 +909,8 @@ CATALOG.push(
   F('매장용품','스타벅스 커피머신',970,770,1800,{fixed:true,lines:['프리미엄 무인 커피머신 (삼성 cafe bespoke)']}),
   F('매장용품','동전교환기 + 쓰레기통',720,300,0,{lines:['위 동전교환기','아래 쓰레기통 (수납장)'],set:'coin'}),
   F('매장용품','테이블 · 의자 세트',550,1595,0,{shape:'tset',src:'대략'}),
+  /* 이지워시 매장 창가 바 테이블: 밝은 원목 긴 상판(깊이 약 400) + 나무 사각 스툴(검정 철제 다리). 크기는 스툴 자리까지 포함 */
+  F('매장용품','바 테이블',3000,850,1000,{shape:'bar',td:400,src:'대략'}),
   F('매장용품','테이블 (원형)',550,550,0,{shape:'circle',set:'single',src:'대략'}),
   F('매장용품','의자',450,450,0,{shape:'circle',set:'single',src:'대략'}),
   {id:'c'+uid(),k:'door',cat:'문·창·메모',model:'',title:'문 (여닫이)',flipY:true,w:800,d:130,h:0,elec:'',src:'도면',shape:'rect'},
@@ -924,6 +926,8 @@ CATALOG.push(
   {id:'c'+uid(),k:'blk',cat:'공간·기둥',model:'',title:'기둥 (네모)',col:true,w:500,d:500,h:0,elec:'',src:'대략',shape:'rect'},
   {id:'c'+uid(),k:'blk',cat:'공간·기둥',model:'',title:'기둥 (원형)',col:true,round:true,w:500,d:500,h:0,elec:'',src:'대략',shape:'rect'}
 );
+function barLay(it){ var w=it.w, d=it.d, td=Math.min(it.td||400,Math.max(200,d*0.6)), n=Math.max(1,Math.floor(w/700)), ss=Math.max(220,Math.min(380,(d-td)*0.9,w/n*0.62)), sy=-d/2+td+Math.max(ss/2+30,(d-td)/2-10);
+  var xs=[]; for(var i=0;i<n;i++) xs.push(-w/2+w*(i+0.5)/n); return {td:td,n:n,ss:ss,sy:Math.min(sy,d/2-ss/2),xs:xs}; }
 function isBase(it){return !!it&&it.k==='fx'&&(it.base===true||it.title==='콘크리트 받침')}
 function isFixed(it){return !!it&&it.k==='fx'&&(it.fixed===true||it.title==='스타벅스 커피머신')}
 function isMdoor(it){return !!it&&it.k==='fx'&&(it.mdoor===true||it.title==='기계실 문')}
@@ -1295,6 +1299,14 @@ function itemSVG(it,k,ui,G){
     [[-off,cd,it.noA],[0,w],[off,cd,it.noB]].forEach(function(c){if(c[2]) return; t0+='<ellipse cx="0" cy="'+c[0]+'" rx="'+(c[1]/2)+'" ry="'+(c[1]/2)+'" fill="'+(S.meta.tint===false?'#fff':'#f4eee5')+'" stroke="'+INK+'" stroke-width="'+sw+'"/>'});
     return g+'<rect x="'+(-w/2)+'" y="'+ty0+'" width="'+w+'" height="'+(ty1-ty0)+'" fill="transparent"/>'+t0+'<text transform="rotate('+(-rot)+')" y="'+(tfs*0.35)+'" font-size="'+tfs+'" text-anchor="middle" fill="#111" font-family=\''+FONT+'\'>테이블</text></g>';
   }
+  if(it.shape==='bar'){
+    var bl=barLay(it), bfill=S.meta.tint===false?'#fff':'#f4eee5', bfs=Math.min(bl.td*0.42,130*Math.max(k,1),0.8*w/Math.max(1,estW('바 테이블',1,false))), bo='';
+    bo+='<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'" fill="transparent"/>';
+    bl.xs.forEach(function(sx){ bo+='<rect x="'+(sx-bl.ss/2)+'" y="'+(bl.sy-bl.ss/2)+'" width="'+bl.ss+'" height="'+bl.ss+'" rx="'+(bl.ss*0.18)+'" fill="#fff" stroke="'+INK+'" stroke-width="'+(sw*0.8)+'" stroke-dasharray="'+(bl.ss*0.12)+' '+(bl.ss*0.06)+'"/>'; });
+    bo+='<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+bl.td+'" fill="'+bfill+'" stroke="'+INK+'" stroke-width="'+sw+'"/>';
+    bo+='<text transform="translate(0 '+(-d/2+bl.td/2)+') rotate('+(-rot)+')" y="'+(bfs*0.35)+'" font-size="'+bfs+'" text-anchor="middle" fill="#111" font-family=\''+FONT+'\'>바 테이블</text>';
+    return g+bo+'</g>';
+  }
   if(it.k==='blk'&&(it.zone||it.col)) return g+zoneSVG(it,w,d,rot,k,ui,G)+'</g>';
   if(isBase(it)){ var cm=function(v){return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}, bt='콘크리트(w*d*h) '+cm(it.w)+'*'+cm(it.d)+'*'+cm(it.h||200), bfs=Math.min(150*Math.max(k,1),d*0.16,0.9*w/Math.max(1,estW(bt,1,false)));
     out=g+'<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'" fill="#b9bcbf" stroke="#5f666c" stroke-width="10"/>';
@@ -1341,7 +1353,7 @@ function itemSVG(it,k,ui,G){
     if(ui){var ra=rotPt(-w/2,yy,rot), rb=rotPt(w/2,yy,rot), nn=rotPt(0,1,rot); regDim(key,it.x+ra.x,it.y+ra.y,it.x+rb.x,it.y+rb.y,nn.x,nn.y);}
     out+=autoWrap(key,dimLine(-w/2,yy,w/2,yy,fmt(w),k,{pr:rot,fixed:[0,1]}),-w/2,yy+40*k,w/2,yy+40*k,k,ui);
   }
-  if(S.meta.frontMark!==false&&(it.k==='eq'||it.k==='fx')&&!isBase(it)&&it.shape!=='circle'&&it.shape!=='tset'){
+  if(S.meta.frontMark!==false&&(it.k==='eq'||it.k==='fx')&&!isBase(it)&&it.shape!=='circle'&&it.shape!=='tset'&&it.shape!=='bar'){
     var fs3=Math.max(45,Math.min(120,Math.min(w,d)*0.11));
     out+='<path d="M '+(-fs3)+' '+(d/2-fs3*1.25)+' L '+fs3+' '+(d/2-fs3*1.25)+' L 0 '+(d/2-fs3*0.2)+' Z" fill="#1d6fa8" opacity=".85" pointer-events="none"/>';
   }
@@ -3081,7 +3093,7 @@ var SK_PROMPT='This image shows the floor plan of one shop room (a self-service 
 'Return JSON only, with this shape: {"kind":"sketch"|"cad","start":{"x":number,"y":number},"walls":[{"heading":number,"len_mm":number|null,"rel":number,"sure":boolean}],"items":[{"type":string,"label":string,"box":[x1,y1,x2,y2],"front":"up"|"down"|"left"|"right"|null,"w_mm":number|null,"d_mm":number|null}],"notes":string}. '+
 '"start" is the pixel position of the first corner. One "walls" entry per straight wall, in walking order. "heading" is the walking direction in degrees: 0 = right, 90 = down, 180 = left, 270 = up; use exact multiples of 90 unless the wall is clearly diagonal. "rel" is the wall length in pixels of this image. '+
 '"len_mm" is the number written for that wall, in millimetres (Korean plans write mm, for example 2000, 3500, 8450); null when no number is written for that wall. On a CAD drawing use the dimension that measures that wall; if only a total over several walls is written, split it only when the split is certain, otherwise null. Never invent a number. If a number is unclear give your best reading and set "sure" to false. The polygon must close. '+
-'Item "type" is one of: wall (inner partition), washer, dryer, stack (two machines stacked, 2단), sneaker (운동화), folding (빨래정리대 / work table), coin (동전교환기), coffee, table, chair, column, column_round, door, window, glass (glass shop front), toilet, storage, staffroom, base (concrete base under machines), blocked, other. '+
+'Item "type" is one of: wall (inner partition), bar (bar table / BAR TABLE counter with stools, usually along the window; box = the counter plus its stools), washer, dryer, stack (two machines stacked, 2단), sneaker (운동화), folding (빨래정리대 / work table), coin (동전교환기), coffee, table, chair, column, column_round, door, window, glass (glass shop front), toilet, storage, staffroom, base (concrete base under machines), blocked, other. '+
 '"label" is the model name or text written on or next to the item (for example "TW3100", "건조기 30kg", "MDG500"), or "" if none. "box" is the item\'s bounding box in pixels. "front" is the side the machine door faces (usually toward the open floor), null if unknown or not a machine. "w_mm"/"d_mm" only when a size is written for that item, else null. '+
 '"notes": anything worth knowing, in short Korean. '+
 'RULES FOR CAD DRAWINGS: (a) The outline is the whole shop unit inside its outer walls, including the area behind the machines; partition walls inside the shop are NOT part of the outline, list them as items of type "wall". (b) Follow the INNER face of thick walls; a wall thickness written as its own small dimension (like 270, 200, 100) is not a room wall. (c) Dimension chains: an overall dimension equals the sum of the smaller dimensions in the chain beside it (for example 13,165 = 8,050 + 270 + 4,845). Give each wall the chain segment(s) that measure exactly that wall; add segments when a wall spans several; check that opposite sides add up, so the outline closes. (d) An angled wall (for example a diagonal entrance) keeps its real heading (45, 135, 225, 315 or similar) and its own written length (for example 3,920 measured along the diagonal). (e) Text on CAD drawings is often rotated 90 degrees; read it anyway. Machine labels often look like "2단세탁기 건조기 W840*D1100*H2070": then w_mm=840, d_mm=1100.';
@@ -3224,7 +3236,7 @@ function applySketch(data){
     (localPage()?'<br>다 고친 뒤 위 「링크 보내기」로 직원용 주소에 넘겨서 「내 도면으로 가져와 고치기」를 누르면 함께 쓰는 도면 목록에 저장돼요.':'');
 }
 /* 읽은 항목 → 장비 목록에서 고르기: 적힌 모델명 > 적힌 kg > 크기가 가장 비슷한 것(기본 모델 우선) */
-var SK_FIX={folding:'빨래정리대',coin:'동전교환기 + 쓰레기통',coffee:'스타벅스 커피머신',table:'테이블 (원형)',chair:'의자',column:'기둥 (네모)',column_round:'기둥 (원형)',door:'문 (여닫이)',window:'창문 (파란선)',glass:'통유리 (매장 앞면)',toilet:'화장실',storage:'창고',staffroom:'직원실',base:'콘크리트 받침',blocked:'막힌 곳',wall:'벽',sneaker:'운동화 세탁건조기'};
+var SK_FIX={folding:'빨래정리대',coin:'동전교환기 + 쓰레기통',coffee:'스타벅스 커피머신',table:'테이블 (원형)',chair:'의자',column:'기둥 (네모)',column_round:'기둥 (원형)',door:'문 (여닫이)',window:'창문 (파란선)',glass:'통유리 (매장 앞면)',toilet:'화장실',storage:'창고',staffroom:'직원실',base:'콘크리트 받침',blocked:'막힌 곳',wall:'벽',bar:'바 테이블',sneaker:'운동화 세탁건조기'};
 function skKey(t){return String(t||'').toUpperCase().replace(/\(.*?\)|[^A-Z0-9]/g,'')}
 function skCat(o,W,D){
   var t=String(o.type||''), lab=skKey(String(o.label||'').replace(/\d+(\.\d+)?\s*kg/ig,' '));
@@ -3250,6 +3262,7 @@ function skPlace(list,ratio,st){
     it.x=Math.round(((x1+x2)/2-st.x)*ratio); it.y=Math.round(((y1+y2)/2-st.y)*ratio); it.rot=rot;
     var r10=function(v){return Math.max(100,Math.round(v/10)*10)};
     if(it.k==='door'||it.k==='win'){ it.w=r10(+o.w_mm>0?+o.w_mm:Math.max(bw,bh)); snapWall(it,1200); if(it.k==='door') splitWins(it); }
+    else if(it.shape==='bar'){ it.w=r10(Wm); if(Dm>=500) it.d=r10(Dm); }
     else if(it.k==='blk'||(it.k==='fx'&&(isBase(it)||it.title==='빨래정리대'))){ it.w=r10(Wm); it.d=r10(Dm); if(it.col&&!it.wall){ var m=r10(Math.min(Wm,Dm)); if(it.round){it.w=it.d=m;} } }
     S.items.push(it); made.push(it);
   });
@@ -4508,6 +4521,20 @@ function machRoom3(g,it,w,d,h,T,W,dry,ty){
     mats.push(leaf,fr,hm,sp.material,am); g=dg0; } }
   return mats;
 }
+/* 바 테이블 (이지워시 매장 창가): 밝은 원목 상판 + 양 끝 나무 옆판 + 앞쪽 검정 발받침, 나무 사각 스툴(검정 철제 다리) */
+function bar3(g,it,w,d,h,L){
+  var bl=barLay(it), td=bl.td*M, wood=woodMat3(L.wood,false), pn=woodMat3(L.wood,true), blk=phong3(0x1e2226,50,0x444444), zc=-d/2+td/2, tt=0.045, st=0.04;
+  slab3(g,w,tt,td,0.006,wood,0,h-tt/2,zc);
+  [-1,1].forEach(function(s2){ rbox3(g,st,h-tt,td,pn,s2*(w/2-st/2),(h-tt)/2,zc); });
+  rbox3(g,w-2*st,0.12,0.018,pn,0,h-tt-0.06,-d/2+0.01);
+  if(w>0.3) rbox3(g,w-2*st-0.02,0.022,0.022,blk,0,0.26,-d/2+td-0.05);
+  var sh=Math.max(0.55,Math.min(0.78,h-0.28)), ss=bl.ss*M;
+  bl.xs.forEach(function(sx){ var c=new THREE.Group(), x=sx*M, z=bl.sy*M;
+    slab3(c,ss,0.04,ss,ss*0.12,wood,0,sh-0.02,0);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ tube3(c,[[q[0]*ss*0.36,sh-0.04,q[1]*ss*0.36],[q[0]*ss*0.43,0.005,q[1]*ss*0.43]],0.012,blk); });
+    var fr=sh*0.36, fo=ss*0.39; [[0,fo,ss*0.8,0.014],[0,-fo,ss*0.8,0.014],[fo,0,0.014,ss*0.8],[-fo,0,0.014,ss*0.8]].forEach(function(b){ c.add(box3(b[2],0.014,b[3],blk,b[0],fr,b[1])); });
+    c.position.set(x,0,z); g.add(c); });
+}
 function chair3(gp,x,z,r,ang,wood){
   var c=new THREE.Group(), leg=phong3(new THREE.Color(wood).getHex(),20), seat=phong3(0xece5d6,10), s=Math.max(0.36,r*1.55);
   slab3(c,s,0.05,s*0.96,s*0.25,seat,0,0.45,0);
@@ -4648,6 +4675,7 @@ function item3(it){
   if(it.k==='door'||it.k==='win') openingDetail3(g,it,w);
   else if(it.k==='blk'&&(it.zone||it.col)) zone3(g,it,w,d,L);
   else if(it.shape==='tset'){ var off=it.w*1.04*M; table3(g,0,0,w/2,L.wood); if(!it.noA) chair3(g,0,-off,w*0.36,0,L.wood); if(!it.noB) chair3(g,0,off,w*0.36,Math.PI,L.wood) }
+  else if(it.shape==='bar') bar3(g,it,w,d,(it.h||1000)*M,L);
   else if(special3(g,it,w,d)){}
   else if(it.shape==='circle'){ if(/의자/.test(it.title||'')) chair3(g,0,0,Math.min(w,d)*0.38,0,L.wood); else table3(g,0,0,Math.min(w,d)/2,L.wood) }
   else if(it.k==='blk'){ /* 막힌 곳: 가벽이 아니라 살짝 비치는 어두운 덩어리 */ var bh=0.03, bm=new THREE.MeshPhongMaterial({color:0x2b3238,transparent:true,opacity:0.6,depthWrite:false,shininess:10}); bm.userData.op=0.55; rbox3(g,w,bh,d,bm,0,bh/2,0); var e=edges3(g.children[0],0x1b2025); g.add(e) }
@@ -5372,6 +5400,7 @@ function plan3(x,ax,ay,aw,ah,groups){
     var circ=function(cx,cy,r,f){x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle=f;x.fill();x.stroke()};
     if(it.k==='door'){var f=it.flip?-1:1,gy=it.flipY?-1:1,R=((it.unlock&&it.swing>0)?it.swing:it.w)*s;x.fillStyle=shade3(L.floor,1.14);x.fillRect(-w/2,-125*s,w,128*s);x.scale(f,gy);x.beginPath();x.moveTo(-w/2,0);x.lineTo(-w/2,R);x.lineWidth=5;x.stroke();x.beginPath();x.arc(-w/2,0,R,0,Math.PI/2);x.lineWidth=2;x.setLineDash([9,7]);x.stroke()}
     else if(it.k==='win'){x.fillStyle='#fff';x.fillRect(-w/2,-125*s,w,128*s);x.fillStyle='#57b3e8';x.fillRect(-w/2,-80*s,w,40*s)}
+    else if(it.shape==='bar'){var bl=barLay(it);x.fillStyle='#d9dee2';bl.xs.forEach(function(sx){x.fillRect((sx-bl.ss/2)*s,(bl.sy-bl.ss/2)*s,bl.ss*s,bl.ss*s);x.strokeRect((sx-bl.ss/2)*s,(bl.sy-bl.ss/2)*s,bl.ss*s,bl.ss*s)});x.fillStyle=L.wood;x.fillRect(-w/2,-d/2,w,bl.td*s);x.strokeRect(-w/2,-d/2,w,bl.td*s)}
     else if(it.shape==='tset'){var off=it.w*1.04*s;if(!it.noA)circ(0,-off,w*0.41,'#aac0cd');if(!it.noB)circ(0,off,w*0.41,'#aac0cd');circ(0,0,w/2,L.wood)}
     else if(it.shape==='circle'){x.beginPath();x.ellipse(0,0,w/2,d/2,0,0,7);x.fillStyle=/의자/.test(it.title||'')?'#aac0cd':L.wood;x.fill();x.stroke()}
     else { x.fillStyle=it.k==='blk'?'#c3c9cd':isMachine(it)?(S.meta.tint===false?'#fff':tintOf(it)):'#efe3d1'; x.shadowColor='rgba(20,30,40,.22)';x.shadowBlur=14;x.shadowOffsetY=5;x.fillRect(-w/2,-d/2,w,d);x.shadowColor='transparent';x.strokeRect(-w/2,-d/2,w,d);
