@@ -482,8 +482,8 @@ header.top .brand .ic{display:inline-block}
 /* 같이 보는 사람 표시 */
 #prLayer{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .prMk{position:absolute;width:0;height:0;transition:left .18s linear,top .18s linear}
-.prMk.fade{opacity:.35;transition:opacity .6s,left .18s linear,top .18s linear}
-.prDot{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.prMk.fade{opacity:.35}
+.prDot{position:absolute;left:-12px;top:-12px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:transparent;border:3.5px solid var(--c);box-shadow:0 0 0 2px #fff,inset 0 0 0 1.5px #fff,0 1px 5px rgba(0,0,0,.3)} /* 빈 원 (2026-12-09) */
 .prRip{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:3px solid var(--c);animation:prRip 1.2s ease-out forwards}
 @keyframes prRip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
 #prLayer .prTag{position:absolute;left:14px;top:10px;width:max-content;max-width:min(420px,70vw);overflow:hidden;text-overflow:ellipsis;pointer-events:auto;white-space:nowrap;min-height:0;padding:5px 10px;border:0;border-radius:8px;background:var(--c);color:#fff;font-size:14px;font-weight:500;box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -3426,7 +3426,7 @@ function prWatch(id){
   PR.un=CL.db.collection('presence').where('doc','==',id).onSnapshot(function(q){
     q.docChanges().forEach(function(ch){ var v=ch.doc.data(), k=ch.doc.id; if(ch.type==='removed'||v.sid===PR.sid){ delete PR.peers[k]; return; }
       if(Date.now()-v.at>30000) return; /* 오래된 것은 안 보여요 */
-      var old=PR.peers[k]; PR.peers[k]={v:v,seen:Date.now(),rip:(v.kind==='down'&&(!old||old.v.at!==v.at))?Date.now():(old?old.rip:0)}; });
+      var old=PR.peers[k]; PR.peers[k]={v:v,seen:Date.now(),rip:((v.kind==='down'||(v.kind==='up'&&!(old&&(old.v.kind==='down'||old.v.kind==='drag'))))&&(!old||old.v.at!==v.at))?Date.now():(old?old.rip:0)}; });
     prDraw();
   },function(e){ if(!PR.warned){ PR.warned=true; console.warn('같이 보기 표시를 받지 못했어요',e); } });
 }
@@ -3434,7 +3434,7 @@ function prDraw(){
   var lay=$('#prLayer'); if(!lay||!PR) return; var keys=Object.keys(PR.peers), now=Date.now(), html='', other=[];
   if(!keys.length){ if(lay.innerHTML) lay.innerHTML=''; clearInterval(PR.tick); PR.tick=null; return; }
   var sr=svg.getBoundingClientRect(), st=$('#stage').getBoundingClientRect(), ox=sr.left-st.left, oy=sr.top-st.top;
-  keys.forEach(function(k){ var P=PR.peers[k], v=P.v, life=v.kind==='up'?5000:9000, age=now-P.seen; if(age>life){ delete PR.peers[k]; return; }
+  keys.forEach(function(k){ var P=PR.peers[k], v=P.v, life=v.kind==='up'?1200:9000, age=now-P.seen; /* 손을 떼면 1초 안에 사라져요 */ if(age>life){ delete PR.peers[k]; return; }
     var c=prCol(v.uid), nm=esc(v.name);
     if(v.pg!==S.pg){ other.push('<button type="button" class="prPage" data-prpg="'+v.pg+'" style="--c:'+c+'"><i></i><span><b>'+nm+'</b>님은 '+(v.pg+1)+'쪽을 보고 있어요 · 보러 가기</span></button>'); return; }
     var it=v.item&&getItem(v.item), bx=it&&aabb(it);
@@ -3443,15 +3443,15 @@ function prDraw(){
     var cx=Math.max(14,Math.min(W-14,px)), cy=Math.max(14,Math.min(H-14,py));
     var act=v.kind==='drag'?(v.label?'옮기는 중':'끄는 중'):v.kind==='up'?'놓음':'누름';
     var txt='<b>'+nm+'</b>'+(v.label?' · '+esc(v.label):'')+' '+act+(off?' · 화면 밖, 눌러서 보기':'');
-    html+='<div class="prMk'+(off?' off':'')+(cx>W-260?' flipX':'')+(cy>H-60?' flipY':'')+(age>(life-1500)?' fade':'')+'" style="--c:'+c+';left:'+cx+'px;top:'+cy+'px">'+(now-P.rip<1200?'<i class="prRip" style="animation-delay:-'+(now-P.rip)+'ms"></i>':'')+'<i class="prDot"></i><button type="button" class="prTag" data-prgo="'+k+'">'+txt+'</button></div>';
+    html+='<div class="prMk'+(off?' off':'')+(cx>W-260?' flipX':'')+(cy>H-60?' flipY':'')+(v.kind!=='up'&&age>(life-1500)?' fade':'')+'" style="--c:'+c+';left:'+cx+'px;top:'+cy+'px'+(v.kind==='up'?';opacity:'+Math.max(0,1-age/life).toFixed(2):'')+'">'+(now-P.rip<1200?'<i class="prRip" style="animation-delay:-'+(now-P.rip)+'ms"></i>':'')+'<i class="prDot"></i><button type="button" class="prTag" data-prgo="'+k+'">'+txt+'</button></div>';
   });
   lay.innerHTML=html+(other.length?'<div class="prPages">'+other.join('')+'</div>':'');
-  if(!PR.tick) PR.tick=setInterval(prDraw,400);
+  if(!PR.tick) PR.tick=setInterval(prDraw,200);
 }
 /* 내가 누르고 끄는 것 보내기 (도면판에서만) */
 svg.addEventListener('pointerdown',function(e){ if(e.button>1||Object.keys(ptrs).length>1) return; var h=hitOf(e); PR.item=(h&&h.t==='i'&&getItem(h.id))||null; PR.dragged=false; prSend('down',toWorld(e),PR.item,true); });
 svg.addEventListener('pointermove',function(e){ if(!drag||!drag.moved||pinch||drag.mode==='pan') return; PR.dragged=true; prSend('drag',toWorld(e),PR.item); });
-svg.addEventListener('pointerup',function(e){ if(pinch) return; if(PR.dragged) prSend('up',toWorld(e),PR.item,true); PR.item=null; PR.dragged=false; });
+svg.addEventListener('pointerup',function(e){ if(pinch) return; prSend('up',toWorld(e),PR.item,true); PR.item=null; PR.dragged=false; }); /* 누르기만 해도 손을 떼면 사라지게 */
 $('#stage').addEventListener('click',function(e){
   var g=e.target.closest('[data-prgo]'); if(g){ var P=PR.peers[g.getAttribute('data-prgo')]; if(!P) return; var r=svg.getBoundingClientRect(); view.x=P.v.x-r.width/2/view.sc; view.y=P.v.y-r.height/2/view.sc; if(typeof clampView==='function') clampView(); render(); return; }
   var pg=e.target.closest('[data-prpg]'); if(pg){ var n=+pg.getAttribute('data-prpg'); var b=document.querySelectorAll('#pages button')[n]; if(b) b.click(); }
