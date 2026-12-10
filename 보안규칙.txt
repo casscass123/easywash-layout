@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'cass9481@naver.com'; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function approved() { return isAdmin() || (signedIn() && me().status == 'approved'); }
+    // 등급: 본사(hq)·협력사(partner). 등급은 대표만 정해요. 예전에 승인된 사람(등급 없음)은 본사
+    function isHQ() { return isAdmin() || (approved() && me().get('role', 'hq') != 'partner'); }
+    function isPartner() { return !isAdmin() && approved() && me().get('role', 'hq') == 'partner'; }
+    function grpOf(d) { return d.get('grp', 'hq'); }
+    function inGrp(d) { return (isHQ() && grpOf(d) == 'hq') || (isPartner() && grpOf(d) == 'partner'); }
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid && ((request.resource.data.status == 'pending' && !('role' in request.resource.data)) || isAdmin());
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid && request.resource.data.status == resource.data.status && request.resource.data.get('role', '') == resource.data.get('role', ''));
+      allow delete: if isAdmin();
+    }
+    // 도면: 본사는 본사 도면, 협력사는 협력사 도면만. 만든 사람만 고침. 「같이 수정」(share=='all')이면 같은 쪽 사람 모두. 지우기·바꾸기 설정은 만든 사람과 대표만
+    function owns(d) { return d.createdBy.uid == request.auth.uid; }
+    match /drawings/{id} {
+      allow read: if isHQ() || (isPartner() && resource.data.grp == 'partner');
+      allow create: if owns(request.resource.data) && ((isHQ() && grpOf(request.resource.data) == 'hq') || (isPartner() && grpOf(request.resource.data) == 'partner'));
+      allow update: if grpOf(request.resource.data) == grpOf(resource.data) && (isAdmin() || (inGrp(resource.data) && (owns(resource.data) || (resource.data.get('share','owner') == 'all' && request.resource.data.get('share','owner') == 'all' && request.resource.data.createdBy.uid == resource.data.createdBy.uid))));
+      allow delete: if isAdmin() || (inGrp(resource.data) && owns(resource.data));
+    }
+    match /drawData/{id} {
+      allow read: if isHQ() || (isPartner() && grpOf(get(/databases/$(database)/documents/drawings/$(id)).data) == 'partner');
+      allow create, update: if isAdmin() || (inGrp(getAfter(/databases/$(database)/documents/drawings/$(id)).data) && (owns(getAfter(/databases/$(database)/documents/drawings/$(id)).data) || getAfter(/databases/$(database)/documents/drawings/$(id)).data.get('share','owner') == 'all'));
+      allow delete: if isAdmin() || (inGrp(get(/databases/$(database)/documents/drawings/$(id)).data) && owns(get(/databases/$(database)/documents/drawings/$(id)).data));
+    }
+    // 항상 최신 링크(v165): 「링크로 보내기」를 켠 도면의 배치 정보만 로그인 없이 읽기. 쓰기는 그 도면을 고칠 수 있는 사람만. 목록 보기는 아무도 못 함
+    match /shares/{id} {
+      function D() { return get(/databases/$(database)/documents/drawings/$(id)).data; }
+      allow get: if resource.data.get('on', false) == true || isHQ() || (isPartner() && grpOf(resource.data) == 'partner');
+      allow list: if false;
+      allow create, update: if isAdmin() || (inGrp(D()) && (owns(D()) || D().get('share', 'owner') == 'all') && grpOf(request.resource.data) == grpOf(D()));
+      allow delete: if isAdmin() || (inGrp(D()) && owns(D()));
+    }
+    // 견적서·회사 정보·계좌·직인·단가: 본사만 보고, 대표만 고침 (장비 순서 eqOrder만 협력사도 읽음)
+    match /settings/{id} { allow read: if isHQ() || (approved() && id == 'eqOrder'); allow write: if isAdmin(); }
+    match /products/{id} { allow read: if isHQ(); allow write: if isAdmin(); }
+    match /quotes/{id} { allow read, write: if isHQ(); }
+    // 같이 보는 사람 표시: 협력사는 협력사 것만 봄 (자기 것만 씀)
+    match /presence/{id} {
+      allow read: if isHQ() || (isPartner() && resource.data.grp == 'partner');
+      allow create, update: if approved() && request.resource.data.uid == request.auth.uid && id == request.resource.data.doc + '_' + request.auth.uid && (!isPartner() || grpOf(request.resource.data) == 'partner');
+      allow delete: if approved() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

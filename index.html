@@ -824,7 +824,7 @@ header.top .brand .ic{display:inline-block}
   <div id="v3Foot"><span id="v3Name"></span><button type="button" class="primary" id="v3Rot" hidden>90° 회전</button><button type="button" id="v3Gap" hidden>↔ 간격</button><button type="button" id="v3Undo" hidden><i data-i="undo"></i>실행 취소</button></div>
   <div id="v3Help">끌면 빙 돌려 봐요 · 휠이나 두 손가락 벌리기로 크게·작게 · 「높이↑↓」는 앞을 똑바로 본 채로 눈높이를 바꿔요 (컴퓨터는 ⌘ 또는 Ctrl+끌기) · 장비를 옮기려면 「수정하기」</div>
 </div>
-<div id="shDlg" hidden><div class="asCard"><b>도면 링크가 준비됐어요</b><p class="shSub">이 링크를 받은 사람은 지금 이 도면을 2D·3D로 보고 제안서를 받을 수 있어요. 받은 사람이 만져도 내 도면은 바뀌지 않아요.</p><input id="shUrl" readonly aria-label="도면 링크"><div class="dlBtns"><button type="button" class="primary" id="shCopy"><i data-i="copy"></i>링크 복사</button><button type="button" id="shNo">닫기</button></div><p class="dlTip">도면을 고친 뒤에는 링크를 새로 만들어 보내 주세요. 링크를 받은 사람은 누구나 이 도면을 볼 수 있어요.</p></div></div>
+<div id="shDlg" hidden><div class="asCard"><b>도면 링크가 준비됐어요</b><p class="shSub">이 링크를 받은 사람은 로그인 없이 이 도면을 2D·3D로 보고 제안서를 받을 수 있어요. 받은 사람이 만져도 내 도면은 바뀌지 않아요.</p><p class="shSub" id="shLive" hidden><b style="color:#1f7a4d">항상 최신 링크예요.</b> 도면을 고치면 이미 보낸 링크에도 바로 반영돼요. 다시 보낼 필요 없어요.</p><input id="shUrl" readonly aria-label="도면 링크"><div class="dlBtns"><button type="button" class="primary" id="shCopy"><i data-i="copy"></i>링크 복사</button><button type="button" id="shOff" hidden>링크 끄기</button><button type="button" id="shNo">닫기</button></div><p class="dlTip" id="shOld">지금 모습을 담은 링크예요. 도면을 고친 뒤에는 링크를 새로 만들어 보내 주세요. 링크를 받은 사람은 누구나 이 도면을 볼 수 있어요.</p></div></div>
 <div id="dlDlg" hidden><div class="asCard"><b>파일이 준비됐어요</b><p id="dlName"></p><div class="dlBtns"><button type="button" class="primary" id="dlSave"><i data-i="download"></i>이 기기에 저장</button><button type="button" id="dlShare"><i data-i="share"></i>카톡·메일로 보내기</button><button type="button" id="dlNo">닫기</button></div><p class="dlTip">저장한 파일은 「내 파일 → 다운로드」에 있어요.</p></div></div>
 <div id="askStore" hidden><div class="asCard"><b>제안서 표지 확인</b><p>표지에 크게 들어가요. 맞는지 보고 만들어요.</p><label for="asIn" class="asL">매장 이름</label><input id="asIn" autocomplete="off" placeholder="예: 이지워시 용인동천점"><label for="asDate" class="asL">날짜</label><input id="asDate" autocomplete="off" placeholder="예: 2026. 12. 7."><div class="asBtns"><button type="button" id="asNo">취소</button><button type="button" class="primary" id="asOk">확인하고 제안서 만들기</button></div></div></div>
 <div id="prop" hidden><div id="propHead"><b>고객용 제안서 미리보기</b><span><button type="button" class="primary" id="propSave">PDF로 저장 (A3 4장)</button> <button type="button" id="propClose">닫기</button></span></div><div id="propBody"></div></div>
@@ -3606,7 +3606,7 @@ function artCheck(n){ if(cloudHost()||!localPage()||ART.chk) return;
   Promise.resolve(window.claude.use('user')).catch(function(){return null}).then(function(u){ if(!u) return false;
     return Promise.resolve(u.isOwner()).then(function(o){ return o||u.canEdit(); }); }).catch(function(){return false})
   .then(function(ok){ ART.ok=!!ok; ART.done=true; gateUi(); }); }
-function gateOk(){ return viewOnly||/^#v=/.test(location.hash)||!!(CL.user&&CL.status==='approved')||ART.ok }
+function gateOk(){ return viewOnly||/^#[vs]=/.test(location.hash)||!!(CL.user&&CL.status==='approved')||ART.ok }
 function gateUi(){ var g=$('#gate'); if(!g) return; var onTool=$('#home').hidden&&(!$('#quote').hidden||!$('#app').inert);
   if(!onTool||gateOk()){ if(!g.hidden){ g.hidden=true; g.innerHTML=''; } return; }
   var t, m, b='';
@@ -3715,6 +3715,7 @@ function cloudFlush(){ clearTimeout(CL.saveT); if(roDoc){CL.dirty=false;return} 
   var id=curId.slice(2), t=Date.now(), me=meOf(), nm=S.name||S.meta.store||'이름 없는 도면'; CL.lastSaved=t; CL.lastApplied=t;
   var b=CL.db.batch(); b.set(CL.db.collection('drawData').doc(id),{data:JSON.stringify(S),at:t,by:me.uid,byName:me.name});
   b.set(CL.db.collection('drawings').doc(id),{name:nm,updatedAt:t,updatedBy:me,editing:{uid:me.uid,name:me.name,at:t}},{merge:true});
+  var pm=metaOf(curId); if(pm&&pm.pub) b.set(CL.db.collection('shares').doc(id),{on:true,data:JSON.stringify(S),name:nm,grp:pm.grp||'hq',at:t},{merge:true});
   b.commit().then(function(){cloudSaved('ok')}).catch(function(){cloudSaved('bad');CL.dirty=true}); }
 function cloudSaved(st){ var el=$('#saveSt'); if(!el||!/^c_/.test(curId)) return; var d=new Date(), hm=d.getHours()+':'+('0'+d.getMinutes()).slice(-2);
   el.className=st==='bad'?'bad':'ok'; el.textContent=st==='saving'?'올리는 중…':st==='ok'?'함께 저장됨 '+hm:'공동 저장 안 됨 (이 기기엔 저장됨)';
@@ -3964,16 +3965,43 @@ function unpackS(t){var k=t.charAt(0),u=unb64u(t.slice(1));
 function localPage(){return location.protocol==='file:'||/claudeusercontent\.com$|claude\.ai$/.test(location.hostname)}
 function canShare(){return !!SHARE_BASE||!localPage()}
 function shareBase(){return (localPage()&&SHARE_BASE)?SHARE_BASE:location.href.split('#')[0]}
+/* v165: 공동 저장 도면은 「항상 최신 링크」(#s=도면번호). 고치면 보낸 링크에도 바로 반영. 공동 저장이 아닐 때만 예전처럼 도면을 통째로 담은 링크(#v=) */
+function liveShareId(){ return (cloudReady()&&/^c_/.test(curId)&&!roDoc)?curId.slice(2):'' }
 function openShare(){ if(typeof autoFinishRoom==='function') autoFinishRoom(); saveNow();
-  packS().then(function(t){ var u=shareBase()+'#v='+t; $('#shUrl').value=u; $('#shDlg').hidden=false; })
+  var sid=liveShareId(), m=metaOf(curId);
+  if(sid){ var t=Date.now(), nm=S.name||S.meta.store||'이름 없는 도면', b=CL.db.batch();
+    b.set(CL.db.collection('shares').doc(sid),{on:true,data:JSON.stringify(S),name:nm,grp:(m&&m.grp)||'hq',at:t,by:meOf().uid});
+    b.set(CL.db.collection('drawings').doc(sid),{pub:true},{merge:true});
+    b.commit().then(function(){ if(m) m.pub=true; shShow(SHARE_BASE+'#s='+sid,true); })
+    .catch(function(e){ console.warn(e); toast('최신 링크를 만들지 못해서 지금 모습을 담은 링크로 만들었어요',4500); oldShare(); });
+    return; }
+  oldShare(); }
+function shShow(u,live){ $('#shUrl').value=u; $('#shLive').hidden=!live; $('#shOld').hidden=!!live; $('#shOff').hidden=!live; $('#shDlg').hidden=false; }
+function shareOff(){ var sid=liveShareId(); if(!sid) return;
+  askConfirm('이 링크를 끌까요?','','이미 보낸 링크로는 더 이상 도면이 안 보여요. 다시 「링크로 보내기」를 누르면 같은 링크가 다시 켜져요.','링크 끄기',function(){
+    var b=CL.db.batch(); b.set(CL.db.collection('shares').doc(sid),{on:false,data:'',at:Date.now()},{merge:true}); b.set(CL.db.collection('drawings').doc(sid),{pub:false},{merge:true});
+    b.commit().then(function(){ var m=metaOf(curId); if(m) m.pub=false; $('#shDlg').hidden=true; toast('링크를 껐어요',3000); }).catch(function(){ toast('링크를 끄지 못했어요. 잠시 뒤 다시 해 주세요',4000); }); }); }
+function oldShare(){
+  packS().then(function(t){ shShow(shareBase()+'#v='+t,false); })
   .catch(function(){toast('링크를 만들지 못했어요. 「도면 목록 → 백업 파일 받기」로 파일을 보내 주세요',5000)}); }
 function copyShare(){ var u=$('#shUrl').value, done=function(){toast('링크를 복사했어요. 카톡·문자에 붙여 넣으세요',4000)};
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done,fb); else fb();
   function fb(){var i=$('#shUrl'); i.focus(); i.select(); try{document.execCommand('copy');done()}catch(e){toast('링크를 길게 눌러 복사해 주세요',4000)}} }
 $('#btnShare').addEventListener('click',openShare);
 $('#shCopy').addEventListener('click',copyShare);
+$('#shOff').addEventListener('click',shareOff);
 $('#shNo').addEventListener('click',function(){$('#shDlg').hidden=true});
 $('#shDlg').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
+/* 항상 최신 링크(#s=): 로그인 없이 공유본을 읽고, 직원이 고치면 열어 둔 화면도 바로 바뀌어요 (v165) */
+function openLiveShare(sid){ var first=true, lastAt=0;
+  loadFB().then(function(){ CL.db.collection('shares').doc(sid).onSnapshot(function(d){ var v=d.exists?d.data():null;
+      if(!v||!v.on||!v.data){ if(first) toast('공유가 꺼졌거나 없는 링크예요. 보낸 사람에게 링크를 다시 받아 주세요',8000); else toast('보낸 사람이 링크를 껐어요',6000); first=false; return; }
+      if(v.at===lastAt) return; lastAt=v.at; var dd; try{ dd=JSON.parse(v.data); }catch(e){ return; }
+      if(first){ first=false; enterView(dd); return; }
+      if($('#v3')&&!$('#v3').hidden){ S=dd; fixState(); render(); if(typeof redraw3==='function') redraw3(); } else { S=dd; fixState(); render(); }
+      toast('보낸 사람이 도면을 고쳐서 바뀐 도면으로 보여 드려요',3500);
+    },function(e){ console.warn(e); toast(first?'공유가 꺼졌거나 없는 링크예요. 보낸 사람에게 링크를 다시 받아 주세요':'보낸 사람이 링크를 껐어요',8000); first=false; }); })
+  .catch(function(){ toast('도면을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요',8000); }); }
 /* 받은 링크로 열었을 때: 보기 전용 (내 기기 도면은 건드리지 않음) */
 function enterView(d){ viewOnly=true; clearTimeout(saveTimer); saveTimer=null; curId='view'; S=d; fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser();
   document.body.classList.add('viewOnly'); $('#projName').readOnly=true; afterLoad(true); gateUi();
@@ -3984,7 +4012,7 @@ $('#viewKeep').addEventListener('click',function(){ askConfirm('이 도면을 �
   viewOnly=false; curId=uid(); document.body.classList.remove('viewOnly'); $('#projName').readOnly=false;
   try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
   autosave(); afterLoad(false); if(cloudReady()) cloudAdopt(); if(!CL.ready&&!CL.user) cloudInit(); gateUi(); toast('내 도면 목록에 넣었어요. 이제 고칠 수 있어요',4000); }); });
-window.addEventListener('hashchange',function(){ if(/^#v=/.test(location.hash)) location.reload(); });
+window.addEventListener('hashchange',function(){ if(/^#[vs]=/.test(location.hash)) location.reload(); });
 $('#pjDlgX').addEventListener('click',closePjDlg);
 $('#pjDlg').addEventListener('click',function(e){if(e.target===this)closePjDlg()});
 $('#pjNew2').addEventListener('click',function(){closePjDlg();newProject();toast('새 도면을 시작했어요')});
@@ -6103,7 +6131,7 @@ $('#qGate').addEventListener('click',function(e){if(e.target.closest('#qLogin'))
 
 /* ---------- 처음 화면 ↔ 도면·견적서 (주소 끝 #draw·#quote 는 새로고침해도 그대로, 뒤로 가기는 처음 화면) ---------- */
 function route(n){ if(n==='quote'&&isPartnerU()){ n='home'; toast('견적서는 본사만 쓸 수 있어요',3000); } $('#home').hidden=n!=='home'; hmBgPlay(n==='home'); $('#quote').hidden=n!=='quote'; $('#app').inert=n!=='draw'; gateUi(); if(n==='draw') setTimeout(function(){resize();render()},0); if(n==='quote') qOpen(); }
-function routeOf(){var h=location.hash;return h==='#draw'||/^#v=/.test(h)?'draw':h==='#quote'?'quote':'home'}
+function routeOf(){var h=location.hash;return h==='#draw'||/^#[vs]=/.test(h)?'draw':h==='#quote'?'quote':'home'}
 function goTo(n){ try{history.pushState({ew:n},'','#'+n)}catch(e){} route(n); }
 function goHome(){ if(history.state&&history.state.ew) history.back(); else { try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){} } route('home'); }
 $('#hmDraw').addEventListener('click',function(){
@@ -6112,7 +6140,7 @@ $('#hmDraw').addEventListener('click',function(){
 });
 $('#hmQuote').addEventListener('click',function(){goTo('quote')});
 $('#goHome').addEventListener('click',goHome); $('#qHome').addEventListener('click',goHome);
-window.addEventListener('popstate',function(){ if(!/^#v=/.test(location.hash)) route(routeOf()); });
+window.addEventListener('popstate',function(){ if(!/^#[vs]=/.test(location.hash)) route(routeOf()); });
 /* 도면 화면이 아닐 땐 뒤의 도면에 단축키가 먹지 않게 */
 ['keydown','keyup'].forEach(function(t){ window.addEventListener(t,function(e){ if(!$('#home').hidden||!$('#quote').hidden) e.stopPropagation(); },true); });
 
@@ -6131,7 +6159,8 @@ window.addEventListener('popstate',function(){ if(!/^#v=/.test(location.hash)) r
   curSnap=ser(); route(routeOf()); renderCatChips(); renderList(); syncRoomUI(); resize(); afterLoad(true); refreshButtons(); renderProjects();
   setTimeout(function(){resize();fitView();render()},60);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){resize();render()});
-  if(!/^#v=/.test(location.hash)) cloudInit();
+  if(!/^#[vs]=/.test(location.hash)) cloudInit();
+  var hs=/^#s=([A-Za-z0-9]+)$/.exec(location.hash); if(hs) openLiveShare(hs[1]);
   var hv=/^#v=(.+)$/.exec(location.hash); if(hv) unpackS(hv[1]).then(function(d){ if(!d||!d.room||!d.items) throw 0; enterView(d); }).catch(function(){ toast('링크가 잘렸거나 잘못됐어요. 링크를 다시 받아 주세요',6000); });
 })();
 })();
