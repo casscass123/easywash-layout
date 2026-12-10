@@ -3606,7 +3606,7 @@ function artCheck(n){ if(cloudHost()||!localPage()||ART.chk) return;
   Promise.resolve(window.claude.use('user')).catch(function(){return null}).then(function(u){ if(!u) return false;
     return Promise.resolve(u.isOwner()).then(function(o){ return o||u.canEdit(); }); }).catch(function(){return false})
   .then(function(ok){ ART.ok=!!ok; ART.done=true; gateUi(); }); }
-function gateOk(){ return viewOnly||!!(CL.user&&CL.status==='approved')||ART.ok }
+function gateOk(){ return viewOnly||/^#v=/.test(location.hash)||!!(CL.user&&CL.status==='approved')||ART.ok }
 function gateUi(){ var g=$('#gate'); if(!g) return; var onTool=$('#home').hidden&&(!$('#quote').hidden||!$('#app').inert);
   if(!onTool||gateOk()){ if(!g.hidden){ g.hidden=true; g.innerHTML=''; } return; }
   var t, m, b='';
@@ -3976,7 +3976,9 @@ $('#shNo').addEventListener('click',function(){$('#shDlg').hidden=true});
 $('#shDlg').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
 /* 받은 링크로 열었을 때: 보기 전용 (내 기기 도면은 건드리지 않음) */
 function enterView(d){ viewOnly=true; clearTimeout(saveTimer); saveTimer=null; curId='view'; S=d; fixState(); sel=null; undoSt=[]; redoSt=[]; curSnap=ser();
-  document.body.classList.add('viewOnly'); $('#projName').readOnly=true; afterLoad(true); setTimeout(function(){resize();fitView();render()},60);
+  document.body.classList.add('viewOnly'); $('#projName').readOnly=true; afterLoad(true); gateUi();
+  /* 고객(예비 점주)에게는 「내 도면으로 가져와 고치기」를 숨겨요. 이 기기에서 도면을 만든 적 있는 직원에게만 보여요 (v164) */
+  var hasMine=false; try{ hasMine=Object.keys(lsGet('ewl.projects',{})||{}).length>0||!!localStorage.getItem('ewl.cur'); }catch(e){} $('#viewKeep').style.display=hasMine?'':'none'; $('#projName').placeholder=''; setTimeout(function(){resize();fitView();render()},60);
   toast('받은 도면이에요. 「3D로 보기」로 입체로 보고, 「제안서 만들기」로 제안서를 받을 수 있어요',6000); }
 $('#viewKeep').addEventListener('click',function(){ askConfirm('이 도면을 내 도면으로 가져올까요?','','내 도면 목록에 새로 들어가고, 여기서부터 고칠 수 있어요. 보낸 사람 도면은 바뀌지 않아요.','가져와 고치기',function(){
   viewOnly=false; curId=uid(); document.body.classList.remove('viewOnly'); $('#projName').readOnly=false;
