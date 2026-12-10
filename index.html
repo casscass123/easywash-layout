@@ -1949,6 +1949,12 @@ function boxPick(a,b,base){
   S.pipes.forEach(function(d){if(d.pts.every(ins))add(s.pipes,d.id)});
   return s;
 }
+/* 같은 종류 모두 선택 (v166): 세탁기끼리 · 건조기끼리 · 2단끼리, 그 밖은 같은 이름끼리 */
+function kindKey(it){ if(isMachine(it)&&!isBase(it)){ var t=typeOf3(it); return 'm:'+t; } return 't:'+(it.k||'')+':'+(it.title||''); }
+function sameKind(a,b){ return !!a&&!!b&&a.k!=='text'&&kindKey(a)===kindKey(b); }
+function kindLabel(it){ var k=kindKey(it); return {'m:wash':'세탁기','m:dry':'건조기','m:two':'2단','m:pet':'반려동물 2단','m:snk':'운동화 장비'}[k]||'같은 것'; }
+function selectSame(id){ var it=getItem(id); if(!it) return; endTool(); var ids=S.items.filter(function(o){return sameKind(o,it)}).map(function(o){return o.id});
+  select(makeSel({ids:ids,dims:[],pipes:[]})); toast(kindLabel(it)+' '+ids.length+'개를 골랐어요. 끌면 같이 움직이고, 아래에서 같이 회전할 수 있어요',3500); }
 function selectAll(){
   endTool();
   select(makeSel({ids:S.items.map(function(i){return i.id}),dims:S.dims.map(function(i){return i.id}),pipes:S.pipes.map(function(i){return i.id})}));
@@ -2352,11 +2358,13 @@ function updSel(){
     if(it.colCut||colHit(it).length) h+=B('colcut',it.colCut?'기둥 자리 되돌리기':'기둥만큼 빼기');
     if(S.meta.itemDims&&(it.k==='eq'||it.k==='fx')&&it.shape!=='circle'&&it.shape!=='tset'&&it.shape!=='qset') h+=B('iwhide',hidden('iw:'+it.id)?'크기 숫자 보이기':'크기 숫자 숨기기');
     if(isSeat(it)&&selChair&&selChair.id===it.id&&!it['no'+selChair.s]) h+=B('pullc','이 의자 빼기','danger'); if(isSeat(it)&&chairsOff(it)) h+=B('unpull','의자 복구');
+    if(it.k==='eq'||it.k==='fx'||it.k==='blk'){ var nk=S.items.filter(function(o){return sameKind(o,it)}).length; if(nk>1) h+=B('same',kindLabel(it)+' '+nk+'개 모두 선택'); }
+    h+=B('all','전체 선택');
     h+=B('dup','복제')+(isFixed(it)?'':B('edit','수정'))+(canSplit(it)?'':'')+B('del','지우기','danger');
     if(isSeat(it)&&!(selChair&&selChair.id===it.id)) h+='<span class="nm">뺄 의자를 누르면 「이 의자 빼기」가 나와요</span>';
   } else if(sel.t==='m'){
     var n=sel.ids.length+sel.dims.length+sel.pipes.length;
-    h+='<span class="nm keep"><b>'+n+'개 선택</b></span>'+(sel.ids.length?B('rot','회전')+B('dup','복제')+B('mbk','뒤 벽 간격'):'')+B('del','지우기','danger')+B('none','선택 풀기');
+    h+='<span class="nm keep"><b>'+n+'개 선택</b></span>'+(sel.ids.length?B('rotl','↺ 왼쪽 회전')+B('rot','↻ 오른쪽 회전')+B('dup','복제')+B('mbk','뒤 벽 간격'):'')+(sel.ids.length<S.items.length?B('all','전체 선택'):'')+B('del','지우기','danger')+B('none','선택 풀기');
   } else if(sel.t==='r'){
     var sg=S.room.segs[sel.id]; h+='<span class="nm keep">벽 '+(sel.id+1)+(sg?' · '+RD(sg.len)+'mm':'')+'</span>'+B('wlen','길이 수정')+B('addpt','점 추가')+B('notch','홈 파기')+B('del','벽 지우기','danger')+'<span class="nm">한 번 더 끌면 벽이 움직여요</span>';
   } else if(sel.t==='c'){
@@ -2400,7 +2408,7 @@ function placeSelbar(){
 }
 $('#selbar').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b||!sel) return; var a=b.getAttribute('data-a');
-  if(a==='pullc'){ var pc=getItem(sel.id); if(pc&&selChair){ var s2=selChair.s; selChair=null; pullChair(pc,s2); } } else if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='bkset') openBkEdit(sel.id); else if(a==='mbk') openBkEdit(null); else if(a==='rot') rotSel(90); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
+  if(a==='pullc'){ var pc=getItem(sel.id); if(pc&&selChair){ var s2=selChair.s; selChair=null; pullChair(pc,s2); } } else if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='bkset') openBkEdit(sel.id); else if(a==='mbk') openBkEdit(null); else if(a==='rot') rotSel(90); else if(a==='rotl') rotSel(-90); else if(a==='all') selectAll(); else if(a==='same') selectSame(sel.id); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
 });
 var cfmFn=null;
 function askConfirm(title,msg,warn,goTxt,fn){
@@ -2463,6 +2471,10 @@ function rotSel(a){
     ss.ids.forEach(function(id){var q=getItem(id);if(!q)return;var z=R(q);q.x=z.x;q.y=z.y;if(q.k!=='text')q.rot=(((q.rot||0)+a)%360+360)%360;});
     S.dims.forEach(function(d){if(ss.dims.indexOf(d.id)>=0){d.a=R(d.a);d.b=R(d.b);delete d.an}});
     S.pipes.forEach(function(d){if(ss.pipes.indexOf(d.id)>=0)d.pts=d.pts.map(R)});
+    /* 돌린 뒤 벽 밖으로 나가면 방 안으로 밀어 넣어요 (v166) */
+    var G0=roomGeom(); if(G0.closed&&ss.ids.length){ var rb=bboxPts(G0.pts), l=1e9,r=-1e9,t=1e9,bt=-1e9; ss.ids.forEach(function(id){var q=getItem(id); if(!q||q.k==='door'||q.k==='win') return; var a2=aabb(q); l=Math.min(l,a2.l);r=Math.max(r,a2.r);t=Math.min(t,a2.t);bt=Math.max(bt,a2.b);});
+      if(l<1e9){ var dx=0,dy=0; if(r-l<=rb.r-rb.l){ if(l<rb.l) dx=rb.l-l; else if(r>rb.r) dx=rb.r-r; } if(bt-t<=rb.b-rb.t){ if(t<rb.t) dy=rb.t-t; else if(bt>rb.b) dy=rb.b-bt; }
+        if(dx||dy){ ss.ids.forEach(function(id){var q=getItem(id); if(q){q.x=RD(q.x+dx);q.y=RD(q.y+dy);}}); S.dims.forEach(function(d){if(ss.dims.indexOf(d.id)>=0){d.a={x:d.a.x+dx,y:d.a.y+dy};d.b={x:d.b.x+dx,y:d.b.y+dy}}}); S.pipes.forEach(function(d){if(ss.pipes.indexOf(d.id)>=0)d.pts=d.pts.map(function(p){return {x:p.x+dx,y:p.y+dy}})}); } } }
     commit();render();updSel();return;
   }
   var it=sel&&sel.t==='i'?getItem(sel.id):null;if(!it)return;it.rot=(((it.rot||0)+a)%360+360)%360;commit();render();renderEdit();}
@@ -2770,7 +2782,7 @@ var nudgeStep=10, selChair=null;
 function renderEdit(onlyPos){
   var box=$('#pane-edit'); if(!box) return;
   var it=sel&&sel.t==='i'?getItem(sel.id):null;
-  if(sel&&sel.t==='m'){box.innerHTML='<h3>여러 개 선택</h3><p class="muted">도면에서 끌어서 한 번에 옮기거나, 아래 막대에서 회전·복제·지우기를 할 수 있어요.</p>';return}
+  if(sel&&sel.t==='m'){box.innerHTML='<h3>여러 개 선택</h3><p class="muted">도면에서 끌어서 한 번에 옮기거나, 아래 막대에서 왼쪽·오른쪽 회전, 복제, 지우기를 같이 할 수 있어요. 장비 하나를 누르고 「○○ 모두 선택」을 누르면 같은 종류만 한 번에 골라요.</p>';return}
   if(!it){ box.innerHTML='<h3>선택한 것 고치기</h3><p class="muted">도면에서 장비나 문을 누른 뒤 "수정"을 누르면 이름, 크기, 위치를 바꿀 수 있어요.</p>'+(sel&&(sel.t==='d'||sel.t==='p')?'<div class="btns"><button type="button" class="danger" data-act="del">지우기</button></div>':''); return; }
   var q=aabb(it), bb=bboxPts(roomGeom().pts), left=RD(q.l-bb.l), top=RD(q.t-bb.t);
   if(onlyPos&&$('#eL')){ if(document.activeElement!==$('#eL'))$('#eL').value=left; if(document.activeElement!==$('#eT'))$('#eT').value=top; return; }
