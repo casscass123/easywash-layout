@@ -307,6 +307,9 @@ body.viewOnly #panel,body.viewOnly #peekBtn,body.viewOnly #btnList,body.viewOnly
 .cloudNote{border:1px solid #cfe3f2;background:#f3f9fd;border-radius:12px;padding:10px 12px;font-size:13.8px;line-height:1.5;margin:6px 0}.cloudNote.wait{border-color:#f0d9a8;background:#fffaf0}
 .pj .who{font-size:12.3px;color:var(--muted);font-weight:400}.pj .live{color:#c0570b;font-weight:700}
 body.viewOnly .cloudBtn{display:none!important}
+#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;touch-action:none;display:block}#ink.on{pointer-events:auto;cursor:crosshair}#ink.erase{cursor:cell}#ink[hidden]{display:none}#ink .s{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:3.5}#ink .hit.gone{opacity:.25}#inkBar{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;max-width:calc(100% - 16px);bottom:14px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border:1px solid var(--accent);border-radius:14px;padding:8px 10px;box-shadow:var(--float)}#inkBar[hidden]{display:none}#inkBar .t{font-size:12.5px;color:#6b7a86;margin-right:4px}#inkBar button{min-height:38px;padding:0 12px;border-radius:10px;font-size:13.5px}#inkBar .sw{width:38px;padding:0;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px #c9d3db}#inkBar .sw.on{box-shadow:0 0 0 3px var(--c)}#inkBar button.on:not(.sw){background:#e8f2fb;border-color:#9cc4e8;color:#1f5f99;font-weight:700}#inkText{position:absolute;z-index:7;display:flex;gap:6px;background:#fff;border:1px solid var(--accent);border-radius:12px;padding:6px;box-shadow:var(--float)}#inkText[hidden]{display:none}#inkText input{width:220px;min-height:38px}#inkText button{min-height:38px;padding:0 12px;border-radius:9px}body.viewOnly #tInk,body.viewOnly #ink,body.viewOnly #inkBar{display:none!important}
+#noteBtn{flex:0 0 auto;white-space:nowrap;font-size:13.5px;min-height:36px;padding:0 12px;border-radius:99px;position:relative;font-weight:700}#noteBtn[hidden]{display:none}#noteBtn.on{background:#e8f2fb;border-color:#9cc4e8;color:#1f5f99}#noteCnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#d62d20;color:#fff;font-size:11px}#noteCnt[hidden]{display:none}
+#notePanel{position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:min(520px,70vh);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--float);z-index:60;overflow:hidden}#notePanel[hidden]{display:none}#notePanel header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}#notePanel header b{flex:1;font-size:15px}#notePanel header small{display:block;font-weight:500;color:#6b7a86;font-size:11.5px}#notePanel header button{min-height:32px;padding:0 10px;border-radius:9px;font-size:12.5px}#noteList{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}#noteList .n{background:#f5f7f9;border-radius:12px;padding:8px 10px}#noteList .n.me{background:#e8f2fb}#noteList .n .h{display:flex;gap:6px;align-items:center;font-size:11.5px;color:#6b7a86;margin-bottom:3px}#noteList .n .h b{color:#24323c;font-size:12.5px}#noteList .n .h button{margin-left:auto;min-height:24px;padding:0 8px;font-size:11.5px;border-radius:7px;color:#b3261e}#noteList .n p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.45}#noteList .empty{color:#8a96a0;font-size:13px;text-align:center;padding:18px 0}#notePanel form{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}#notePanel textarea{flex:1;resize:none;height:44px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}#notePanel form button{min-height:44px;padding:0 14px;border-radius:10px}body.viewOnly #noteBtn,body.viewOnly #notePanel{display:none!important}
 #lockBtn,#lockCopy{flex:0 0 auto;white-space:nowrap;font-size:13.5px;min-height:36px;padding:0 12px;border-radius:99px}
 #lockBtn[hidden],#lockCopy[hidden]{display:none}
 #lockBtn.ro{background:#fff3d6;border-color:#f0c36d;color:#8a5a00;font-weight:700}
@@ -659,7 +662,7 @@ header.top .brand .ic{display:inline-block}
   <div id="sbTip" hidden><span>삼성 인터넷에서 <b>색이 뒤집혀 보이면</b> 브라우저의 다크 모드를 끄거나 <b>크롬</b>으로 열어 주세요.</span><button type="button" class="small" id="sbTipX">알겠어요</button></div>
   <header class="top">
     <span class="brand"><img id="brandLogo" alt="EASY WASH 24"><small>배치 도면</small><button type="button" class="goHome" id="goHome" title="도구 고르는 첫 화면으로"><i data-i="home"></i>처음</button></span>
-    <input id="projName" aria-label="도면 이름" placeholder="매장 이름 (예: 용인동천)" autocomplete="off"><span id="saveSt" aria-live="polite"></span><button type="button" id="lockBtn" hidden></button><button type="button" id="lockCopy" class="primary" hidden>복사해서 고치기</button>
+    <input id="projName" aria-label="도면 이름" placeholder="매장 이름 (예: 용인동천)" autocomplete="off"><span id="saveSt" aria-live="polite"></span><button type="button" id="noteBtn" hidden title="같이 보는 사람끼리 쓰는 메모 (도면·PDF·링크에는 안 나와요)">메모<b id="noteCnt" hidden></b></button><button type="button" id="lockBtn" hidden></button><button type="button" id="lockCopy" class="primary" hidden>복사해서 고치기</button>
     <div class="topbtns">
       <button id="cloudBtn" type="button" class="cloudBtn" aria-haspopup="menu" aria-expanded="false" hidden>구글로 로그인</button>
       <button id="btnList" type="button" title="저장된 도면 보기·열기"><i data-i="folder"></i>도면 목록</button>
@@ -673,6 +676,9 @@ header.top .brand .ic{display:inline-block}
     <div id="work">
     <section id="stage" aria-label="도면판"><div id="prLayer" aria-live="polite"></div>
       <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="ink" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+      <div id="inkBar" hidden><span class="t">펜 · 같이 보는 사람에게만 보여요</span><button type="button" data-ik="#d62d20" class="sw on" style="--c:#d62d20" aria-label="빨간 펜"></button><button type="button" data-ik="#1f6fd1" class="sw" style="--c:#1f6fd1" aria-label="파란 펜"></button><button type="button" data-ik="#1d2830" class="sw" style="--c:#1d2830" aria-label="검은 펜"></button><button type="button" data-im="text">글자</button><button type="button" data-im="erase">지우개</button><button type="button" data-im="off" class="primary">끝내기</button></div>
+      <div id="inkText" hidden><input id="inkIn" maxlength="200" placeholder="글자를 적고 Enter"><button type="button" class="primary" id="inkOk">넣기</button></div>
       <div id="tools">
         <div class="grp"><button type="button" id="t3d" class="t3d" title="도면을 입체로 봐요">3D로 보기</button><button type="button" id="tFull" class="tBigF" aria-pressed="false" title="지금 화면 그대로 브라우저 주소창·탭을 숨겨 크게 봐요"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>전체화면</span></button></div>
         <div class="grp fullOnly"><button type="button" id="fUndo" title="방금 한 것 취소"><i data-i="undo"></i>취소</button><button type="button" id="fList" title="저장된 도면 보기·열기"><i data-i="folder"></i>도면 목록</button><button type="button" id="fPdf" class="primary"><i data-i="present"></i>제안서</button></div>
@@ -680,6 +686,7 @@ header.top .brand .ic{display:inline-block}
         <div class="grp">
           <button type="button" id="tMulti" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6V3h3M9 3h2M14 3h3v3M17 9v2M17 14v3h-3M11 17H9M6 17H3v-3M3 11V9"/></svg>여러 개 선택</button>
           <button type="button" id="tMore" aria-expanded="false" style="display:none">⋯ 더보기</button>
+          <button type="button" id="tInk" hidden title="도면 위에 펜으로 표시하고 글씨를 써요. 같이 보는 사람에게만 보이고 도면·PDF에는 안 나와요"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4 9-9 3 3-9 9-4 1zM11.5 5.5l3 3"/></svg>펜</button>
           <button type="button" id="tDim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5v10M18 5v10M2 10h16M5 7.5 2 10l3 2.5M15 7.5l3 2.5-3 2.5"/></svg>치수선 넣기</button>
           <button type="button" id="tSet" title="장비 사이 틈 · 기계 뒤 공간 · 틈 표시 · 정렬 자석"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h9M15 6h2M3 14h2M8 14h9"/><circle cx="13.5" cy="6" r="1.8"/><circle cx="6.5" cy="14" r="1.8"/></svg>간격·자석</button>
         </div>
@@ -694,6 +701,7 @@ header.top .brand .ic{display:inline-block}
       <div id="hint"><span id="hintTxt"></span><button type="button" id="hintBack" hidden>한 점 취소</button><button type="button" id="hintDone" hidden>끝내기</button><button type="button" id="hintCancel">취소</button></div>
       <div id="selbar"></div>
       <div id="openRoom" hidden></div>
+      <div id="notePanel" hidden role="dialog" aria-label="같이 보는 메모"><header><b>같이 보는 메모<small>이 도면을 여는 사람끼리만 보여요 · 도면·PDF·링크에는 안 나와요</small></b><button type="button" id="noteClear" hidden>모두 지우기</button><button type="button" id="noteClose">닫기</button></header><div id="noteList"></div><form id="noteForm"><textarea id="noteIn" maxlength="1000" placeholder="메모를 적고 Enter"></textarea><button type="submit" class="primary">보내기</button></form></div>
       <div id="gapBox" class="floatbox"></div>
       <div id="memoEdit" class="floatbox"><div><label for="meIn">메모 글씨</label><input id="meIn" autocomplete="off" placeholder="여기에 쓰세요"></div><button type="button" class="primary" id="meOk">확인</button></div>
       <div id="wallEdit"><div><label for="weIn" id="weLbl">벽 길이 (mm)</label><input id="weIn" type="number" inputmode="decimal"></div><button type="button" id="weSwap" hidden>반대쪽 움직이기</button><button type="button" class="primary" id="weOk">확인</button><button type="button" id="weNo">취소</button></div>
@@ -1752,7 +1760,7 @@ function roomDrawSVG(){
 }
 /* ---------- 화면 그리기 ---------- */
 var svg=$('#cv');
-function setVB(){svg.setAttribute('viewBox',view.x+' '+view.y+' '+(SW/view.sc)+' '+(SH/view.sc)); if(typeof placeSelbar==='function'&&sel) placeSelbar(); if(typeof prDraw==='function') prDraw()}
+function setVB(){svg.setAttribute('viewBox',view.x+' '+view.y+' '+(SW/view.sc)+' '+(SH/view.sc)); if(typeof inkDraw==='function') inkDraw(); if(typeof placeSelbar==='function'&&sel) placeSelbar(); if(typeof prDraw==='function') prDraw()}
 function render(){ followDims(); autoSeen={}; svg.innerHTML=sceneSVG(1,true); setVB(); openRoomUi(); }
 /* 방 테두리가 한 바퀴 안 닫히면(벽 길이를 고치다 어긋난 경우 등) 모서리 점을 못 움직여요. 도면판 위에 알려 주고 바로 고치게 (v167) */
 function openRoomUi(){ var el=$('#openRoom'); if(!el) return; var G=roomGeom(), show=!G.closed&&!tool&&S.room&&S.room.segs&&S.room.segs.length>=2&&G.pts.length>=3;
@@ -3770,7 +3778,7 @@ function cacheCur(){ var p=lsGet('ewl.projects',{}); p[curId]={name:S.name||S.me
 /* 지금 연 공동 도면을 지켜보다가 다른 사람이 고치면 바로 받아요 */
 function watchDoc(sync){
   if(CL.unDoc){try{CL.unDoc()}catch(e){} CL.unDoc=null} clearInterval(CL.hb); CL.hb=null; prStop();
-  if(!cloudReady()||!/^c_/.test(curId)) return; var id=curId.slice(2), mine=curId; prWatch(id);
+  if(!cloudReady()||!/^c_/.test(curId)) return; var id=curId.slice(2), mine=curId; prWatch(id); noteWatch(id);
   CL.unDoc=CL.db.collection('drawData').doc(id).onSnapshot(function(d){
     if(curId!==mine||!d.exists||d.metadata.hasPendingWrites) return; var v=d.data(); if(!(v.at>CL.lastApplied)) return;
     if(sync){ sync=false; if(roDoc){CL.lastApplied=0} var rec=lsGet('ewl.projects',{})[curId]||{}, loc=rec.updated||0; /* 이 기기에서 고치고 못 보낸 것만 올려요. 그 사이 클라우드가 바뀌었으면(또는 기준을 모르면) 클라우드 것을 받아요 */ if(!roDoc&&loc>v.at&&rec.base&&rec.base===v.at&&v.data!==JSON.stringify(S)){ CL.lastApplied=v.at; cloudSchedule(); return; } }
@@ -3798,7 +3806,88 @@ function prSend(kind,w,it,now){
 }
 function prFlush(){ clearTimeout(PR.tm); PR.tm=null; var d=PR.pend; if(!d||!CL.db) return; PR.pend=null; PR.last=Date.now();
   CL.db.collection('presence').doc(d.doc+'_'+d.uid).set(d).catch(function(e){ if(!PR.warned){ PR.warned=true; console.warn('같이 보기 표시를 보내지 못했어요',e); } }); }
-function prStop(){ if(PR.un){ try{PR.un()}catch(e){} PR.un=null; } PR.peers={}; prDraw(); }
+function prStop(){ noteStop(); if(PR.un){ try{PR.un()}catch(e){} PR.un=null; } PR.peers={}; prDraw(); }
+/* 같이 보는 메모 (v169): notes/{도면id}/msgs. 도면(S)에 안 들어가서 도면·PDF·링크·제안서에는 안 나와요.
+   도면 만든 사람(과 대표)은 아무 메모나·모두 지울 수 있고, 쓴 사람은 자기 메모를 지울 수 있어요 */
+var NT={id:'',un:null,list:[],open:false};
+function noteSeenKey(){ return 'ewl.noteSeen.'+NT.id; }
+function noteStop(){ inkStop(); if(NT.un){ try{NT.un()}catch(e){} NT.un=null; } NT.id=''; NT.list=[]; $('#noteBtn').hidden=true; $('#notePanel').hidden=true; NT.open=false; }
+function noteCanAll(){ var m=metaOf('c_'+NT.id); return !!m&&canManage(m); }
+function noteWatch(id){ if(NT.id===id&&NT.un) return; noteStop(); NT.id=id; $('#noteBtn').hidden=false; $('#tInk').hidden=false; noteBadge(); inkWatch(id);
+  NT.un=CL.db.collection('notes').doc(id).collection('msgs').orderBy('at','asc').limit(300).onSnapshot(function(q){
+    NT.list=q.docs.map(function(d){var v=d.data();v.id=d.id;return v}); if(NT.open) noteSeen(); noteBadge(); if(NT.open) noteDraw();
+  },function(e){ console.warn('메모를 못 불러왔어요',e); }); }
+function noteSeen(){ var t=NT.list.length?NT.list[NT.list.length-1].at:0; try{localStorage.setItem(noteSeenKey(),String(t))}catch(e){} }
+function noteBadge(){ var seen=+(localStorage.getItem(noteSeenKey())||0), me=meOf().uid, n=NT.open?0:NT.list.filter(function(v){return v.at>seen&&v.uid!==me}).length, b=$('#noteCnt');
+  b.textContent=n>99?'99+':String(n); b.hidden=!n; $('#noteBtn').classList.toggle('on',NT.open); }
+function noteDraw(){ var me=meOf().uid, all=noteCanAll(), L=$('#noteList');
+  $('#noteClear').hidden=!(all&&(NT.list.length||INK.list.length));
+  L.innerHTML=NT.list.length?NT.list.map(function(v){ var can=all||v.uid===me;
+    return '<div class="n'+(v.uid===me?' me':'')+'"><div class="h"><b>'+esc(v.name||'이름 없음')+'</b><span>'+hm2(v.at)+'</span>'+(can?'<button type="button" data-ndel="'+esc(v.id)+'">지우기</button>':'')+'</div><p>'+esc(v.text||'')+'</p></div>'; }).join('')
+    :'<div class="empty">아직 메모가 없어요.<br>같이 보는 사람에게 남길 말을 적어 보세요.</div>';
+  L.scrollTop=L.scrollHeight; }
+function noteOpen(on){ NT.open=on; $('#notePanel').hidden=!on; if(on){ noteSeen(); noteDraw(); if(!COARSE) setTimeout(function(){$('#noteIn').focus()},30); } noteBadge(); }
+function noteSend(){ var t=$('#noteIn').value.trim(); if(!t||!NT.id||!cloudReady()) return; var me=meOf();
+  CL.db.collection('notes').doc(NT.id).collection('msgs').add({uid:me.uid,name:me.name,text:t.slice(0,1000),at:Date.now()})
+  .then(function(){ $('#noteIn').value=''; }).catch(function(e){ console.warn(e); toast('메모를 보내지 못했어요. 잠시 뒤 다시 해 주세요',4000); }); }
+$('#noteBtn').addEventListener('click',function(){ noteOpen(!NT.open); });
+$('#noteClose').addEventListener('click',function(){ noteOpen(false); });
+$('#noteForm').addEventListener('submit',function(e){ e.preventDefault(); noteSend(); });
+$('#noteIn').addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); noteSend(); } e.stopPropagation(); });
+$('#noteList').addEventListener('click',function(e){ var b=e.target.closest('[data-ndel]'); if(!b) return; var mid=b.getAttribute('data-ndel');
+  CL.db.collection('notes').doc(NT.id).collection('msgs').doc(mid).delete().catch(function(){ toast('지우지 못했어요',3000); }); });
+$('#noteClear').addEventListener('click',function(){ if(!noteCanAll()) return; askConfirm('메모와 펜 자국을 모두 지울까요?','','이 도면의 메모와 펜으로 그린 것이 같이 보는 모든 사람 화면에서 사라지고, 되돌릴 수 없어요.','모두 지우기',function(){
+  var col=CL.db.collection('notes').doc(NT.id).collection('msgs'), ic=CL.db.collection('notes').doc(NT.id).collection('ink');
+  var b=CL.db.batch(); NT.list.forEach(function(v){ b.delete(col.doc(v.id)); }); INK.list.forEach(function(v){ b.delete(ic.doc(v.id)); }); b.commit().then(function(){ toast('메모와 펜 자국을 모두 지웠어요',3000); }).catch(function(){ toast('지우지 못했어요',3000); }); }); });
+/* 도면 위 펜 (v169): notes/{도면id}/ink. 따로 겹친 <svg id="ink">에만 그려서 도면·PDF·PNG·링크에는 안 나와요. 쪽(S.pg)마다 따로예요 */
+var INK={un:null,list:[],on:false,mode:'pen',color:'#d62d20',cur:null,tx:null};
+var inkSvg=$('#ink');
+function inkStop(){ if(INK.un){ try{INK.un()}catch(e){} INK.un=null; } INK.list=[]; inkMode(false); $('#tInk').hidden=true; inkDraw(); }
+function inkWatch(id){ INK.un=CL.db.collection('notes').doc(id).collection('ink').orderBy('at','asc').limit(500).onSnapshot(function(q){
+  INK.list=q.docs.map(function(d){var v=d.data();v.id=d.id;return v}); inkDraw(); if(NT.open) noteDraw(); },function(e){ console.warn('펜 자국을 못 불러왔어요',e); }); }
+function inkCan(v){ return noteCanAll()||v.uid===meOf().uid; }
+function inkPath(p){ var d=''; for(var i=0;i<p.length;i+=2) d+=(i?'L':'M')+p[i]+' '+p[i+1]; if(p.length===2) d+='l0.1 0'; return d; }
+function inkDraw(){ if(!inkSvg) return; inkSvg.setAttribute('viewBox',svg.getAttribute('viewBox')||'0 0 1 1'); var pg=S.pg||0, h='';
+  INK.list.concat(INK.cur?[INK.cur]:[]).forEach(function(v){ if((v.pg||0)!==pg) return;
+    if(v.t!=null) h+='<text data-ink="'+esc(v.id||'')+'" x="'+v.x+'" y="'+v.y+'" fill="'+esc(v.color)+'" font-size="'+(v.fs||300)+'" font-weight="700" style="paint-order:stroke;stroke:#fff;stroke-width:'+((v.fs||300)/6)+'px">'+esc(v.t)+'</text>';
+    else h+='<path class="s" data-ink="'+esc(v.id||'')+'" d="'+inkPath(v.p||[])+'" stroke="'+esc(v.color)+'"/>'; });
+  inkSvg.innerHTML=h; }
+function inkMode(on,mode){ INK.on=on; if(mode) INK.mode=mode; if(!on) INK.mode='pen'; inkSvg.classList.toggle('on',on); inkSvg.classList.toggle('erase',on&&INK.mode==='erase'); $('#inkBar').hidden=!on; $('#inkText').hidden=true; INK.cur=null;
+  $('#tInk').setAttribute('aria-pressed',on?'true':'false'); $('#tInk').classList.toggle('on',on);
+  [].forEach.call($('#inkBar').querySelectorAll('[data-im]'),function(b){ b.classList.toggle('on',on&&b.getAttribute('data-im')===INK.mode); }); }
+function inkAdd(v){ if(!NT.id||!cloudReady()) return; var me=meOf(); v.uid=me.uid; v.name=me.name; v.at=Date.now(); v.pg=S.pg||0;
+  CL.db.collection('notes').doc(NT.id).collection('ink').add(v).catch(function(e){ console.warn(e); toast('펜 자국을 저장하지 못했어요',3000); }); }
+function inkHit(e){ var w=toWorld(e), tol=12/view.sc, best=null, bd=tol, pg=S.pg||0;
+  INK.list.forEach(function(v){ if((v.pg||0)!==pg) return; var d=1e9;
+    if(v.t!=null){ var fs=v.fs||300, wd=fs*0.95*String(v.t).length; if(w.x>=v.x-tol&&w.x<=v.x+wd+tol&&w.y>=v.y-fs-tol&&w.y<=v.y+fs*0.3+tol) d=0; }
+    else { var p=v.p||[]; for(var i=0;i<p.length;i+=2){ var a={x:p[i],y:p[i+1]}, b=i+2<p.length?{x:p[i+2],y:p[i+3]}:a; d=Math.min(d,distSeg(w,a,b)); } }
+    if(d<=bd){ bd=d; best=v; } }); return best; }
+function inkErase(e){ var v=inkHit(e); if(!v||v._gone) return; if(!inkCan(v)){ toast((v.name||'다른 사람')+'님이 그린 거라 못 지워요. 도면 만든 사람은 지울 수 있어요',3000); return; }
+  v._gone=true; CL.db.collection('notes').doc(NT.id).collection('ink').doc(v.id).delete().catch(function(){ v._gone=false; toast('지우지 못했어요',3000); }); }
+function inkTextAt(e){ var w=toWorld(e), r=$('#stage').getBoundingClientRect(), b=$('#inkText');
+  INK.tx={x:Math.round(w.x),y:Math.round(w.y),fs:Math.round(20/view.sc)}; b.style.left=Math.max(8,Math.min(e.clientX-r.left,r.width-320))+'px'; b.style.top=Math.max(8,e.clientY-r.top-24)+'px'; b.hidden=false; $('#inkIn').value=''; setTimeout(function(){$('#inkIn').focus()},30); }
+function inkTextOk(){ var t=$('#inkIn').value.trim(); $('#inkText').hidden=true; if(!t||!INK.tx) return; inkAdd({t:t.slice(0,200),x:INK.tx.x,y:INK.tx.y,fs:INK.tx.fs,color:INK.color}); INK.tx=null; }
+var inkPid=null;
+inkSvg.addEventListener('pointerdown',function(e){ if(!INK.on||e.button>0) return; e.preventDefault(); e.stopPropagation();
+  if(inkPid!==null&&inkPid!==e.pointerId){ INK.cur=null; inkPid=null; inkDraw(); return; } /* 두 손가락이면 그리기 취소 */
+  if(INK.mode==='text'){ inkTextAt(e); return; }
+  inkPid=e.pointerId; try{inkSvg.setPointerCapture(e.pointerId)}catch(x){}
+  if(INK.mode==='erase'){ inkErase(e); return; }
+  var w=toWorld(e); INK.cur={color:INK.color,p:[Math.round(w.x),Math.round(w.y)],pg:S.pg||0}; inkDraw(); });
+inkSvg.addEventListener('pointermove',function(e){ if(!INK.on||e.pointerId!==inkPid) return; e.preventDefault();
+  if(INK.mode==='erase'){ inkErase(e); return; }
+  if(!INK.cur) return; var w=toWorld(e), p=INK.cur.p, lx=p[p.length-2], ly=p[p.length-1]; if(Math.hypot(w.x-lx,w.y-ly)*view.sc<2.5) return;
+  if(p.length<4000){ p.push(Math.round(w.x),Math.round(w.y)); inkDraw(); } });
+function inkUp(e){ if(e.pointerId!==inkPid) return; inkPid=null; var c=INK.cur; INK.cur=null; if(c&&c.p.length>=2){ INK.list.push(c); inkDraw(); INK.list.pop(); inkAdd({color:c.color,p:c.p}); } }
+inkSvg.addEventListener('pointerup',inkUp); inkSvg.addEventListener('pointercancel',function(e){ if(e.pointerId===inkPid){ inkPid=null; INK.cur=null; inkDraw(); } });
+inkSvg.addEventListener('wheel',function(e){ inkSvg.style.pointerEvents='none'; var t=document.elementFromPoint(e.clientX,e.clientY); inkSvg.style.pointerEvents='';
+  if(t&&t!==inkSvg){ e.preventDefault(); t.dispatchEvent(new WheelEvent('wheel',e)); } },{passive:false});
+$('#tInk').addEventListener('click',function(){ if(INK.on){ inkMode(false); return; } if(typeof select==='function') select(null); inkMode(true,'pen'); toast('도면 위에 끌어서 그려요. 같이 보는 사람에게만 보이고 도면·PDF에는 안 나와요',3500); });
+$('#inkBar').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
+  if(b.hasAttribute('data-ik')){ INK.color=b.getAttribute('data-ik'); [].forEach.call($('#inkBar').querySelectorAll('.sw'),function(x){x.classList.toggle('on',x===b)}); if(INK.mode==='erase') inkMode(true,'pen'); return; }
+  var m=b.getAttribute('data-im'); if(m==='off') inkMode(false); else inkMode(true,INK.mode===m?'pen':m); });
+$('#inkOk').addEventListener('click',inkTextOk);
+$('#inkIn').addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); inkTextOk(); } else if(e.key==='Escape'){ $('#inkText').hidden=true; } });
 function prWatch(id){
   var pq=CL.db.collection('presence').where('doc','==',id); if(isPartnerU()) pq=pq.where('grp','==','partner');
   PR.un=pq.onSnapshot(function(q){
