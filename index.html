@@ -80,6 +80,7 @@ body.seen #keyhint,body.seen #eqLead{display:none!important}
 #hint{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;max-width:calc(100% - 20px);bottom:12px;flex-wrap:wrap;justify-content:center;display:none;gap:8px;align-items:center;background:#16252f;color:#fff;padding:8px 10px 8px 14px;border-radius:12px;font-weight:500;font-size:13.5px;box-shadow:var(--float)}
 #hint button{min-height:32px;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:13px}
 #hint button#hintDone{background:var(--brand);color:#04202f;font-weight:700}
+#openRoom{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;max-width:calc(100% - 16px);top:64px;z-index:6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:#fff4f2;border:1px solid #f1b5ad;color:#a8281c;padding:6px 8px 6px 12px;border-radius:14px;box-shadow:var(--float);font-size:13px;font-weight:700}#openRoom[hidden]{display:none}#openRoom button{min-height:34px;padding:0 12px;border-radius:10px;border:1px solid #f1b5ad;background:#fff;color:#a8281c;font-weight:700}#openRoom button.primary{background:#d62d20;border-color:#d62d20;color:#fff}body.viewOnly #openRoom,body.roDoc #openRoom{display:none!important}
 #selbar{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;bottom:12px;display:none;gap:4px;background:var(--card);border:1px solid var(--line);padding:5px;border-radius:14px;box-shadow:var(--float);max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center}
 #selbar.top{bottom:auto;top:62px}
 #selbar button{min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap;border-color:transparent;background:var(--chip)}
@@ -692,6 +693,7 @@ header.top .brand .ic{display:inline-block}
       <div id="keyhint">마우스 휠: 확대·축소 · 빈 곳 끌기: 여러 개 고르기 · <kbd>Space</kbd>+끌기: 화면 옮기기</div>
       <div id="hint"><span id="hintTxt"></span><button type="button" id="hintBack" hidden>한 점 취소</button><button type="button" id="hintDone" hidden>끝내기</button><button type="button" id="hintCancel">취소</button></div>
       <div id="selbar"></div>
+      <div id="openRoom" hidden></div>
       <div id="gapBox" class="floatbox"></div>
       <div id="memoEdit" class="floatbox"><div><label for="meIn">메모 글씨</label><input id="meIn" autocomplete="off" placeholder="여기에 쓰세요"></div><button type="button" class="primary" id="meOk">확인</button></div>
       <div id="wallEdit"><div><label for="weIn" id="weLbl">벽 길이 (mm)</label><input id="weIn" type="number" inputmode="decimal"></div><button type="button" id="weSwap" hidden>반대쪽 움직이기</button><button type="button" class="primary" id="weOk">확인</button><button type="button" id="weNo">취소</button></div>
@@ -1751,7 +1753,17 @@ function roomDrawSVG(){
 /* ---------- 화면 그리기 ---------- */
 var svg=$('#cv');
 function setVB(){svg.setAttribute('viewBox',view.x+' '+view.y+' '+(SW/view.sc)+' '+(SH/view.sc)); if(typeof placeSelbar==='function'&&sel) placeSelbar(); if(typeof prDraw==='function') prDraw()}
-function render(){ followDims(); autoSeen={}; svg.innerHTML=sceneSVG(1,true); setVB(); }
+function render(){ followDims(); autoSeen={}; svg.innerHTML=sceneSVG(1,true); setVB(); openRoomUi(); }
+/* 방 테두리가 한 바퀴 안 닫히면(벽 길이를 고치다 어긋난 경우 등) 모서리 점을 못 움직여요. 도면판 위에 알려 주고 바로 고치게 (v167) */
+function openRoomUi(){ var el=$('#openRoom'); if(!el) return; var G=roomGeom(), show=!G.closed&&!tool&&S.room&&S.room.segs&&S.room.segs.length>=2&&G.pts.length>=3;
+  if(!show){ if(!el.hidden){ el.hidden=true; el.innerHTML=''; } return; }
+  var a=G.pts[G.pts.length-1], b=G.pts[0], ex=RD(Math.abs(b.x-a.x)), ey=RD(Math.abs(b.y-a.y)), k=ex+'/'+ey; if(el.dataset.k===k&&!el.hidden) return; el.dataset.k=k;
+  el.innerHTML='<span>방 테두리가 '+Math.max(ex,ey)+'mm 어긋나서 점이 안 움직여요</span><button type="button" class="primary" data-oc="fit">자동으로 맞추기</button><button type="button" data-oc="join">빨간 점선대로 잇기</button>';
+  el.hidden=false; }
+document.addEventListener('click',function(e){ var b=e.target.closest('#openRoom [data-oc]'); if(!b) return; var m=b.getAttribute('data-oc');
+  if(m==='fit'){ var G0=roomGeom(); autoClose(); if(!roomGeom().closed&&G0.err===roomGeom().err) return; }
+  else { var G=roomGeom(); if(G.closed) return; setRoomFromPoly(G.pts.map(function(p){return {x:RD(p.x),y:RD(p.y)}})); clearWallHid(); commit(); if(typeof renderWalls==='function') renderWalls(); render(); toast('빨간 점선 자리에 벽을 넣어 방을 닫았어요. 이제 모서리 점을 끌어서 고칠 수 있어요',4000); }
+  render(); if(typeof renderWalls==='function') renderWalls(); });
 function worldBox(){
   var G=roomGeom(), b=(!G.pts.length&&S.items.length)?{l:1e9,t:1e9,r:-1e9,b:-1e9}:bboxPts(G.pts);
   var m=!G.pts.length?300:(S.meta.roomDims?(G.pts.length>4?1600:1050):300);
