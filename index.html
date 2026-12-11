@@ -648,7 +648,7 @@ header.top .brand .ic{display:inline-block}
   </div>
   <div class="qDlg" id="qListDlg" hidden><div><div class="hd"><b>저장한 견적</b><button type="button" data-qx>✕</button></div><div id="qSavedBox"></div></div></div>
   <div class="qDlg" id="qCoDlg" hidden><div><div class="hd"><b>회사 정보</b><button type="button" data-qx>✕</button></div>
-    <p class="muted" style="margin:0 0 10px">한 번만 입력하면 모든 견적서에 들어가요. 승인한 사람만 볼 수 있고, 대표만 고칠 수 있어요.</p>
+    <p class="muted" style="margin:0 0 10px">한 번만 입력하면 모든 견적서에 들어가요. 승인한 사람만 볼 수 있고, 관리자만 고칠 수 있어요.</p>
     <div class="grid" id="qCoFields"></div>
     <div class="act"><label style="display:inline">직인 그림</label><input type="file" id="qStampFile" accept="image/*"><img id="qStampPrev" alt="직인" hidden><button type="button" class="small" id="qStampDel" hidden>직인 빼기</button></div>
     <div class="act"><button type="button" class="primary" id="qCoSave">저장</button></div></div></div>
@@ -3744,7 +3744,7 @@ function lockUi(){
     if(roDoc&&was===false&&CL.listed&&CL.unDoc){ CL.lastApplied=0; watchDoc(true); } }
 }
 function toggleShare(cid){
-  var m=metaOf(cid); if(!m) return; if(!canManage(m)){ toast('만든 사람이나 대표님만 바꿀 수 있어요'); return }
+  var m=metaOf(cid); if(!m) return; if(!canManage(m)){ toast('만든 사람이나 관리자만 바꿀 수 있어요'); return }
   var on=m.share!=='all';
   CL.db.collection('drawings').doc(m.id).set({share:on?'all':'owner'},{merge:true}).then(function(){ toast(on?'「같이 수정」으로 바꿨어요. '+(isPartnerU()?'같은 회사 사람':'본사 직원')+' 모두 고칠 수 있어요':'「나만 수정」으로 바꿨어요. 다른 사람은 보기만 해요',4000) }).catch(function(){ toast('바꾸지 못했어요') });
 }
@@ -4039,7 +4039,7 @@ function admRender(){ if($('#admDlg').hidden) return;
   var q=norm(ADM.q||'');
   U=U.filter(function(u){ var k=admStat(u); if(k==='boss')k='ok'; if(ADM.f!=='all'&&k!==ADM.f) return false; return !q||norm((u.realName||'')+(u.name||'')+(u.email||'')).indexOf(q)>=0; });
   var rank={wait:0,ok:1,boss:1,no:2}; U.sort(function(a,b){ return rank[admStat(a)]-rank[admStat(b)]||(b.at||0)-(a.at||0); });
-  var lab={boss:'대표',ok:'사용 중',wait:'승인 기다림',no:'사용 중지'};
+  var lab={boss:'관리자',ok:'사용 중',wait:'승인 기다림',no:'사용 중지'};
   $('#admList').innerHTML=U.length?U.map(function(u){ var k=admStat(u), id=esc(u.uid);
     var pt=u.role==='partner', A=function(r,t){return '<button type="button" class="primary" data-ust="approved" data-role="'+r+'" data-uid="'+id+'">'+t+'</button>'};
     var act=k==='boss'?'':k==='wait'?A('hq','본사로 승인')+A('partner','협력사로 승인')+'<button type="button" class="danger" data-ust="rejected" data-uid="'+id+'">거절</button>':k==='ok'?'<button type="button" data-ust="approved" data-role="'+(pt?'hq':'partner')+'" data-uid="'+id+'">'+(pt?'본사로 바꾸기':'협력사로 바꾸기')+'</button><button type="button" class="danger" data-ust="rejected" data-uid="'+id+'">사용 중지</button>':A('hq','본사로 다시 승인')+A('partner','협력사로 다시 승인');
@@ -6051,8 +6051,8 @@ function qRender(){
   $('#qCoBtn').hidden=$('#qPrBtn').hidden=!isAdminU(); $('#qAdmBtn').hidden=!isAdminU();
   var w=$('#qWarn'), c=Q.company;
   w.hidden=false;
-  if(Q.err) w.textContent='⚠ 저장소 잠금 설정(보안 규칙)이 아직 안 됐어요. '+(isAdminU()?'안내대로 파이어베이스에 규칙을 붙여넣어 주세요.':'대표님께 알려 주세요.');
-  else if(Q.ready.c&&!c.name) w.textContent=isAdminU()?'먼저 위의 「관리 → 회사 정보」를 한 번 입력해 주세요.':'회사 정보가 아직 없어요. 대표님께 입력해 달라고 해 주세요.';
+  if(Q.err) w.textContent='⚠ 저장소 잠금 설정(보안 규칙)이 아직 안 됐어요. '+(isAdminU()?'안내대로 파이어베이스에 규칙을 붙여넣어 주세요.':'관리자에게 알려 주세요.');
+  else if(Q.ready.c&&!c.name) w.textContent=isAdminU()?'먼저 위의 「관리 → 회사 정보」를 한 번 입력해 주세요.':'회사 정보가 아직 없어요. 관리자에게 입력해 달라고 해 주세요.';
   else w.hidden=true;
 }
 function qOpen(){
