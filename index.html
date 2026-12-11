@@ -2136,7 +2136,12 @@ svg.addEventListener('pointerdown',function(e){
     }
   }
   else if(tool){ if(!mouse) drag.mode='pan'; }
-  else if(h&&h.t==='rot'){ drag.mode='rotb'; }
+  else if(h&&h.t==='rot'){ drag.mode='rotb'; /* 돌리는 화살표 끌기 (v175): 5°씩, Shift 누르면 45°씩. 그냥 누르면 90° */
+    var rbB=selBounds(), rbW=toWorld(e), rbS=sel&&sel.t==='m'?selSet():{ids:sel&&sel.t==='i'?[sel.id]:[],dims:[],pipes:[]};
+    if(rbB){ var rcx=(rbB.l+rbB.r)/2, rcy=(rbB.t+rbB.b)/2, one=sel.t==='i'&&getItem(sel.id); if(one){ rcx=one.x; rcy=one.y; }
+      drag.rb={cx:rcx,cy:rcy,a0:Math.atan2(rbW.y-rcy,rbW.x-rcx)*180/Math.PI,one:one,o:rbS.ids.map(function(id){var q=getItem(id);return q?{q:q,x:q.x,y:q.y,rot:q.rot||0}:null}).filter(Boolean),
+        dims:S.dims.filter(function(d){return rbS.dims.indexOf(d.id)>=0}).map(function(d){return {d:d,a:d.a,b:d.b}}),
+        pipes:S.pipes.filter(function(d){return rbS.pipes.indexOf(d.id)>=0}).map(function(d){return {d:d,pts:d.pts}})}; } }
   else if(h&&h.t==='sz'){ drag.mode='none'; drag.forced=false; }
   else if(h&&h.t==='h'&&sel&&sel.t==='d'){
     var de=S.dims.filter(function(q){return q.id===sel.id})[0]; if(de){drag.mode='dend';drag.d=de;drag.end=h.id==='da'?'a':'b';}
@@ -2205,6 +2210,13 @@ svg.addEventListener('pointermove',function(e){
   if(!drag.moved&&Math.hypot(dx,dy)>(e.pointerType==='touch'?9:4)) drag.moved=true;
   if(!drag.moved) return;
   var w=toWorld(e);
+  if(drag.mode==='rotb'){ var rb=drag.rb; if(!rb) return; var st=e.shiftKey?45:5, raw=Math.atan2(w.y-rb.cy,w.x-rb.cx)*180/Math.PI-rb.a0, del;
+    if(rb.one) del=Math.round((rb.o[0].rot+raw)/st)*st-rb.o[0].rot; else del=Math.round(raw/st)*st;
+    var P=function(p){var z=rotPt(p.x-rb.cx,p.y-rb.cy,del);return {x:RD((rb.cx+z.x)*100)/100,y:RD((rb.cy+z.y)*100)/100}};
+    rb.o.forEach(function(m){ var z=rb.one?{x:m.x,y:m.y}:P(m); m.q.x=z.x; m.q.y=z.y; if(m.q.k!=='text') m.q.rot=normRot(m.rot+del); });
+    rb.dims.forEach(function(m){ m.d.a=P(m.a); m.d.b=P(m.b); delete m.d.an; }); rb.pipes.forEach(function(m){ m.d.pts=m.pts.map(P); });
+    rb.del=del; render(); updSel(); toast((rb.one?'각도 '+normRot(rb.o[0].rot+del):'같이 '+(del>0?'+':'')+RD(del))+'° · '+(e.shiftKey?'45°씩':'5°씩 (Shift 누르면 45°씩)'),1500);
+    return; }
   if(drag.mode==='pan'){ view.x=drag.vx-dx/view.sc; view.y=drag.vy-dy/view.sc; clampView(); setVB(); }
   else if(drag.mode==='item'){
     var it=drag.it; it.x=w.x-drag.ox; it.y=w.y-drag.oy; guides=[];
@@ -2291,6 +2303,7 @@ function endPtr(e){
     if(d.mode==='item'){ var free=!snapOn||(e&&e.altKey), ins=!free&&d.it&&insertRow(d.it); if(!ins&&!free){ if(d.it) enforceClr(d.it); if(d.it&&isMachine(d.it)&&!isBase(d.it)){var rw=mRow3(d.it); if(rw.length>1) alignAll({ids:rw.map(function(m){return m.id}),mOnly:true,quiet:true});} } if(d.it&&d.it.k==='door') splitWins(d.it); if(d.it&&d.it.k==='win') winMatch(d.it,350); autoCut(d.it); commit(); render(); renderEdit(); updSel(); }
     else if(d.mode==='group'||d.mode==='size'||d.mode==='dmove'||d.mode==='dend'||d.mode==='dpos'){ commit(); render(); renderEdit(); updSel(); }
     else if(d.mode==='wall'||d.mode==='vert'){ commit(); renderWalls(); render(); updSel(); }
+    else if(d.mode==='rotb'){ if(d.rb&&d.rb.del) commit(); render(); renderEdit(); updSel(); }
     else if(d.mode==='box'){ boxR=null; select(sel); }
     else if(d.mode==='rpt'||d.mode==='rseg'){ guides=[]; render(); }
     return;
