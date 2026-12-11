@@ -2378,7 +2378,7 @@ function updSel(){
     var n=sel.ids.length+sel.dims.length+sel.pipes.length;
     h+='<span class="nm keep"><b>'+n+'개 선택</b></span>'+(sel.ids.length?B('rotl','↺ 왼쪽 회전')+B('rot','↻ 오른쪽 회전')+B('dup','복제')+B('mbk','뒤 벽 간격'):'')+(sel.ids.length<S.items.length?B('all','전체 선택'):'')+B('del','지우기','danger')+B('none','선택 풀기');
   } else if(sel.t==='r'){
-    var sg=S.room.segs[sel.id]; h+='<span class="nm keep">벽 '+(sel.id+1)+(sg?' · '+RD(sg.len)+'mm':'')+'</span>'+B('wlen','길이 수정')+B('addpt','점 추가')+B('notch','홈 파기')+B('del','벽 지우기','danger')+'<span class="nm">한 번 더 끌면 벽이 움직여요</span>';
+    var sg=S.room.segs[sel.id]; h+='<span class="nm keep">벽 '+(sel.id+1)+(sg?' · '+RD(sg.len)+'mm':'')+'</span>'+B('push','벽 밀기')+B('wlen','길이 수정')+B('addpt','점 추가')+B('notch','홈 파기')+B('del','벽 지우기','danger')+'<span class="nm">한 번 더 끌면 벽이 움직여요</span>';
   } else if(sel.t==='c'){
     h+='<span class="nm keep">점 '+(sel.id+1)+'</span>'+B('cut','귀퉁이 자르기')+B('del','점 지우기','danger')+'<span class="nm">끌면 점이 움직여요</span>';
   } else if(sel.t==='a'){
@@ -2420,7 +2420,7 @@ function placeSelbar(){
 }
 $('#selbar').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b||!sel) return; var a=b.getAttribute('data-a');
-  if(a==='pullc'){ var pc=getItem(sel.id); if(pc&&selChair){ var s2=selChair.s; selChair=null; pullChair(pc,s2); } } else if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='bkset') openBkEdit(sel.id); else if(a==='mbk') openBkEdit(null); else if(a==='rot') rotSel(90); else if(a==='rotl') rotSel(-90); else if(a==='all') selectAll(); else if(a==='same') selectSame(sel.id); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
+  if(a==='pullc'){ var pc=getItem(sel.id); if(pc&&selChair){ var s2=selChair.s; selChair=null; pullChair(pc,s2); } } else if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='bkset') openBkEdit(sel.id); else if(a==='mbk') openBkEdit(null); else if(a==='rot') rotSel(90); else if(a==='rotl') rotSel(-90); else if(a==='all') selectAll(); else if(a==='same') selectSame(sel.id); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='push') openWallPush(sel.id); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
 });
 var cfmFn=null;
 function askConfirm(title,msg,warn,goTxt,fn){
@@ -2927,6 +2927,27 @@ function openDimEdit(id){
   dimEdit={id:id,ids:ids,c:c,i:0,len:L}; editMode='dim'; showDimEdit(); $('#weIn').value=RD(L); $('#wallEdit').style.display='flex'; if(!COARSE) setTimeout(function(){$('#weIn').focus();$('#weIn').select()},30);
 }
 function showDimEdit(){var E=dimEdit,c=E.c[E.i];$('#weLbl').textContent='거리 (mm) · 움직일 것: '+c.side+' '+itemName(getItem(c.id));$('#weSwap').hidden=E.c.length<2}
+/* 벽 밀기 (v168): 고른 벽을 숫자만큼 바깥(+)·안쪽(−)으로 똑바로 밀어요. 양옆 벽은 이어진 채로 늘었다 줄었다 하고, 이 벽에 붙은 장비·문·창도 같이 움직여요 */
+function pushInfo(i,v){ var G=roomGeom(), P=G.pts, n=P.length, A=P[i], B=P[(i+1)%n], inn=inwardN(G,A,B), ox=-inn.x, oy=-inn.y, np=P.map(function(p){return {x:p.x,y:p.y}});
+  np[i]={x:RD(A.x+ox*v),y:RD(A.y+oy*v)}; np[(i+1)%n]={x:RD(B.x+ox*v),y:RD(B.y+oy*v)};
+  var Lp=function(q,j){var a=q[j],b=q[(j+1)%n];return RD(Math.hypot(b.x-a.x,b.y-a.y))}, ip=(i+n-1)%n, inx=(i+1)%n;
+  return {G:G,P:P,np:np,ox:ox,oy:oy,A:A,B:B,ip:ip,inx:inx,before:[Lp(P,ip),Lp(P,inx)],after:[Lp(np,ip),Lp(np,inx)]}; }
+function openWallPush(i){ closeWallEdit(); var G=roomGeom(); if(!G.closed){ toast('방 테두리가 닫혀야 벽을 밀 수 있어요. 위 빨간 알림에서 먼저 맞춰 주세요',4000); return; }
+  if(i<0||i>=G.pts.length) return; wallEditIdx=i; editMode='push'; pushDir=1; $('#weIn').value=''; $('#weSwap').hidden=false; pushHint(); $('#wallEdit').style.display='flex'; if(!COARSE) setTimeout(function(){$('#weIn').focus()},30); }
+var pushDir=1;
+function pushVal(){ var v=+$('#weIn').value||0; return v<0?v:v*pushDir; }
+function pushHint(){ if(editMode!=='push') return; var v=pushVal(), f=pushInfo(wallEditIdx,v);
+  $('#weSwap').textContent=pushDir>0?'좁히기로 바꾸기':'넓히기로 바꾸기';
+  $('#weLbl').textContent=(pushDir>0?'방 넓히기':'방 좁히기')+' · 벽을 몇 mm 밀까요? (옆 벽 '+f.before[0]+'→'+f.after[0]+', '+f.before[1]+'→'+f.after[1]+')'; }
+function pushWall(i,v){ if(!v){ return true; } var f=pushInfo(i,v); if(!polyOk(f.np)){ toast('그만큼 밀면 벽이 겹치거나 너무 짧아져요. 숫자를 줄여 주세요',4000); return false; }
+  var att=attachList(f.P), dx=f.ox*v, dy=f.oy*v, ux=f.B.x-f.A.x, uy=f.B.y-f.A.y, L2=ux*ux+uy*uy||1, moved=0;
+  /* 이 벽에 붙은 장비(문·창 말고): 벽에서 띄우기 간격+100mm 안쪽이고 벽 길이 범위 안에 있는 것 */
+  S.items.forEach(function(it){ if(it.k==='door'||it.k==='win'||it.k==='text'||!it.w) return; var q=aabb(it), cs=[{x:q.l,y:q.t},{x:q.r,y:q.t},{x:q.r,y:q.b},{x:q.l,y:q.b}], dmin=1e9;
+    cs.forEach(function(c){ dmin=Math.min(dmin,distSeg(c,f.A,f.B)); }); var t=((it.x-f.A.x)*ux+(it.y-f.A.y)*uy)/L2;
+    if(dmin<=clrMm()+100&&t>-0.05&&t<1.05){ it.x=RD(it.x+dx); it.y=RD(it.y+dy); moved++; } });
+  S.dims.forEach(function(d){ [d.a,d.b].forEach(function(p){ if(distSeg(p,f.A,f.B)<5){ p.x=RD(p.x+dx); p.y=RD(p.y+dy); } }); });
+  setRoomFromPoly(f.np); reattach(att,f.np); clearWallHid(); commit(); if(typeof renderWalls==='function') renderWalls(); render(); updSel();
+  toast('벽을 '+(v>0?'바깥으로 ':'안쪽으로 ')+Math.abs(RD(v))+'mm 밀었어요'+(moved?' · 붙어 있던 장비 '+moved+'개도 같이 옮겼어요':''),4000); return true; }
 function openWallEdit(i){
   closeWallEdit();
   if(i<0||i>=S.room.segs.length) return; wallEditIdx=i; editMode='wall';
@@ -2996,7 +3017,7 @@ function closeMemo(){ if(!memoId) return; memoId=null; $('#memoEdit').style.disp
 $('#meIn').addEventListener('input',function(){var it=getItem(memoId);if(it){it.text=this.value||'메모';render()}});
 $('#meIn').addEventListener('keydown',function(e){if((e.key==='Enter'&&!e.isComposing)||e.key==='Escape'){e.preventDefault();this.blur();closeMemo()}});
 $('#meOk').addEventListener('click',closeMemo);
-function closeWallEdit(){editMode='wall';wallEditIdx=-1;dimEdit=null;$('#weSwap').hidden=true;$('#wallEdit').style.display='none'}
+function closeWallEdit(){if(editMode==='push')$('#weSwap').textContent='반대쪽 움직이기';editMode='wall';wallEditIdx=-1;dimEdit=null;$('#weSwap').hidden=true;$('#wallEdit').style.display='none'}
 /* 뒤 벽까지 거리 (v157): 「벽까지 거리」 숫자를 누르면 그 줄 장비가 같이, 여러 개 고르면 고른 장비마다 뒤 벽에서 이만큼 띄워요 */
 var bkEdit=null;
 function bkInfo(it,G){ if(!it||!(it.k==='eq'||it.k==='fx')||isFixed(it)||isBase(it)) return null; var v=backVec(it); if(!v) return null; var m=measureDir(it,v,G); if(!(m.wb<1e8&&m.wb<=m.ib+0.5)) return null; return {v:v,wb:m.wb}; }
@@ -3015,6 +3036,7 @@ function setBackGaps(ids,val){ var G=roomGeom(), n=0, info=ids.map(function(id){
   info.forEach(function(o){ if(!o.b) return; var dl=o.b.wb-val; if(Math.abs(dl)<0.5){n++;return} o.it.x+=o.b.v.x*dl; o.it.y+=o.b.v.y*dl; n++; });
   return n; }
 function applyWallEdit(){
+  if(editMode==='push'){ var pv=pushVal(); if(!isFinite(pv)||$('#weIn').value===''){toast('숫자를 적어 주세요');return} var wi0=wallEditIdx; if(pushWall(wi0,pv)){ closeWallEdit(); select({t:'r',id:wi0}); } return; }
   var v=+$('#weIn').value; if(!(v>=0)||$('#weIn').value===''){toast('숫자를 적어 주세요');return}
   if(editMode==='bk'){ var bi=bkEdit&&bkEdit.ids||[], nn=setBackGaps(bi,v); bkEdit=null; closeWallEdit(); commit(); render(); updSel(); renderEdit(); if(V3&&!$('#v3').hidden){ build3(); marks3(); draw3(); } toast(nn?nn+'대를 뒤 벽에서 '+RD(v)+'mm 띄웠어요':'움직일 장비가 없어요',3500); return; }
   if(editMode==='clrAll'){ closeWallEdit(); setClrAll(v); return; }
@@ -3050,8 +3072,8 @@ function applyWallEdit(){
   if(!(v>0)){toast('0보다 큰 숫자를 적어 주세요');return}
   setWallLen(wallEditIdx,v); closeWallEdit(); commit(); renderWalls(); render();
 }
-$('#weSwap').addEventListener('click',function(){if(dimEdit){dimEdit.i=(dimEdit.i+1)%dimEdit.c.length;showDimEdit()}});
-$('#weOk').addEventListener('click',applyWallEdit); $('#weNo').addEventListener('click',closeWallEdit);
+$('#weSwap').addEventListener('click',function(){if(editMode==='push'){pushDir=-pushDir;pushHint();return} if(dimEdit){dimEdit.i=(dimEdit.i+1)%dimEdit.c.length;showDimEdit()}});
+$('#weOk').addEventListener('click',applyWallEdit); $('#weIn').addEventListener('input',pushHint); $('#weNo').addEventListener('click',closeWallEdit);
 $('#weIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyWallEdit()}});
 function turnKey(t){return {'90':'r90','-90':'l90','45':'r45','-45':'l45'}[String(t)]||'x'}
 function renderWalls(){
