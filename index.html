@@ -3644,7 +3644,7 @@ $('#btnList').addEventListener('click',openPjDlg);
    drawings/{id}: 목록용(이름·그린 사람·고친 사람·시간·지금 고치는 사람)  drawData/{id}: 도면 내용(JSON 글자)
    users/{uid}: 이름·이메일·status(pending/approved/rejected). 관리자(FB_ADMIN)가 승인해요. */
 var FB_CFG={apiKey:"AIzaSyCI9ta5GMTskIPLnjOJ1qXxSQvC3d9QqHc",authDomain:"easywash-layout.firebaseapp.com",projectId:"easywash-layout",storageBucket:"easywash-layout.firebasestorage.app",messagingSenderId:"1069954902754",appId:"1:1069954902754:web:3aeecf3cbf9e4af9714cbb"};
-var FB_ADMIN='cass9481@naver.com'; var FB_ADMIN_UIDS=[]; /* 추가 관리자 (계정 번호). 넣을 때는 보안규칙 isAdmin()에도 똑같이 넣어야 해요 */
+var FB_ADMIN='cass9481@naver.com'; var FB_ADMIN_UIDS=['wXPzIZiQagNaenkay0Bjxkz0Le22']; /* 추가 관리자 (계정 번호). 넣을 때는 보안규칙 isAdmin()에도 똑같이 넣어야 해요 */
 var CL={role:'',user:null,status:'',db:null,list:[],pending:[],un:[],unDoc:null,saveT:null,dirty:false,lastSaved:0,lastApplied:0,hb:null,p:null};
 /* 등급 (2026-12-09): 본사(hq)와 협력사(partner). 협력사는 자기 회사 도면만 보고, 견적서·회사 정보·단가는 못 봐요. 보안 규칙에서도 막아요 */
 function isPartnerU(){return CL.role==='partner'&&!isAdminU()}
