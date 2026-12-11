@@ -2380,11 +2380,12 @@ function updSel(){
     if(isSeat(it)&&selChair&&selChair.id===it.id&&!it['no'+selChair.s]) h+=B('pullc','이 의자 빼기','danger'); if(isSeat(it)&&chairsOff(it)) h+=B('unpull','의자 복구');
     if(it.k==='eq'||it.k==='fx'||it.k==='blk'){ var nk=S.items.filter(function(o){return sameKind(o,it)}).length; if(nk>1) h+=B('same',kindLabel(it)+' '+nk+'개 모두 선택'); }
     h+=B('all','전체 선택');
+    if(it.k!=='text') h+=B('ang','각도 '+RD(((it.rot||0)%360+360)%360)+'°');
     h+=B('dup','복제')+(isFixed(it)?'':B('edit','수정'))+(canSplit(it)?'':'')+B('del','지우기','danger');
     if(isSeat(it)&&!(selChair&&selChair.id===it.id)) h+='<span class="nm">뺄 의자를 누르면 「이 의자 빼기」가 나와요</span>';
   } else if(sel.t==='m'){
     var n=sel.ids.length+sel.dims.length+sel.pipes.length;
-    h+='<span class="nm keep"><b>'+n+'개 선택</b></span>'+(sel.ids.length?B('rotl','↺ 왼쪽 회전')+B('rot','↻ 오른쪽 회전')+B('dup','복제')+B('mbk','뒤 벽 간격'):'')+(sel.ids.length<S.items.length?B('all','전체 선택'):'')+B('del','지우기','danger')+B('none','선택 풀기');
+    h+='<span class="nm keep"><b>'+n+'개 선택</b></span>'+(sel.ids.length?B('rotl','↺ 왼쪽 회전')+B('rot','↻ 오른쪽 회전')+B('ang','각도')+B('dup','복제')+B('mbk','뒤 벽 간격'):'')+(sel.ids.length<S.items.length?B('all','전체 선택'):'')+B('del','지우기','danger')+B('none','선택 풀기');
   } else if(sel.t==='r'){
     var sg=S.room.segs[sel.id]; h+='<span class="nm keep">벽 '+(sel.id+1)+(sg?' · '+RD(sg.len)+'mm':'')+'</span>'+B('push','벽 밀기')+B('wlen','길이 수정')+B('addpt','점 추가')+B('notch','홈 파기')+B('del','벽 지우기','danger')+'<span class="nm">한 번 더 끌면 벽이 움직여요</span>';
   } else if(sel.t==='c'){
@@ -2428,7 +2429,7 @@ function placeSelbar(){
 }
 $('#selbar').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b||!sel) return; var a=b.getAttribute('data-a');
-  if(a==='pullc'){ var pc=getItem(sel.id); if(pc&&selChair){ var s2=selChair.s; selChair=null; pullChair(pc,s2); } } else if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='bkset') openBkEdit(sel.id); else if(a==='mbk') openBkEdit(null); else if(a==='rot') rotSel(90); else if(a==='rotl') rotSel(-90); else if(a==='all') selectAll(); else if(a==='same') selectSame(sel.id); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='push') openWallPush(sel.id); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
+  if(a==='pullc'){ var pc=getItem(sel.id); if(pc&&selChair){ var s2=selChair.s; selChair=null; pullChair(pc,s2); } } else if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='bkset') openBkEdit(sel.id); else if(a==='mbk') openBkEdit(null); else if(a==='rot') rotSel(90); else if(a==='ang') openAngle(); else if(a==='rotl') rotSel(-90); else if(a==='all') selectAll(); else if(a==='same') selectSame(sel.id); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='push') openWallPush(sel.id); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
 });
 var cfmFn=null;
 function askConfirm(title,msg,warn,goTxt,fn){
@@ -2485,6 +2486,12 @@ function clearBulk(kind){
   });
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-clr]'); if(b) clearBulk(b.getAttribute('data-clr'));});
+/* 각도 (v173): 90°씩 말고 1° 단위로. 하나는 「몇 도로」, 여러 개는 「몇 도 더 돌리기」 */
+function normRot(r){ return Math.round(((r%360)+360)%360*10)/10; }
+function openAngle(){ closeWallEdit(); if(!sel) return; var one=sel.t==='i'&&getItem(sel.id); if(sel.t!=='m'&&!one) return; editMode='ang';
+  $('#weLbl').textContent=one?'각도 (°) · 0~359, 오른쪽으로 돌수록 커져요':'같이 돌릴 각도 (°) · 오른쪽은 15, 왼쪽은 -15처럼';
+  $('#weIn').value=one?normRot(one.rot||0):''; $('#wallEdit').style.display='flex'; if(!COARSE) setTimeout(function(){$('#weIn').focus();$('#weIn').select()},30); }
+function setAngle(v){ if(!sel) return; if(sel.t==='m'){ rotSel(v); return; } var it=getItem(sel.id); if(!it) return; rotSel(normRot(v)-(it.rot||0)); }
 function rotSel(a){
   if(sel&&sel.t==='m'){
     var b=selBounds(), cx=RD((b.l+b.r)/2), cy=RD((b.t+b.b)/2), ss=selSet(), R=function(p){var z=rotPt(p.x-cx,p.y-cy,a);return {x:RD((cx+z.x)*100)/100,y:RD((cy+z.y)*100)/100}};
@@ -2497,7 +2504,7 @@ function rotSel(a){
         if(dx||dy){ ss.ids.forEach(function(id){var q=getItem(id); if(q){q.x=RD(q.x+dx);q.y=RD(q.y+dy);}}); S.dims.forEach(function(d){if(ss.dims.indexOf(d.id)>=0){d.a={x:d.a.x+dx,y:d.a.y+dy};d.b={x:d.b.x+dx,y:d.b.y+dy}}}); S.pipes.forEach(function(d){if(ss.pipes.indexOf(d.id)>=0)d.pts=d.pts.map(function(p){return {x:p.x+dx,y:p.y+dy}})}); } } }
     commit();render();updSel();return;
   }
-  var it=sel&&sel.t==='i'?getItem(sel.id):null;if(!it)return;it.rot=(((it.rot||0)+a)%360+360)%360;commit();render();renderEdit();}
+  var it=sel&&sel.t==='i'?getItem(sel.id):null;if(!it)return;it.rot=normRot((it.rot||0)+a);commit();render();renderEdit();updSel();}
 function flipSel(y){var it=sel&&sel.t==='i'?getItem(sel.id):null;if(!it)return;var key=y?'flipY':'flip';it[key]=!it[key];commit();render();}
 /* 복제본을 놓을 빈자리: 방 안이면서 다른 장비와 띄우기 간격 이상 떨어진 곳 */
 function freeSpot(b,skip){
@@ -2799,6 +2806,7 @@ function matchSets(it,ow,od){
 }
 /* ---------- 고치기 탭 ---------- */
 var nudgeStep=10, selChair=null;
+$('#pane-edit').addEventListener('change',function(e){ if(e.target.id!=='eAng') return; var v=+e.target.value; if(!isFinite(v)||e.target.value==='') return; setAngle(v); });
 function renderEdit(onlyPos){
   var box=$('#pane-edit'); if(!box) return;
   var it=sel&&sel.t==='i'?getItem(sel.id):null;
@@ -2835,7 +2843,7 @@ function renderEdit(onlyPos){
       '<div class="nudge"><span></span><button type="button" data-nd="0,-1">↑</button><span></span><button type="button" data-nd="-1,0">←</button><button type="button" data-nd="0,1">↓</button><button type="button" data-nd="1,0">→</button></div>';
     h+='<label>벽·옆 장비 쪽으로 붙이기 · 가운데 두기 (기계끼리는 틈만큼 띄워요)</label><div class="btns" style="margin-top:2px"><button type="button" class="small" data-push="0,-1">위로</button><button type="button" class="small" data-push="0,1">아래로</button><button type="button" class="small" data-push="-1,0">왼쪽으로</button><button type="button" class="small" data-push="1,0">오른쪽으로</button><button type="button" class="small" data-ctr="x">가로 가운데</button><button type="button" class="small" data-ctr="y">세로 가운데</button></div>';
   }
-  h+='<div class="btns">'+(it.k==='text'?'':'<button type="button" data-act="rotL">왼쪽으로 회전</button><button type="button" data-act="rotR">오른쪽으로 회전</button>')+(it.k==='door'?'<button type="button" data-act="flip">좌우 뒤집기</button><button type="button" data-act="flipy">안·밖 뒤집기</button>':'')+
+  h+='<div class="btns">'+(it.k==='text'?'':'<button type="button" data-act="rotL">왼쪽으로 회전</button><button type="button" data-act="rotR">오른쪽으로 회전</button>')+'</div>'+(it.k==='text'?'':'<label for="eAng">각도 (°) · 90°씩 말고 조금씩 돌릴 때</label><div class="btns angRow" style="margin-top:2px;align-items:center"><button type="button" class="small" data-ang="-15">-15°</button><button type="button" class="small" data-ang="-1">-1°</button><input id="eAng" type="number" inputmode="decimal" step="1" value="'+normRot(it.rot||0)+'" style="width:84px"><button type="button" class="small" data-ang="1">+1°</button><button type="button" class="small" data-ang="15">+15°</button></div>')+'<div class="btns">'+(it.k==='door'?'<button type="button" data-act="flip">좌우 뒤집기</button><button type="button" data-act="flipy">안·밖 뒤집기</button>':'')+
     '<button type="button" data-act="dup">복제</button><button type="button" class="danger" data-act="del">지우기</button>'+(isEq&&!it.model||isEq?'<button type="button" data-act="mine">내 목록에 저장</button>':'')+'</div>';
   box.innerHTML=h;
 }
@@ -2873,6 +2881,7 @@ $('#pane-edit').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b) return;
   var it=sel&&sel.t==='i'?getItem(sel.id):null;
   if(b.hasAttribute('data-nd')&&it){var p=b.getAttribute('data-nd').split(',');it.x+=+p[0]*nudgeStep;it.y+=+p[1]*nudgeStep;commit();render();renderEdit(true);}
+  else if(b.hasAttribute('data-ang')&&it){rotSel(+b.getAttribute('data-ang'));}
   else if(b.hasAttribute('data-ctr')&&it){centerItem(it,b.getAttribute('data-ctr'));commit();render();renderEdit(true);}
   else if(b.hasAttribute('data-push')&&it){var p2=b.getAttribute('data-push').split(',');pushToward(it,{x:+p2[0],y:+p2[1]});commit();render();renderEdit(true);}
   else if(b.hasAttribute('data-act')){var a=b.getAttribute('data-act');
@@ -3044,6 +3053,7 @@ function setBackGaps(ids,val){ var G=roomGeom(), n=0, info=ids.map(function(id){
   info.forEach(function(o){ if(!o.b) return; var dl=o.b.wb-val; if(Math.abs(dl)<0.5){n++;return} o.it.x+=o.b.v.x*dl; o.it.y+=o.b.v.y*dl; n++; });
   return n; }
 function applyWallEdit(){
+  if(editMode==='ang'){ var av=+$('#weIn').value; if(!isFinite(av)||$('#weIn').value===''){toast('숫자를 적어 주세요');return} closeWallEdit(); setAngle(av); return; }
   if(editMode==='push'){ var pv=pushVal(); if(!isFinite(pv)||$('#weIn').value===''){toast('숫자를 적어 주세요');return} var wi0=wallEditIdx; if(pushWall(wi0,pv)){ closeWallEdit(); select({t:'r',id:wi0}); } return; }
   var v=+$('#weIn').value; if(!(v>=0)||$('#weIn').value===''){toast('숫자를 적어 주세요');return}
   if(editMode==='bk'){ var bi=bkEdit&&bkEdit.ids||[], nn=setBackGaps(bi,v); bkEdit=null; closeWallEdit(); commit(); render(); updSel(); renderEdit(); if(V3&&!$('#v3').hidden){ build3(); marks3(); draw3(); } toast(nn?nn+'대를 뒤 벽에서 '+RD(v)+'mm 띄웠어요':'움직일 장비가 없어요',3500); return; }
