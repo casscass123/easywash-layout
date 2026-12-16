@@ -640,6 +640,23 @@ header.top .brand .ic{display:inline-block}
 #mkt .mNote{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
 #mkt .mEmpty{padding:22px 20px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 #mkt .mMsg{max-width:440px;margin:12vh auto 0;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding:0 20px}
+#mkt .mCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+#mkt .mPc{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(22,33,43,.05)}
+#mkt .mPcH{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 14%,#fff),#fff 80%);border-bottom:1px solid var(--line)}
+#mkt .mPcH b{display:block;font-size:17px}#mkt .mPcH small{font-size:13px;color:var(--muted)}
+#mkt .mIc{flex:none;width:42px;height:42px;border-radius:12px;background:var(--pc);color:#fff;display:flex;align-items:center;justify-content:center}
+#mkt .mIc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mkt .mPcBig{padding:16px 18px 6px;display:flex;flex-direction:column;gap:2px}
+#mkt .mPcBig span{font-size:13px;color:var(--muted)}#mkt .mPcBig b{font-size:30px;line-height:1.2}#mkt .mPcBig small{font-size:16px;margin-left:3px}
+#mkt .mPcS{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 18px 14px}
+#mkt .mPcS div{background:#f6f8fa;border-radius:10px;padding:8px 10px}#mkt .mPcS span{display:block;font-size:12px;color:var(--muted)}#mkt .mPcS b{font-size:17px}
+#mkt .mPcL{padding:4px 18px 12px;flex:1}#mkt .mPcL>span{font-size:12px;font-weight:600;color:var(--muted)}
+#mkt .mPcL p{margin:0;padding:8px 0;border-bottom:1px solid #eef1f3;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mkt .mPcL p:last-child{border-bottom:0}#mkt .mPcL i{font-style:normal;color:var(--muted);font-size:12.5px;margin-right:8px}#mkt .mPcL p.e{color:var(--muted);white-space:normal}
+#mkt .mPcB{display:flex;gap:8px;padding:0 18px 18px}
+#mkt .mPcB>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:700;font-size:14.5px;text-decoration:none}
+#mkt .mPcB button{border:1px solid var(--line-2);background:#fff;color:var(--fg)}
+#mkt .mPcB a{background:var(--pc);color:#fff}@media (min-width:641px) and (max-width:959px){#mkt .mCards{grid-template-columns:repeat(2,minmax(0,1fr))}#mkt .mPc:last-child{grid-column:1/-1}}@media (min-width:960px){#mkt .mCards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){#mkt .mCards{grid-template-columns:minmax(0,1fr)}}#mkt .mPcB span{background:#eef1f3;color:var(--muted);font-weight:600}
 @media (max-width:640px){#mkt .mFun{grid-template-columns:repeat(2,minmax(0,1fr))}#mkt .mNum b{font-size:20px}#mkt .mNum{min-width:0;padding:12px}#mkt .mIn{padding-left:14px;padding-right:14px}#mkt .mRow{grid-template-columns:1.4fr 1fr 1fr;font-size:14px}#mkt .mRow .x{display:none}#mkt .mAt{margin-left:0;width:100%}}
 </style>
 
@@ -6370,6 +6387,7 @@ var MK0={at:'2026-12-16',
     stats:{visit:null,click:null,talk:null},follow:404,items:[]},
   yt:{name:'유튜브',dot:'#c4302b',url:'',acc:'채널 만들기 전',go:'유튜브 바로가기',open:'유튜브 영상 열기',unit:'편',
     stats:{visit:null,click:null,talk:null},items:[{date:'만드는 중',title:'수건 쉰내'},{date:'만드는 중',title:'호텔 수건'},{date:'만드는 중',title:'패딩 세탁'}]}};
+var MKI={yt:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>',blog:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg>',insta:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg>'};
 var MKL={blog:['방문자','블로그를 본 사람'],insta:['도달','게시물을 본 계정'],yt:['조회','영상을 본 횟수']};
 function mkOk(){ return !!(CL.user&&CL.status==='approved'&&!isPartnerU()) }
 function mkOpen(){
@@ -6388,16 +6406,19 @@ function mkRender(){
   if(!cloudHost()||viewOnly){ T.innerHTML=''; $('#mAt').textContent=''; el.innerHTML='<div class="mMsg"><b>여기서는 볼 수 없어요</b><span class="mNote">마케팅 성과는 직원용 주소에서 본사 계정으로 로그인해야 보여요.</span></div>'; return }
   if(!CL.ready||(CL.user&&!CL.profile&&CL.status!=='error')){ T.innerHTML=''; el.innerHTML='<div class="mMsg"><span class="mNote">로그인 확인 중…</span></div>'; return }
   if(!mkOk()){ T.innerHTML=''; $('#mAt').textContent=''; el.innerHTML='<div class="mMsg"><b>본사 계정으로 로그인해 주세요</b><span class="mNote">마케팅 성과는 승인된 본사 계정만 볼 수 있어요.</span><button type="button" class="primary" data-mk="home">처음 화면으로</button></div>'; return }
-  var D=mkData(), K=['blog','insta','yt'], tab=MK.tab, lb={all:'전체',blog:'블로그',insta:'인스타그램',yt:'유튜브'};
+  var D=mkData(), K=['yt','blog','insta'], tab=MK.tab, lb={all:'전체',blog:'블로그',insta:'인스타그램',yt:'유튜브'};
   T.innerHTML=['all'].concat(K).map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===tab)+'" data-mk-tab="'+k+'">'+lb[k]+'</button>'}).join('');
   $('#mAt').textContent=String(D.at).replace(/^(\d{4})-(\d\d)-(\d\d).*/,function(m,y,mo,da){return (+mo)+'월 '+(+da)+'일 기준'})+' · 바뀌면 바로 반영돼요';
   var h='';
   if(tab==='all'){
-    var st=function(f){return mkSum(K.map(function(k){return D[k].stats[f]}))};
-    h+='<section class="mCard"><h2>이번 달, 본 사람이 상담까지 오기까지</h2><div class="mFun">'+mkBox('본 사람',st('visit'),'블로그 방문 + 인스타 도달 + 유튜브 조회')+mkBox('홈페이지·카톡으로',st('click'),'링크를 누른 사람')+mkBox('상담 연결',st('talk'),'이번 달 들어온 상담')+'</div></section>';
-    h+='<section class="mRows"><div class="mRow hd"><span>플랫폼</span><span>이번 달 올린 것</span><span class="x">본 사람</span><span class="x">링크 누름</span><span>상담</span></div>'+K.map(function(k){var P=D[k];
-      return '<button type="button" class="mRow" data-mk-tab="'+k+'"><span><span class="dot" style="background:'+P.dot+'"></span><b>'+esc(P.name)+'</b></span><span>'+mkMonth(P.items,D.at)+P.unit+'</span><span class="x">'+mkN(P.stats.visit)+'</span><span class="x">'+mkN(P.stats.click)+'</span><span><b>'+mkN(P.stats.talk)+'</b></span></button>'}).join('')+'</section>';
-    h+='<p class="mNote">줄을 누르면 그 플랫폼의 글·영상 목록을 볼 수 있어요. 「—」는 아직 세지 않는 숫자예요. 링크 세기를 연결하면 채워져요.</p>';
+    h+='<div class="mCards">'+K.map(function(k){ var P=D[k], it=P.items||[], dated=it.filter(function(x){return /^\d{4}-/.test(x.date||'')}), n=mkMonth(it,D.at);
+      var big=k==='insta'?['팔로워',mkN(P.follow)+'<small>명</small>']:k==='yt'?['만드는 중',it.length+'<small>편</small>']:['마지막 글',dated[0]?dated[0].date.replace(/-/g,'.'):'—'];
+      return '<section class="mPc" style="--pc:'+P.dot+'"><div class="mPcH"><span class="mIc">'+MKI[k]+'</span><div><b>'+esc(P.name)+'</b><small>'+esc(P.acc)+'</small></div></div>'+
+        '<div class="mPcBig"><span>'+big[0]+'</span><b>'+big[1]+'</b></div>'+
+        '<div class="mPcS"><div><span>이번 달 올림</span><b>'+n+P.unit+'</b></div><div><span>'+MKL[k][0]+'</span><b>'+mkN(P.stats.visit)+'</b></div><div><span>상담</span><b>'+mkN(P.stats.talk)+'</b></div></div>'+
+        '<div class="mPcL"><span>'+(k==='yt'?'영상':k==='insta'?'최근 게시물':'최근 글')+'</span>'+(it.length?it.slice(0,3).map(function(x){return '<p><i>'+esc(String(x.date||'').replace(/^\d{4}-/,'').replace(/-/g,'.'))+'</i>'+esc(x.title)+'</p>'}).join(''):'<p class="e">숫자 읽기를 연결하면 보여요</p>')+'</div>'+
+        '<div class="mPcB"><button type="button" data-mk-tab="'+k+'">자세히 보기</button>'+(P.url?'<a href="'+esc(P.url)+'" target="_blank" rel="noopener">바로가기 ↗</a>':'<span>채널 만드는 중</span>')+'</div></section>' }).join('')+'</div>';
+    h+='<p class="mNote">「—」는 아직 세지 않는 숫자예요. 링크 세기를 연결하면 채워져요.</p>';
   } else {
     var P=D[tab], it=P.items||[], L=MKL[tab];
     var last=it.filter(function(x){return /^\d{4}-/.test(x.date||'')})[0];
