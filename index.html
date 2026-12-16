@@ -595,6 +595,52 @@ header.top .brand .ic{display:inline-block}
 #home.hmC .hmCard b{font-size:17px}
 #home.hmC .hmCard small{display:none}
 @media (orientation:portrait) and (max-width:700px){#home.hmC .hmCards{flex-direction:column;align-items:center}}
+/* ---------- v176 마케팅 성과 (본사만) ---------- */
+#mkt{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;word-break:keep-all}
+#mkt[hidden]{display:none}
+#mkt .mTop{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#fff;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 20px 10px}
+#mkt .mTop>button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;font-weight:600}
+#mkt .mTop b{font-size:18px}
+#mkt .mBdg{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:3px 10px}
+#mkt .mAt{margin-left:auto;font-size:13px;color:var(--muted)}
+#mkt .mTabs{flex:none;display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 14px;overflow-x:auto}
+#mkt .mTabs button{border:0;border-radius:0;background:transparent;min-height:48px;padding:0 16px;font-size:15px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+#mkt .mTabs button[aria-selected=true]{font-weight:700;color:var(--fg);border-bottom-color:var(--accent)}
+#mkt .mBody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+#mkt .mIn{max-width:1100px;margin:0 auto;padding:22px 20px calc(48px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+#mkt .mCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+#mkt .mCard h2,#mkt .mCard h3{margin:0 0 12px;font-size:17px}
+#mkt .mFun{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#mkt .mNum{background:#f6f8fa;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+#mkt .mNum span{font-size:13px;color:var(--muted)}
+#mkt .mNum b{font-size:28px;line-height:1.2}
+#mkt .mNum.off b{color:#9aa6b0}
+#mkt .mRows{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+#mkt .mRow{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1fr;gap:8px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:#fff;padding:14px 18px;min-height:56px;text-align:left;font-size:15px;color:var(--fg)}
+#mkt .mRow.hd{border-top:0;background:#f6f8fa;font-size:12px;font-weight:600;color:var(--muted);min-height:0;padding:10px 18px}
+#mkt button.mRow:hover{background:#f6f8fa}
+#mkt .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+#mkt .mHead{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#mkt .mHead>div{flex:1 1 220px}
+#mkt .mHead h2{margin:0;font-size:22px}
+#mkt .mHead small{font-size:14px;color:var(--muted)}
+#mkt a.mGo{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none}
+#mkt .mSoon{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;background:#eef1f3;color:var(--muted);font-weight:600}
+#mkt .mSplit{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+#mkt .mList{flex:3 1 420px;min-width:0;padding:0;overflow:hidden}
+#mkt .mList h3{padding:16px 20px 0}
+#mkt .mItem{display:flex;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:#fff;padding:12px 20px;min-height:56px;text-align:left;color:var(--fg);font-size:15px}
+#mkt .mItem[aria-pressed=true]{background:var(--accent-soft)}
+#mkt .mItem .d{flex:none;width:86px;font-size:13px;color:var(--muted)}
+#mkt .mItem .t{flex:1;min-width:0}
+#mkt .mDet{flex:2 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px}
+#mkt .mDet h3{margin:0;font-size:18px;line-height:1.4}
+#mkt .mDet .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#mkt .mDet a{display:flex;justify-content:center;align-items:center;min-height:46px;border:1px solid var(--accent);border-radius:12px;color:var(--accent);font-weight:700;text-decoration:none}
+#mkt .mNote{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+#mkt .mEmpty{padding:22px 20px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+#mkt .mMsg{max-width:440px;margin:12vh auto 0;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding:0 20px}
+@media (max-width:640px){#mkt .mFun{grid-template-columns:repeat(2,minmax(0,1fr))}#mkt .mNum b{font-size:20px}#mkt .mNum{min-width:0;padding:12px}#mkt .mIn{padding-left:14px;padding-right:14px}#mkt .mRow{grid-template-columns:1.4fr 1fr 1fr;font-size:14px}#mkt .mRow .x{display:none}#mkt .mAt{margin-left:0;width:100%}}
 </style>
 
 <div id="pjDlg" hidden><div class="pjCard" role="dialog" aria-modal="true" aria-labelledby="pjDlgT">
@@ -625,6 +671,7 @@ header.top .brand .ic{display:inline-block}
   <p class="admNote">「사용 중지」하면 그 사람은 바로 도면·견적서를 볼 수 없어요. 「다시 승인」하면 원래대로 돌아와요. 그 사람이 만든 도면은 지워지지 않아요.</p>
 </div></div>
 <div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateT"></div>
+<div id="mkt" hidden><div class="mTop"><button type="button" id="mHome"><i data-i="home"></i>처음</button><b>이지워시 마케팅 성과</b><span class="mBdg">본사 전용</span><span class="mAt" id="mAt"></span></div><div class="mTabs" id="mTabs" role="tablist" aria-label="플랫폼"></div><div class="mBody"><div class="mIn" id="mIn"></div></div></div>
 <div id="quote" hidden>
   <div class="qTop"><button type="button" id="qHome"><i data-i="home"></i>처음</button><b>이지워시 견적서</b><span id="qWho"></span>
     <div id="qBtns"><button type="button" id="qNewBtn"><i data-i="plus"></i>새 견적</button><button type="button" id="qListBtn"><i data-i="folder"></i>저장한 견적</button><button type="button" id="qCoBtn"><i data-i="building"></i>회사 정보</button><button type="button" id="qPrBtn"><i data-i="tag"></i>품목·단가</button><span class="qAdmWrap"><button type="button" id="qAdmBtn" aria-haspopup="menu" aria-expanded="false" hidden><i data-i="tag"></i>관리<i data-i="chev"></i></button><span id="qAdmMenu" role="menu" hidden><button type="button" role="menuitem" data-qadm="qPrBtn"><i data-i="tag"></i>품목·단가</button><button type="button" role="menuitem" data-qadm="qCoBtn"><i data-i="building"></i>회사 정보</button></span></span><button type="button" id="qSave">저장</button><button type="button" class="primary" id="qPdf">PDF 저장</button></div></div>
@@ -4030,7 +4077,7 @@ function hmAuth(){
     else if(!CL.user) top='<button type="button" class="primary" data-a="in">구글로 로그인</button>';
     else {
       var named=CL.realName&&!CL.editName;
-      top='<span class="who" title="'+esc(CL.user.email||'')+'">'+esc(meOf().name)+'님</span>'+(isAdminU()&&CL.status==='approved'?'<button type="button" data-a="adm">사용자 관리'+(CL.pending.length?' <span class="bdg">'+CL.pending.length+'</span>':'')+'</button>':'')+(named?'<button type="button" data-a="edit">이름 수정</button>':'')+'<button type="button" data-a="out">로그아웃</button>';
+      top='<span class="who" title="'+esc(CL.user.email||'')+'">'+esc(meOf().name)+'님</span>'+(CL.status==='approved'&&!isPartnerU()?'<button type="button" data-a="mkt">마케팅 성과</button>':'')+(isAdminU()&&CL.status==='approved'?'<button type="button" data-a="adm">사용자 관리'+(CL.pending.length?' <span class="bdg">'+CL.pending.length+'</span>':'')+'</button>':'')+(named?'<button type="button" data-a="edit">이름 수정</button>':'')+'<button type="button" data-a="out">로그아웃</button>';
       if(CL.status==='error') mid='연결하지 못했어요. 잠시 뒤 다시 열어 주세요.';
       else {
         if(!named) mid='<form class="row"><label for="hmName"><b>실명</b></label><input id="hmName" maxlength="20" autocomplete="name" placeholder="예: 홍길동" value="'+esc(CL.realName)+'"><button type="submit" class="primary">저장</button>'+(CL.realName?'<button type="button" data-a="cancel">취소</button>':'')+'</form><span class="sub">'+(CL.realName?'도면 목록에 보이는 이름이 바뀌어요.':'처음 한 번만 입력해 주세요. 도면 목록에 이 이름이 보여요.')+'</span>';
@@ -4065,7 +4112,7 @@ function hmBgPlay(on){ var v=$('#hmBg'); if(!v) return;
 document.addEventListener('visibilitychange',function(){ hmBgPlay(!document.hidden&&!$('#home').hidden); });
 $('#home').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b||b.type==='submit'||b.classList.contains('hmCard')) return; var a=b.getAttribute('data-a');
-  if(a==='in') cloudLogin(); else if(a==='adm') admOpen(); else if(a==='out') cloudLogout(); else if(a==='edit'){ CL.editName=true; hmAuth(); $('#hmName').focus() } else if(a==='cancel'){ CL.editName=false; hmAuth() } else cloudClick(b);
+  if(a==='in') cloudLogin(); else if(a==='mkt') goTo('mkt'); else if(a==='adm') admOpen(); else if(a==='out') cloudLogout(); else if(a==='edit'){ CL.editName=true; hmAuth(); $('#hmName').focus() } else if(a==='cancel'){ CL.editName=false; hmAuth() } else cloudClick(b);
 });
 $('#hmAuth').addEventListener('submit',function(e){ e.preventDefault(); saveName($('#hmName').value) });
 /* ---------- 사용자 관리 (대표만) ---------- */
@@ -4107,7 +4154,7 @@ window.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('#admDlg'
 
 function cloudUi(){
   gateUi(); var bl=$('#btnList'); if(bl) bl.innerHTML=ico('folder')+'도면 목록';
-  if(Q.d) qDraw(); hmAuth(); qWho(); qRender(); $('#hmQuote').hidden=isPartnerU(); if(isPartnerU()&&!$('#quote').hidden) goHome();
+  if(Q.d) qDraw(); hmAuth(); qWho(); qRender(); $('#hmQuote').hidden=isPartnerU(); if(isPartnerU()&&!$('#quote').hidden) goHome(); if(!$('#mkt').hidden) mkOpen();
   var b=$('#cloudBtn'); if(!b) return; if(!cloudHost()||viewOnly){b.hidden=true;return} b.hidden=false; b.className='cloudBtn';
   if(!CL.user&&!CL.ready){ b.textContent='확인 중…'; b.title='로그인 상태를 확인하고 있어요'; }
   else if(!CL.user){ b.innerHTML=ico('user')+'로그인 안 됨'; b.title='누르면 첫 화면에서 로그인할 수 있어요'; }
@@ -6310,9 +6357,71 @@ $('#qProdBox').addEventListener('click',function(e){ var a=e.target.closest('[da
   if(x){var id=x.getAttribute('data-pdel'); askConfirm('이 품목을 지울까요?','','저장해 둔 견적의 금액은 그대로예요.','지우기',function(){CL.db.collection('products').doc(id).delete().catch(function(){toast('지우지 못했어요')})})} });
 $('#qGate').addEventListener('click',function(e){if(e.target.closest('#qLogin')) goHome()});
 
+
+/* ---------- v176 마케팅 성과 (본사만 보기) ----------
+   숫자는 파이어베이스 settings/marketing 문서에서 받아요 (본사만 읽을 수 있는 곳, 쓰기는 관리자).
+   윈도우 현황판이 그 문서를 고치면 열린 화면에 바로 반영돼요. 문서가 아직 없으면 아래 시작 값(공개된 내용만)을 보여 줘요. */
+var MK={tab:'all',sel:0,un:null,d:null};
+var MK0={at:'2026-12-16',
+  blog:{name:'네이버 블로그',dot:'#1c7d45',url:'https://blog.naver.com/easywashofficial',acc:'blog.naver.com/easywashofficial',go:'블로그 바로가기',open:'블로그 글 열기',unit:'편',
+    stats:{visit:null,click:null,talk:null},
+    items:[['2025-10-14','이지워시 셀프빨래방 화곡점 매장 소개','https://blog.naver.com/easywashofficial/224039806479'],['2025-10-13','이지워시 셀프빨래방 남양주진접점 매장 소개','https://blog.naver.com/easywashofficial/224018726270'],['2025-10-10','이지워시 셀프빨래방 대구용산점 매장 소개','https://blog.naver.com/easywashofficial/224018461179'],['2025-10-02','이지워시 셀프빨래방 부산광안점 매장 소개','https://blog.naver.com/easywashofficial/224018404062'],['2025-10-01','이지워시 셀프빨래방 세종어진점','https://blog.naver.com/easywashofficial/224018376103'],['2025-09-30','이지워시 셀프빨래방 서판교점 매장 소개','https://blog.naver.com/easywashofficial/224017653864']].map(function(a){return {date:a[0],title:a[1],url:a[2]}})},
+  insta:{name:'인스타그램',dot:'#c0267a',url:'https://www.instagram.com/easywash.official/',acc:'@easywash.official',go:'인스타 바로가기',open:'인스타 게시물 열기',unit:'개',
+    stats:{visit:null,click:null,talk:null},follow:404,items:[]},
+  yt:{name:'유튜브',dot:'#c4302b',url:'',acc:'채널 만들기 전',go:'유튜브 바로가기',open:'유튜브 영상 열기',unit:'편',
+    stats:{visit:null,click:null,talk:null},items:[{date:'만드는 중',title:'수건 쉰내'},{date:'만드는 중',title:'호텔 수건'},{date:'만드는 중',title:'패딩 세탁'}]}};
+var MKL={blog:['방문자','블로그를 본 사람'],insta:['도달','게시물을 본 계정'],yt:['조회','영상을 본 횟수']};
+function mkOk(){ return !!(CL.user&&CL.status==='approved'&&!isPartnerU()) }
+function mkOpen(){
+  if(isPartnerU()){ goHome(); toast('마케팅 성과는 본사만 볼 수 있어요',3000); return }
+  if(!mkOk()&&MK.un){ MK.un(); MK.un=null; MK.d=null; }
+  if(mkOk()&&CL.db&&!MK.un) MK.un=CL.db.collection('settings').doc('marketing').onSnapshot(function(d){ MK.d=d.exists?d.data():null; mkRender(); },function(e){ console.warn(e); MK.d=null; mkRender(); });
+  mkRender(); }
+function mkData(){ var d=MK.d||{}, o={at:d.at||MK0.at}; ['blog','insta','yt'].forEach(function(k){ var b=MK0[k], v=d[k]||{}; o[k]={}; for(var x in b) o[k][x]=b[x]; for(var y in v) o[k][y]=v[y]; o[k].stats=v.stats||b.stats; o[k].items=Array.isArray(v.items)?v.items:b.items; }); return o }
+function mkN(v){ return v==null||v===''?'—':typeof v==='number'?v.toLocaleString('ko-KR'):esc(v) }
+function mkMonth(it,at){ return (it||[]).filter(function(x){return /^\d{4}-\d\d/.test(x.date||'')&&x.date.slice(0,7)===String(at).slice(0,7)}).length }
+function mkSum(a){ var n=null; a.forEach(function(v){ if(typeof v==='number') n=(n||0)+v }); return n }
+function mkBox(l,v,sub){ return '<div class="mNum'+(v==null?' off':'')+'"><span>'+esc(l)+'</span><b>'+mkN(v)+'</b><span>'+esc(v==null&&sub?'아직 세지 않아요':sub||'')+'</span></div>' }
+function mkRender(){
+  var el=$('#mIn'); if(!el||$('#mkt').hidden) return;
+  var T=$('#mTabs');
+  if(!cloudHost()||viewOnly){ T.innerHTML=''; $('#mAt').textContent=''; el.innerHTML='<div class="mMsg"><b>여기서는 볼 수 없어요</b><span class="mNote">마케팅 성과는 직원용 주소에서 본사 계정으로 로그인해야 보여요.</span></div>'; return }
+  if(!CL.ready||(CL.user&&!CL.profile&&CL.status!=='error')){ T.innerHTML=''; el.innerHTML='<div class="mMsg"><span class="mNote">로그인 확인 중…</span></div>'; return }
+  if(!mkOk()){ T.innerHTML=''; $('#mAt').textContent=''; el.innerHTML='<div class="mMsg"><b>본사 계정으로 로그인해 주세요</b><span class="mNote">마케팅 성과는 승인된 본사 계정만 볼 수 있어요.</span><button type="button" class="primary" data-mk="home">처음 화면으로</button></div>'; return }
+  var D=mkData(), K=['blog','insta','yt'], tab=MK.tab, lb={all:'전체',blog:'블로그',insta:'인스타그램',yt:'유튜브'};
+  T.innerHTML=['all'].concat(K).map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===tab)+'" data-mk-tab="'+k+'">'+lb[k]+'</button>'}).join('');
+  $('#mAt').textContent=String(D.at).replace(/^(\d{4})-(\d\d)-(\d\d).*/,function(m,y,mo,da){return (+mo)+'월 '+(+da)+'일 기준'})+' · 바뀌면 바로 반영돼요';
+  var h='';
+  if(tab==='all'){
+    var st=function(f){return mkSum(K.map(function(k){return D[k].stats[f]}))};
+    h+='<section class="mCard"><h2>이번 달, 본 사람이 상담까지 오기까지</h2><div class="mFun">'+mkBox('본 사람',st('visit'),'블로그 방문 + 인스타 도달 + 유튜브 조회')+mkBox('홈페이지·카톡으로',st('click'),'링크를 누른 사람')+mkBox('상담 연결',st('talk'),'이번 달 들어온 상담')+'</div></section>';
+    h+='<section class="mRows"><div class="mRow hd"><span>플랫폼</span><span>이번 달 올린 것</span><span class="x">본 사람</span><span class="x">링크 누름</span><span>상담</span></div>'+K.map(function(k){var P=D[k];
+      return '<button type="button" class="mRow" data-mk-tab="'+k+'"><span><span class="dot" style="background:'+P.dot+'"></span><b>'+esc(P.name)+'</b></span><span>'+mkMonth(P.items,D.at)+P.unit+'</span><span class="x">'+mkN(P.stats.visit)+'</span><span class="x">'+mkN(P.stats.click)+'</span><span><b>'+mkN(P.stats.talk)+'</b></span></button>'}).join('')+'</section>';
+    h+='<p class="mNote">줄을 누르면 그 플랫폼의 글·영상 목록을 볼 수 있어요. 「—」는 아직 세지 않는 숫자예요. 링크 세기를 연결하면 채워져요.</p>';
+  } else {
+    var P=D[tab], it=P.items||[], L=MKL[tab];
+    var last=it.filter(function(x){return /^\d{4}-/.test(x.date||'')})[0];
+    var extra=tab==='insta'?['팔로워',P.follow,'지금 팔로워 수']:tab==='yt'?['만드는 중',it.length+'편','올리기 전 영상']:['마지막 글',last?last.date.replace(/-/g,'.'):null,'가장 최근에 쓴 글'];
+    h+='<section class="mHead"><div><h2>'+esc(P.name)+'</h2><small>'+esc(P.acc)+'</small></div>'+(P.url?'<a class="mGo" href="'+esc(P.url)+'" target="_blank" rel="noopener">'+esc(P.go)+' ↗</a>':'<span class="mSoon">채널 만드는 중</span>')+'</section>';
+    h+='<section class="mFun">'+mkBox(L[0],P.stats.visit,L[1])+mkBox('홈페이지·카톡으로',P.stats.click,'링크를 누른 사람')+mkBox('상담 연결',P.stats.talk,'여기서 온 상담')+mkBox(extra[0],extra[1],extra[2])+'</section>';
+    var sel=it[MK.sel]||it[0];
+    h+='<div class="mSplit"><section class="mCard mList"><h3>'+(tab==='blog'?'쓴 글':tab==='insta'?'올린 게시물':'영상')+' <small style="font-weight:400;color:var(--muted);font-size:13px">'+it.length+P.unit+'</small></h3>'+
+      (it.length?it.map(function(x,i){return '<button type="button" class="mItem" aria-pressed="'+(x===sel)+'" data-mk-sel="'+i+'"><span class="d">'+esc(String(x.date||'').replace(/-/g,'.'))+'</span><span class="t">'+esc(x.title)+'</span>'+(x.views!=null?'<span class="d" style="width:auto">'+(tab==='insta'?'도달 ':'조회 ')+mkN(x.views)+'</span>':'')+'</button>'}).join('')
+        :'<div class="mEmpty">'+(tab==='insta'?'게시물 목록은 인스타 성적 읽기를 연결하면 보여요. 지금은 위 「인스타 바로가기」로 볼 수 있어요.':'아직 없어요')+'</div>')+'</section>';
+    if(sel){ h+='<section class="mCard mDet"><span class="mNote">'+esc(String(sel.date||'').replace(/-/g,'.'))+'</span><h3>'+esc(sel.title)+'</h3><div class="g">'+
+      mkBox(tab==='insta'?'도달':'조회',sel.views)+mkBox('좋아요·댓글',sel.likes)+mkBox('링크 누름',sel.click)+mkBox('상담',sel.talk)+'</div>'+
+      (sel.url?'<a href="'+esc(sel.url)+'" target="_blank" rel="noopener">'+esc(P.open)+' ↗</a>':'<span class="mNote">올리면 여기서 바로 열 수 있어요.</span>')+'</section>'; }
+    h+='</div>';
+  }
+  el.innerHTML=h;
+}
+$('#mkt').addEventListener('click',function(e){ var b=e.target.closest('[data-mk-tab],[data-mk-sel],[data-mk]'); if(!b) return;
+  if(b.hasAttribute('data-mk')){ goHome(); return }
+  if(b.hasAttribute('data-mk-tab')){ MK.tab=b.getAttribute('data-mk-tab'); MK.sel=0; mkRender(); $('#mkt .mBody').scrollTop=0; return }
+  MK.sel=+b.getAttribute('data-mk-sel'); mkRender(); });
 /* ---------- 처음 화면 ↔ 도면·견적서 (주소 끝 #draw·#quote 는 새로고침해도 그대로, 뒤로 가기는 처음 화면) ---------- */
-function route(n){ if(n==='quote'&&isPartnerU()){ n='home'; toast('견적서는 본사만 쓸 수 있어요',3000); } $('#home').hidden=n!=='home'; hmBgPlay(n==='home'); $('#quote').hidden=n!=='quote'; $('#app').inert=n!=='draw'; gateUi(); if(n==='draw') setTimeout(function(){resize();render()},0); if(n==='quote') qOpen(); }
-function routeOf(){var h=location.hash;return h==='#draw'||/^#[vs]=/.test(h)?'draw':h==='#quote'?'quote':'home'}
+function route(n){ if(n==='quote'&&isPartnerU()){ n='home'; toast('견적서는 본사만 쓸 수 있어요',3000); } $('#home').hidden=n!=='home'; hmBgPlay(n==='home'); $('#quote').hidden=n!=='quote'; $('#mkt').hidden=n!=='mkt'; $('#app').inert=n!=='draw'; gateUi(); if(n==='draw') setTimeout(function(){resize();render()},0); if(n==='quote') qOpen(); if(n==='mkt') mkOpen(); }
+function routeOf(){var h=location.hash;return h==='#draw'||/^#[vs]=/.test(h)?'draw':h==='#quote'?'quote':h==='#mkt'?'mkt':'home'}
 function goTo(n){ try{history.pushState({ew:n},'','#'+n)}catch(e){} route(n); }
 function goHome(){ if(history.state&&history.state.ew) history.back(); else { try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){} } route('home'); }
 $('#hmDraw').addEventListener('click',function(){
@@ -6320,10 +6429,10 @@ $('#hmDraw').addEventListener('click',function(){
   goTo('draw');
 });
 $('#hmQuote').addEventListener('click',function(){goTo('quote')});
-$('#goHome').addEventListener('click',goHome); $('#qHome').addEventListener('click',goHome);
+$('#goHome').addEventListener('click',goHome); $('#qHome').addEventListener('click',goHome); $('#mHome').addEventListener('click',goHome);
 window.addEventListener('popstate',function(){ if(!/^#[vs]=/.test(location.hash)) route(routeOf()); });
 /* 도면 화면이 아닐 땐 뒤의 도면에 단축키가 먹지 않게 */
-['keydown','keyup'].forEach(function(t){ window.addEventListener(t,function(e){ if(!$('#home').hidden||!$('#quote').hidden) e.stopPropagation(); },true); });
+['keydown','keyup'].forEach(function(t){ window.addEventListener(t,function(e){ if(!$('#home').hidden||!$('#quote').hidden||!$('#mkt').hidden) e.stopPropagation(); },true); });
 
 /* ---------- 시작 ---------- */
 (function init(){
