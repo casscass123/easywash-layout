@@ -6306,7 +6306,7 @@ function qPaint(){
   lab(RX,y0+h,100,'성 명'); val(RX+100,y0+h,RW-100,d.buyer);
   lab(RX,y0+h*2,100,'연락처'); val(RX+100,y0+h*2,RW-100,d.phone);
   val(RX,y0+h*3,RW,qDateKo(d.date)); cell(x,RX,y0+h*4,RW,h*2,'아래와 같이 견적하였습니다');
-  var st=qImg(c.stamp); if(st){ var sk=76/Math.max(st.naturalWidth,st.naturalHeight); x.save(); x.globalCompositeOperation='multiply'; x.drawImage(st,M+LW-96,y0+h-14,st.naturalWidth*sk,st.naturalHeight*sk); x.restore(); }
+  var st=qImg(c.stamp); /* 도장은 맨 아래에만 찍어요 (v181) */
   y=y0+h*6+18;
   cell(x,M,y,IW,48,'견적 상세 내용',{fill:GR,bold:true,sz:21}); y+=48; thead();
   rows.forEach(function(r){
