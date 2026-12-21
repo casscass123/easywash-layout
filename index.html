@@ -417,6 +417,8 @@ body.viewOnly #goHome{display:none}
 .admAct button{min-height:38px;font-size:14px}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:2px;white-space:nowrap}
 .pill.ok{background:#e4f4ea;color:#17683a}.pill.wait{background:#fff1d9;color:#8a5600}.pill.no{background:#f9e3e1;color:#a2291f}.pill.boss{background:var(--accent-soft);color:var(--accent)}.pill.ok.pt{background:#efe7fb;color:#5b2d9e}
+/* v179: 현황판 안에서 사용자 관리만 (#users) */
+body.admOnly #admDlg{padding:0;background:#fff}body.admOnly .admCard{width:100%;max-width:980px;border:0;box-shadow:none;border-radius:0}body.admOnly .admX,body.admOnly .hmCards,body.admOnly #hmBelow,body.admOnly .hmIn>h1,body.admOnly .hmIn>p,body.admOnly #hmTop [data-a="mkt"]{display:none!important}
 .admEmpty{padding:28px 0;text-align:center;color:var(--muted)}
 .admNote{margin:12px 0 0;font-size:13px;color:var(--muted)}
 @media (max-width:640px){.admRow{grid-template-columns:minmax(0,1fr)}.admAct{justify-content:flex-start}.admCard{padding:18px 16px 12px}}
@@ -4137,7 +4139,8 @@ var ADM={users:[],un:null,f:'all',q:''};
 function admOpen(){ if(!isAdminU()||!CL.db) return; $('#admDlg').hidden=false; $('#admQ').value=ADM.q;
   if(!ADM.un) ADM.un=CL.db.collection('users').onSnapshot(function(q){ ADM.users=q.docs.map(function(d){var v=d.data();v.uid=d.id;return v}); admRender(); },function(){ $('#admList').innerHTML='<p class="admEmpty">사용자 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; });
   admRender(); }
-function admClose(){ $('#admDlg').hidden=true; if(ADM.un){ try{ADM.un()}catch(e){} ADM.un=null; } }
+function admOnly(){ return location.hash==='#users' }
+function admClose(){ if(admOnly()&&isAdminU()) return; $('#admDlg').hidden=true; if(ADM.un){ try{ADM.un()}catch(e){} ADM.un=null; } }
 function admStat(u){ return (u.email===FB_ADMIN||FB_ADMIN_UIDS.indexOf(u.uid)>=0)?'boss':u.status==='approved'?'ok':u.status==='rejected'?'no':'wait'; }
 function admDay(t){ if(!t) return '-'; var d=new Date(t); return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.'; }
 function admRender(){ if($('#admDlg').hidden) return;
@@ -4170,6 +4173,7 @@ $('#admQ').addEventListener('input',function(){ ADM.q=this.value; admRender(); }
 window.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('#admDlg').hidden&&$('#cfm').hidden){ e.stopPropagation(); admClose(); } },true);
 
 function cloudUi(){
+  document.body.classList.toggle('admOnly',admOnly()); if(admOnly()){ if(isAdminU()&&CL.status==='approved'&&CL.db){ if($('#admDlg').hidden) admOpen(); } else if(!$('#admDlg').hidden){ $('#admDlg').hidden=true; if(ADM.un){ try{ADM.un()}catch(e){} ADM.un=null; } } }
   gateUi(); var bl=$('#btnList'); if(bl) bl.innerHTML=ico('folder')+'도면 목록';
   if(Q.d) qDraw(); hmAuth(); qWho(); qRender(); $('#hmQuote').hidden=isPartnerU(); if(isPartnerU()&&!$('#quote').hidden) goHome(); if(!$('#mkt').hidden) mkOpen();
   var b=$('#cloudBtn'); if(!b) return; if(!cloudHost()||viewOnly){b.hidden=true;return} b.hidden=false; b.className='cloudBtn';
@@ -4257,7 +4261,7 @@ $('#viewKeep').addEventListener('click',function(){ askConfirm('이 도면을 �
   viewOnly=false; curId=uid(); document.body.classList.remove('viewOnly'); $('#projName').readOnly=false;
   try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
   autosave(); afterLoad(false); if(cloudReady()) cloudAdopt(); if(!CL.ready&&!CL.user) cloudInit(); gateUi(); toast('내 도면 목록에 넣었어요. 이제 고칠 수 있어요',4000); }); });
-window.addEventListener('hashchange',function(){ if(/^#[vs]=/.test(location.hash)) location.reload(); });
+window.addEventListener('hashchange',function(){ if(/^#([vs]=|users$|list$)/.test(location.hash)) location.reload(); });
 $('#pjDlgX').addEventListener('click',closePjDlg);
 $('#pjDlg').addEventListener('click',function(e){if(e.target===this)closePjDlg()});
 $('#pjNew2').addEventListener('click',function(){closePjDlg();newProject();toast('새 도면을 시작했어요')});
@@ -6467,14 +6471,17 @@ window.addEventListener('popstate',function(){ if(!/^#[vs]=/.test(location.hash)
   if(!(window.claude&&window.claude.use)){ var skb=$('#skBox'); if(skb) skb.hidden=true; }
   (function(){var ss=$('#saveSt'); if(ss){ss.className='ok';ss.textContent='✓ 자동 저장 켜짐';ss.title='바꿀 때마다 이 기기에 바로 저장돼요. 창이 닫혀도 다시 열면 그대로 있어요.'}})();
   (function(){ var n=(lsGet('ewl.visits',0)|0)+1; lsSet('ewl.visits',n); if(n>3){ document.body.classList.add('seen') } })();
+  var openList=location.hash==='#list'; if(openList) try{history.replaceState(null,'','#draw')}catch(e){}
   curSnap=ser(); route(routeOf()); renderCatChips(); renderList(); syncRoomUI(); resize(); afterLoad(true); refreshButtons(); renderProjects();
   setTimeout(function(){resize();fitView();render()},60);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){resize();render()});
   if(!/^#[vs]=/.test(location.hash)) cloudInit();
+  if(openList) setTimeout(openPjDlg,0);
   var hs=/^#s=([A-Za-z0-9]+)$/.exec(location.hash); if(hs) openLiveShare(hs[1]);
   var hv=/^#v=(.+)$/.exec(location.hash); if(hv) unpackS(hv[1]).then(function(d){ if(!d||!d.room||!d.items) throw 0; enterView(d); }).catch(function(){ toast('링크가 잘렸거나 잘못됐어요. 링크를 다시 받아 주세요',6000); });
 })();
 })();
 </script>
+
 
 </body></html>
