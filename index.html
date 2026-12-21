@@ -716,7 +716,7 @@ header.top .brand .ic{display:inline-block}
   <div class="qDlg" id="qCoDlg" hidden><div><div class="hd"><b>회사 정보</b><button type="button" data-qx>✕</button></div>
     <p class="muted" style="margin:0 0 10px">한 번만 입력하면 모든 견적서에 들어가요. 승인한 사람만 볼 수 있고, 관리자만 고칠 수 있어요.</p>
     <div class="grid" id="qCoFields"></div>
-    <div class="act"><label style="display:inline">직인 그림</label><input type="file" id="qStampFile" accept="image/*"><img id="qStampPrev" alt="직인" hidden><button type="button" class="small" id="qStampDel" hidden>직인 빼기</button></div>
+    <div class="act"><label style="display:inline">법인도장 그림</label><input type="file" id="qStampFile" accept="image/*"><img id="qStampPrev" alt="법인도장" hidden><button type="button" class="small" id="qStampDel" hidden>도장 빼기</button></div>
     <div class="act"><button type="button" class="primary" id="qCoSave">저장</button></div></div></div>
   <div class="qDlg" id="qPrDlg" hidden><div><div class="hd"><b>품목·단가</b><button type="button" data-qx>✕</button></div><div id="qProdBox"></div>
     <hr><div class="hd"><b id="qpTitle">새 품목 등록</b><select id="qpFrom" style="width:auto" aria-label="기본 설명 가져오기"></select></div>
@@ -6167,6 +6167,7 @@ function qRender(){
   w.hidden=false;
   if(Q.err) w.textContent='⚠ 저장소 잠금 설정(보안 규칙)이 아직 안 됐어요. '+(isAdminU()?'안내대로 파이어베이스에 규칙을 붙여넣어 주세요.':'관리자에게 알려 주세요.');
   else if(Q.ready.c&&!c.name) w.textContent=isAdminU()?'먼저 위의 「관리 → 회사 정보」를 한 번 입력해 주세요.':'회사 정보가 아직 없어요. 관리자에게 입력해 달라고 해 주세요.';
+  else if(Q.ready.c&&!c.stamp&&isAdminU()) w.textContent='법인도장이 아직 없어요. 「관리 → 회사 정보」의 「법인도장 그림」에 한 번만 올리고 저장하면 모든 견적서에 저절로 찍혀요.';
   else w.hidden=true;
 }
 function qOpen(){
@@ -6283,7 +6284,7 @@ function qPaint(){
   var COL=[170,440,110,160,80,IW-960], HEAD=['모델명','종류','세탁용량','공급가액','수량','금 액'], GR='#f1f2f3';
   var rows=d.lines.map(function(l){ var n=wrap(l.desc,18,COL[1]-20).length, ph=qPhoto(l); return {l:l,ph:ph,h:Math.max(qUnitDc(l)?70:56,n*25+22,ph?210:0)} });
   var bank=c.account?'입금 계좌 :  '+c.account:'', noteL=d.note?wrap(d.note,19,IW-30):[];
-  var topH=78+6*52+18+48+48, endH=52+(qSum().all?52:0)+14+66+(bank?58:0)+(noteL.length?noteL.length*27+26:0);
+  var topH=78+6*52+18+48+48, endH=52+(qSum().all?52:0)+14+66+(bank?58:0)+(noteL.length?noteL.length*27+26:0)+(c.name?128:0);
   var need=M*2+topH+rows.reduce(function(a,r){return a+r.h},0)+endH;
   /* 조금 넘치면 한 장에 맞게 줄이고, 많이 넘치면 장을 나눠요 */
   var fit=need<=H*1.3?Math.min(1,H/need):1, pages=[], x, y;
@@ -6321,7 +6322,11 @@ function qPaint(){
   cell(x,M,y,IW-COL[5],52,'합계 :',{align:'right',bold:true}); cell(x,M+IW-COL[5],y,COL[5],52,qWon(s.sup),{align:'right',bold:true}); y+=52+14;
   cell(x,M,y,640,66,'최종견적금액 (VAT포함)',{bold:true,sz:22}); cell(x,M+640,y,IW-640,66,qWon(s.total)+' 원',{align:'right',bold:true,sz:32}); y+=66;
   if(bank){ y+=10; cell(x,M,y,IW,48,bank,{bold:true,sz:21}); y+=48; }
-  if(noteL.length){ y+=10; cell(x,M,y,IW,noteL.length*27+16,d.note,{align:'left'}); }
+  if(noteL.length){ y+=10; cell(x,M,y,IW,noteL.length*27+16,d.note,{align:'left'}); y+=noteL.length*27+16; }
+  /* 맨 아래: 회사 이름·대표 + 법인도장 (도장 그림은 회사 정보에 등록한 것) */
+  if(c.name){ var cy=y+68, sx=M+IW-76, SK=112; font(x,20); x.fillStyle='#111'; x.textBaseline='middle'; x.textAlign='center'; if(!st) x.fillText('(인)',sx,cy);
+    font(x,25,true); x.textAlign='right'; x.fillText(c.name+(c.ceo?'    대표  '+c.ceo:''),sx-(st?66:32),cy,IW-190);
+    if(st){ var s2=SK/Math.max(st.naturalWidth,st.naturalHeight), sw=st.naturalWidth*s2, sh=st.naturalHeight*s2; x.save(); x.globalCompositeOperation='multiply'; x.drawImage(st,sx-sw/2,cy-sh/2,sw,sh); x.restore(); } y+=128; }
   return pages;
 }
 function qDraw(){
