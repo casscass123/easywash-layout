@@ -945,6 +945,7 @@ var CATALOG=[
   E('세탁기','TW2100',22,800,850,1310,'2kW · 히팅 12kW'),
   E('세탁기','TW3100',32,965,943,1455,'4kW · 히팅 18kW'),
   E('세탁기','MW3800WSCH',33,953,1050,1520,'3.5kW · 히팅 18kW'),
+  E('세탁기','WLK-40KS',40,990,1160,1480,'4kW · 히팅 24kW'),
   E('건조기','4KWED4815FW',15,740,1090,720,'','전기'),
   E('건조기','MD-E240SM',15,843,890,1640,'15kW','전기'),
   E('건조기','MD-E300SM',20,843,950,1646,'15kW','전기'),
@@ -972,7 +973,7 @@ var CATALOG=[
 ];
 CATALOG.forEach(function(c){ if(c.model==='2단 세탁건조기 840×992'){c.model='';c.title='2단 세탁기 건조기';} });
 /* 오아시스 사양표(MEC 26.02.03)에 있는 모델: 목록 맨 위, 나머지는 「다른 모델 더 보기」 안에 */
-var STD_MODELS=['MLE20GA / MLE84DWSC','MWDSG330T','MW2400WSC','MW3400WSC','MW2800WSCH','TW2100','TW3100','MW3800WSCH','MDG300T1','MDG500T1','WH-270GN/GP','MD-E500SM','MD-E700SM'];
+var STD_MODELS=['MLE20GA / MLE84DWSC','MWDSG330T','MW2400WSC','MW3400WSC','MW2800WSCH','TW2100','TW3100','MW3800WSCH','WLK-40KS','MDG300T1','MDG500T1','WH-270GN/GP','MD-E500SM','MD-E700SM'];
 CATALOG.forEach(function(c){ var i=STD_MODELS.indexOf(c.model); if(i>=0){ c.std=true; c.stdOrd=i; } });
 CATALOG=CATALOG.filter(function(c){return c.std}).sort(function(a,b){return a.stdOrd-b.stdOrd}).concat(CATALOG.filter(function(c){return !c.std}));
 function F(cat,title,w,d,h,opt){
