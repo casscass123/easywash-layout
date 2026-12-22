@@ -5838,7 +5838,7 @@ function scene3(low){
   }
   if(!low) outside3(sc,out.walls);
   if(!low&&H>2.2){ facadeSign3(sc,out.walls,H); out.walls.forEach(function(w){ if(w.glass&&!w.signSide) facadeSign3(sc,out.walls,H,w,true); }); }
-  out.used=[]; var runs=freeRuns3(out.walls.filter(function(w){return !w.glass}),[]); if(runs[0]&&H>2.2&&runs[0].b-runs[0].a>=1.0) out.used.push(sign3(sc,runs[0],H));
+  out.used=[]; var runs=freeRuns3(out.walls.filter(function(w){return !w.glass}),[]); if(S.meta.kind!=='b2b'&&runs[0]&&H>2.2&&runs[0].b-runs[0].a>=1.0) out.used.push(sign3(sc,runs[0],H));
   if(!low&&H>2.2) ceiling3(sc,P,H,L);
   S.items.forEach(function(it){
     if(it.k==='text'||!it.w) return; var g=item3(it); out.items[it.id]=g; sc.add(g);
