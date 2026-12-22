@@ -675,6 +675,7 @@ header.top .brand .ic{display:inline-block}
 #mkt .mPcB button{border:1px solid var(--line-2);background:#fff;color:var(--fg)}
 #mkt .mPcB a{background:var(--pc);color:#fff}@media (min-width:641px) and (max-width:959px){#mkt .mCards{grid-template-columns:repeat(2,minmax(0,1fr))}#mkt .mPc:last-child{grid-column:1/-1}}@media (min-width:960px){#mkt .mCards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){#mkt .mCards{grid-template-columns:minmax(0,1fr)}}#mkt .mPcB span{background:#eef1f3;color:var(--muted);font-weight:600}
 @media (max-width:640px){#mkt .mFun{grid-template-columns:repeat(2,minmax(0,1fr))}#mkt .mNum b{font-size:20px}#mkt .mNum{min-width:0;padding:12px}#mkt .mIn{padding-left:14px;padding-right:14px}#mkt .mRow{grid-template-columns:1.4fr 1fr 1fr;font-size:14px}#mkt .mRow .x{display:none}#mkt .mAt{margin-left:0;width:100%}}
+#eLook.lookFlash{outline:3px solid #4F9FDB;outline-offset:4px;border-radius:12px;transition:outline-color .3s}
 </style>
 
 <div id="pjDlg" hidden><div class="pjCard" role="dialog" aria-modal="true" aria-labelledby="pjDlgT">
@@ -2516,6 +2517,7 @@ function updSel(){
     if(it.k==='eq'||it.k==='fx'||it.k==='blk'){ var nk=S.items.filter(function(o){return sameKind(o,it)}).length; if(nk>1) h+=B('same',kindLabel(it)+' '+nk+'개 모두 선택'); }
     h+=B('all','전체 선택');
     if(it.k!=='text') h+=B('ang','각도 '+RD(((it.rot||0)%360+360)%360)+'°');
+    if(canLook3(it)&&!isFixed(it)) h+=B('look','3D 모양: '+lookName3(it));
     h+=B('dup','복제')+(isFixed(it)?'':B('edit','수정'))+(canSplit(it)?'':'')+B('del','지우기','danger');
     if(isSeat(it)&&!(selChair&&selChair.id===it.id)) h+='<span class="nm">뺄 의자를 누르면 「이 의자 빼기」가 나와요</span>';
   } else if(sel.t==='m'){
@@ -2564,6 +2566,7 @@ function placeSelbar(){
 }
 $('#selbar').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b||!sel) return; var a=b.getAttribute('data-a');
+  if(a==='look'){ setTab('edit'); setTimeout(function(){ var lk=$('#eLook'); if(lk){ lk.scrollIntoView({block:'center'}); lk.classList.add('lookFlash'); setTimeout(function(){lk.classList.remove('lookFlash')},1600);} },60); return; }
   if(a==='pullc'){ var pc=getItem(sel.id); if(pc&&selChair){ var s2=selChair.s; selChair=null; pullChair(pc,s2); } } else if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='bkset') openBkEdit(sel.id); else if(a==='mbk') openBkEdit(null); else if(a==='rot') rotSel(90); else if(a==='ang') openAngle(); else if(a==='rotl') rotSel(-90); else if(a==='all') selectAll(); else if(a==='same') selectSame(sel.id); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='push') openWallPush(sel.id); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
 });
 var cfmFn=null;
@@ -2974,7 +2977,7 @@ function renderEdit(onlyPos){
     if(isMachine(it)&&!isBase(it)) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eFill"'+(it.noFill?'':' checked')+'> 3D에서 장비 옆 빈자리를 나무판으로 채우기</label>';
     if(/TV/.test(it.title||'')) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eVid"'+(it.video!==false?' checked':'')+'> 3D에서 이지워시 홈 영상 틀기</label>';
     if(!isPost(it)&&(it.colCut||colHit(it).length)) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eCol"'+(it.colCut?' checked':'')+'> 기둥과 겹치는 부분은 빼고 그리기 (기둥 자리만큼 비워요)</label>';
-    if(isEq&&!mach&&(it.k==='fx'||it.k==='eq')&&!isBase(it)&&(it.shape||'rect')==='rect'&&!isMdoor(it)&&!it.pdoor) h+=look3Pick(it.look3||'wood');
+    if(canLook3(it)) h+=look3Pick(it.look3||'wood');
     if(isEq&&mach) h+='<div><label for="eE">전기용량</label><input id="eE" data-f="elec" value="'+esc(it.elec||'')+'"></div><div><label for="eG">가스소비량</label><input id="eG" data-f="gas" placeholder="예: 31,820kcal" value="'+esc(it.gas||'')+'"></div>';
   }
   if(it.k!=='door'&&it.k!=='win'){
@@ -2988,7 +2991,7 @@ function renderEdit(onlyPos){
   box.innerHTML=h;
 }
 $('#pane-edit').addEventListener('click',function(e){ var b=e.target.closest('#eLook [data-look]'); if(!b) return; var it=sel&&sel.t==='i'?getItem(sel.id):null; if(!it) return;
-  var v=b.getAttribute('data-look'); if(v==='wood') delete it.look3; else it.look3=v; commit(); render(); renderEdit(); toast('3D에서 「'+b.textContent+'」 모양으로 보여요'); });
+  var v=b.getAttribute('data-look'); if(v==='wood') delete it.look3; else it.look3=v; commit(); render(); renderEdit(); updSel(); toast('3D에서 「'+b.textContent+'」 모양으로 보여요'); });
 $('#pane-edit').addEventListener('change',function(e){
   var el=e.target; if(el.id==='nStep'){nudgeStep=+el.value;return}
   var it0=sel&&sel.t==='i'?getItem(sel.id):null;
@@ -5349,6 +5352,8 @@ function look3(g,it,w,d,L){
     return true; }
   return false;
 }
+function canLook3(it){ return !!it&&(it.k==='fx'||it.k==='eq')&&!(isMachine(it)&&!isBase(it))&&!isBase(it)&&(it.shape||'rect')==='rect'&&!isMdoor(it)&&!it.pdoor; }
+function lookName3(it){ var v=it.look3||'wood', o=LOOK3().filter(function(x){return x[0]===v})[0]; return o?o[1]:'나무 가구'; }
 function look3Pick(v,id){ return '<label>3D에서 보일 모양</label><div class="chips" id="'+(id||'eLook')+'" style="margin-bottom:8px">'+LOOK3().map(function(o){return '<button type="button" class="chip" data-look="'+o[0]+'" aria-pressed="'+(o[0]===v)+'">'+o[1]+'</button>'}).join('')+'</div>'; }
 /* 세제통(스테인리스 20L 통)·순간온수기(벽걸이 흰 상자 + 배관)·하수구(바닥 스텐 유가) */
 function special3(g,it,w,d){
