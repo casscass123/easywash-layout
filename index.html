@@ -960,6 +960,7 @@ var CATALOG=[
   E('2단 세탁건조기','MLE20GA / MLE84DWSC','세탁20/건조20',800,922,2059,'0.75kW(세탁기) · 25kW(세탁+건조)'),
   E('2단 세탁건조기','MWDSG330T','세탁22/건조23',840,1164,2108,'0.75kW(세탁기) · 25kW(세탁+건조)','가스'),
   E('2단 세탁건조기','MWDSE330T','세탁22/건조23',840,1164,2108,'0.75kW(세탁기)','전기'),
+  E('2단 세탁건조기','MLG330T','세탁22/건조23',840,1164,2108,'2.5kW · 히팅 25kW (세탁+건조 동시)'),
   E('세탁기','MW2400WSC',20,880,830,1300,'0.75kW · 히팅 11kW'),
   E('세탁기','MW2400WSC (New)',20,900,1030,1307),
   E('세탁기','SW270SK',25,1012,1070,1485),
@@ -999,7 +1000,7 @@ var CATALOG=[
 ];
 CATALOG.forEach(function(c){ if(c.model==='2단 세탁건조기 840×992'){c.model='';c.title='2단 세탁기 건조기';} });
 /* 오아시스 사양표(MEC 26.02.03)에 있는 모델: 목록 맨 위, 나머지는 「다른 모델 더 보기」 안에 */
-var STD_MODELS=['MLE20GA / MLE84DWSC','MWDSG330T','MW2400WSC','MW3400WSC','MW2800WSCH','TW2100','TW3100','MW3800WSCH','WLK-40KS','MDG300T1','MDG500T1','WH-270GN/GP','MD-E500SM','MD-E700SM'];
+var STD_MODELS=['MLE20GA / MLE84DWSC','MWDSG330T','MLG330T','MW2400WSC','MW3400WSC','MW2800WSCH','TW2100','TW3100','MW3800WSCH','WLK-40KS','MDG300T1','MDG500T1','WH-270GN/GP','MD-E500SM','MD-E700SM'];
 CATALOG.forEach(function(c){ var i=STD_MODELS.indexOf(c.model); if(i>=0){ c.std=true; c.stdOrd=i; } });
 CATALOG=CATALOG.filter(function(c){return c.std}).sort(function(a,b){return a.stdOrd-b.stdOrd}).concat(CATALOG.filter(function(c){return !c.std}));
 function F(cat,title,w,d,h,opt){
@@ -2552,7 +2553,7 @@ function updSel(){
     var n=sel.ids.length+sel.dims.length+sel.pipes.length;
     h+='<span class="nm keep"><b>'+n+'개 선택</b></span>'+(sel.ids.length?B('rotl','↺ 왼쪽 회전')+B('rot','↻ 오른쪽 회전')+B('ang','각도')+B('dup','복제')+B('mbk','뒤 벽 간격'):'')+(sel.ids.length<S.items.length?B('all','전체 선택'):'')+B('del','지우기','danger')+B('none','선택 풀기');
   } else if(sel.t==='r'){
-    var sg=S.room.segs[sel.id]; h+='<span class="nm keep">벽 '+(sel.id+1)+(sg?' · '+RD(sg.len)+'mm':'')+'</span>'+(sg&&sg.open?B('wopen','벽 다시 세우기','primary'):B('wopen','벽 없애기'))+B('push','벽 밀기')+B('wlen','길이 수정')+B('addpt','점 추가')+B('notch','홈 파기')+B('del','벽 지우기','danger')+'<span class="nm">한 번 더 끌면 벽이 움직여요</span>';
+    var sg=S.room.segs[sel.id]; h+='<span class="nm keep">벽 '+(sel.id+1)+(sg?' · '+RD(sg.len)+'mm':'')+'</span>'+B('push','벽 밀기')+B('wlen','길이 수정')+B('addpt','점 추가')+B('notch','홈 파기')+(sg&&sg.open?B('wopen','벽 다시 세우기','primary'):B('wopen','벽 없애기 (뚫기)','danger'))+'<span class="nm">한 번 더 끌면 벽이 움직여요</span>';
   } else if(sel.t==='c'){
     h+='<span class="nm keep">점 '+(sel.id+1)+'</span>'+B('cut','귀퉁이 자르기')+B('del','점 지우기','danger')+'<span class="nm">끌면 점이 움직여요</span>';
   } else if(sel.t==='a'){
@@ -2614,6 +2615,7 @@ function delSel(){
   if(sel.t==='i'){var it=getItem(sel.id); if(!it) return; nm='"'+(it.model||it.title||it.text||'이 항목')+'"'; }
   else if(sel.t==='d') nm='이 치수선'; else if(sel.t==='p') nm='이 배관선';
   else if(sel.t==='r') nm='벽 '+(sel.id+1); else nm='점 '+(sel.id+1);
+  if(sel.t==='r'){ var so=S.room.segs[sel.id]; if(so&&!so.open) toggleWallOpen(sel.id); return; }
   if(sel.t==='r'||sel.t==='c'){
     if(S.room.segs.length<=3){toast('방은 벽이 3개 이상 있어야 해서 더 지울 수 없어요');return;}
     askConfirm(nm+' 지울까요?','','⚠ 방 모양이 바뀌어요. 양옆 벽을 늘여서 서로 만나게 해요(오각형처럼). 만날 수 없으면 가운데에서 붙어요. 벽에 붙인 문·창문은 제자리에 남으니 확인하세요. '+UNDO_WARN,'지우기',doDelSel);
