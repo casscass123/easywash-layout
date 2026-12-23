@@ -123,7 +123,7 @@ body.seen #keyhint,body.seen #eqLead{display:none!important}
 .item:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
 .item .handle{width:30px;height:38px;display:grid;place-items:center;border-radius:8px;background:var(--sw,#eef2f5);border:1.5px solid #8fa0ac;color:#33454f;touch-action:none;cursor:grab;font-size:16px;line-height:1;user-select:none;flex:0 0 30px}
 .item .txt{flex:1;min-width:0}.item .petSel{white-space:nowrap;display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--mut,#5b6873)}.item .petSel select{font-size:13px;padding:4px 6px;border-radius:8px;border:1px solid #cfd6dc;background:#fff;color:#1d2a33}.item .dwSel{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut,#5b6873);gap:2px}.item .dwSel select{font-size:13px;padding:4px 2px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#1d2a33;min-height:34px}
-.item .t1{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.8px}
+.item .t1{font-weight:600;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;line-height:1.3;font-size:13.8px}
 .item .t2{font-size:12px;color:var(--muted);line-height:1.4}
 .tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:8px;background:var(--chip);color:var(--muted);margin-left:5px;font-weight:600;vertical-align:1px}
 .way{border:1px solid var(--line);border-radius:12px;padding:11px 12px 12px;margin:0 0 10px}
@@ -1452,7 +1452,7 @@ function itemSVG(it,k,ui,G){
     return g+'<rect x="'+(-w/2)+'" y="-140" width="'+w+'" height="170" fill="#fff"/><line x1="'+(-w/2)+'" y1="-110" x2="'+(-w/2)+'" y2="0" stroke="#111" stroke-width="'+sw+'"/><line x1="'+(w/2)+'" y1="-110" x2="'+(w/2)+'" y2="0" stroke="#111" stroke-width="'+sw+'"/>'+
       '<line x1="'+(-w/2)+'" y1="-35" x2="'+(w*0.06)+'" y2="-35" stroke="#111" stroke-width="'+(sw*1.6)+'"/><line x1="'+(-w*0.06)+'" y1="-85" x2="'+(w/2)+'" y2="-85" stroke="#111" stroke-width="'+(sw*1.6)+'"/>'+
       '<path d="M'+(-w*0.12)+' 110 h'+(-w*0.22)+' m'+(w*0.06)+' -45 l'+(-w*0.06)+' 45 l'+(w*0.06)+' 45 M'+(w*0.12)+' 110 h'+(w*0.22)+' m'+(-w*0.06)+' -45 l'+(w*0.06)+' 45 l'+(-w*0.06)+' 45" fill="none" stroke="#111" stroke-width="'+(sw*0.7)+'"/>'+
-      '<text transform="translate(0 '+(110+afs*1.6)+') rotate('+(-rot)+')" y="'+(afs*0.35)+'" font-size="'+afs+'" text-anchor="middle" fill="#111" font-family=\''+FONT+'\'>자동문</text>'+doorW(-60)+
+      '<text transform="translate(0 '+(110+afs*1.6)+') rotate('+(-rot)+')" y="'+(afs*0.35)+'" font-size="'+afs+'" text-anchor="middle" fill="#111" font-family=\''+FONT+'\'>자동문</text>'+
       '<rect x="'+(-w/2)+'" y="'+(-Math.max(170,20/view.sc))+'" width="'+w+'" height="'+(2*Math.max(170,20/view.sc)+200)+'" fill="transparent"/></g>';
   }
   if(it.k==='door'){
@@ -1460,7 +1460,7 @@ function itemSVG(it,k,ui,G){
     out=g+'<rect x="'+(-w/2)+'" y="-140" width="'+w+'" height="170" fill="#fff"/>'+
       '<line x1="'+(-w/2)+'" y1="-110" x2="'+(-w/2)+'" y2="0" stroke="#111" stroke-width="'+sw+'"/><line x1="'+(w/2)+'" y1="-110" x2="'+(w/2)+'" y2="0" stroke="#111" stroke-width="'+sw+'"/>'+
       '<g transform="scale('+f+' '+gy+')"><line x1="'+(-w/2)+'" y1="0" x2="'+(-w/2)+'" y2="'+R+'" stroke="#111" stroke-width="'+sw+'"/>'+
-      '<path d="M '+(w/2)+' 0 A '+R+' '+R+' 0 0 1 '+(-w/2)+' '+R+'" fill="none" stroke="#111" stroke-width="'+(sw*0.7)+'"/></g>'+doorW(-55)+'<rect x="'+(-w/2)+'" y="'+(it.flipY?-R:-Math.max(170,20/view.sc))+'" width="'+w+'" height="'+(R+Math.max(170,20/view.sc))+'" fill="transparent"/></g>';
+      '<path d="M '+(w/2)+' 0 A '+R+' '+R+' 0 0 1 '+(-w/2)+' '+R+'" fill="none" stroke="#111" stroke-width="'+(sw*0.7)+'"/></g>'+'<rect x="'+(-w/2)+'" y="'+(it.flipY?-R:-Math.max(170,20/view.sc))+'" width="'+w+'" height="'+(R+Math.max(170,20/view.sc))+'" fill="transparent"/></g>';
     return out;
   }
   if(it.k==='win'){
@@ -1476,7 +1476,7 @@ function itemSVG(it,k,ui,G){
       '<line x1="'+(-w/2)+'" y1="'+(-d/2)+'" x2="'+(-w/2)+'" y2="'+(-d/2-w)+'" stroke="#111" stroke-width="'+sw+'"/>'+
       '<path d="M '+(w/2)+' '+(-d/2)+' A '+w+' '+w+' 0 0 0 '+(-w/2)+' '+(-d/2-w)+'" fill="none" stroke="#111" stroke-width="'+(sw*0.7)+'" stroke-dasharray="'+(40)+' '+(30)+'"/>'+
       '<text transform="rotate('+(-rot)+')" y="'+(d/2+mfs*1.3)+'" font-size="'+mfs+'" text-anchor="middle" fill="#111" font-family=\''+FONT+'\'>'+(it.pdoor?'문':'기계실 문')+'</text>'+
-      ((ui&&sel&&sel.t==='i'&&sel.id===it.id&&sizeDimsOn(it))?'':'<text transform="rotate('+(-rot)+')" y="'+(d/2+mfs*2.6)+'" font-size="'+mfs+'" font-weight="700" text-anchor="middle" fill="#1d6fa8" stroke="#fff" stroke-width="'+(mfs*0.25)+'" stroke-linejoin="round" paint-order="stroke" font-family=\''+FONT+'\' pointer-events="none">'+fmt(w)+'</text>')+
+      
       '<rect x="'+(-w/2)+'" y="'+(-d/2-w)+'" width="'+w+'" height="'+(w+d)+'" fill="transparent"/></g>';
   }
   if(it.shape==='tset'){
@@ -1772,6 +1772,7 @@ function sceneSVG(k,ui){
   }
   var order={blk:0,eq:1,fx:1,door:2,win:2,text:3};
   S.items.slice().sort(function(a,b){var oa=isBase(a)?0.5:isPost(a)?1.5:order[a.k], ob=isBase(b)?0.5:isPost(b)?1.5:order[b.k]; return oa-ob}).forEach(function(it){out+=itemSVG(it,k,ui,G)});
+  S.items.forEach(function(it){ out+=doorDimSVG(it,k,ui); });
   out+=blkDims(G,k,ui)+clrMarks(k,G,ui);
   if(ui&&!tool) out+=autoDoorSVG();
   if(ui) out+=clashSVG(G);
@@ -1868,6 +1869,17 @@ function sizePills(it){
   if(!onlyW||hF==='w'){ var y=sd.h>0?q.b+off:q.t-off; o+=one(hF,q.l,y,q.r,y,[0,sd.h]); }
   if(!onlyW||vF==='w'){ var x=sd.v>0?q.r+off:q.l-off; o+=one(vF,x,q.t,x,q.b,[sd.v,0]); }
   return o;
+}
+/* 문·자동문·기계실 문 폭: 고르지 않아도 늘 화살표 치수로 보여요 (v203). 고르면 sizePills 가 같은 자리에 그려요 */
+function doorDimSVG(it,k,ui){
+  if(!it||!((it.k==='door')||isMdoor(it))||!(it.w>0)) return '';
+  if(ui&&sel&&sel.t==='i'&&sel.id===it.id&&sizeDimsOn(it)&&!tool) return '';
+  var q=aabb(it), ax=rotPt(1,0,it.rot||0), wH=Math.abs(ax.x)>=Math.abs(ax.y), off=ui?sizeOff():130*k, tk=ui?Math.max(45,6/view.sc):45*k, col=ACC, sw=7*k;
+  var x1,y1,x2,y2,fx;
+  if(wH){ var sd=it.k==='door'?1:sizeSides(it).h; y1=y2=sd>0?q.b+off:q.t-off; x1=q.l; x2=q.r; fx=[0,sd]; }
+  else { var sv=it.k==='door'?1:sizeSides(it).v; x1=x2=sv>0?q.r+off:q.l-off; y1=q.t; y2=q.b; fx=[sv,0]; }
+  var L=Math.hypot(x2-x1,y2-y1); if(L<1) return ''; var nx=-(y2-y1)/L, ny=(x2-x1)/L;
+  return '<g pointer-events="none"><line x1="'+(x1-nx*tk)+'" y1="'+(y1-ny*tk)+'" x2="'+(x1+nx*tk)+'" y2="'+(y1+ny*tk)+'" stroke="'+col+'" stroke-width="'+sw+'"/><line x1="'+(x2-nx*tk)+'" y1="'+(y2-ny*tk)+'" x2="'+(x2+nx*tk)+'" y2="'+(y2+ny*tk)+'" stroke="'+col+'" stroke-width="'+sw+'"/>'+dimLine(x1,y1,x2,y2,fmt(it.w),k,{col:col,fixed:fx})+'</g>';
 }
 /* 분홍(벽까지)·초록(옆 장비까지) 숫자를 누르면 고른 장비를 그 거리로 옮겨요. 붙어 있는 줄은 같이 움직여요 (v184) */
 var guideEd=null;
@@ -4552,7 +4564,7 @@ $('#viewKeep').addEventListener('click',function(){ askConfirm('이 도면을 �
   try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
   autosave(); afterLoad(false); if(cloudReady()) cloudAdopt(); if(!CL.ready&&!CL.user) cloudInit(); gateUi(); toast('내 도면 목록에 넣었어요. 이제 고칠 수 있어요',4000); }); });
 /* 새 판이 올라왔는지 가끔 확인해서, 오래 열어 둔 화면(다른 태블릿 등)에 「새로고침」 알림 */
-var APP_VER='v201';
+var APP_VER='v203';
 (function(){ if(!/^https?:/.test(location.protocol)) return; var shown=false;
   function chk(){ if(shown) return; fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){ var m=t.match(/var APP_VER='(v\d+)'/); if(m&&m[1]!==APP_VER&&+m[1].slice(1)>+APP_VER.slice(1)){ shown=true; var bx=document.createElement('div'); bx.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;background:#13202D;color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)'; bx.innerHTML='<span>도면 도구가 새로 바뀌었어요. 새로고침해 주세요</span>'; var bt=document.createElement('button'); bt.type='button'; bt.textContent='새로고침'; bt.style.cssText='background:#4F9FDB;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer'; bt.addEventListener('click',function(){location.reload()}); bx.appendChild(bt); document.body.appendChild(bx); } }).catch(function(){}); }
   setInterval(chk,5*60*1000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) chk(); }); setTimeout(chk,60*1000);
