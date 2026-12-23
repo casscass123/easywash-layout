@@ -1243,6 +1243,8 @@ function aabb(it){
 }
 function estW(t,fs,bold){var w=0;for(var i=0;i<t.length;i++){var ch=t[i],c=t.charCodeAt(i);w+=(c>=0xAC00&&c<=0xD7A3)||c>0x2E80?1.0:(ch===' '?0.32:(/[A-Z0-9W\-]/.test(ch)?0.64:0.55));}return w*fs*(bold?1.06:1)}
 function pointIn(p,pts){var ins=false;for(var i=0,j=pts.length-1;i<pts.length;j=i++){var a=pts[i],b=pts[j];if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))ins=!ins}return ins}
+function openMask(G){ if(!G.closed) return ''; var P=G.pts,n=P.length,o=''; S.room.segs.forEach(function(sg,i){ if(!sg.open||i>=n) return; var A=P[i],B=P[(i+1)%n],iv=inwardN(G,A,B),d=160; o+='<polygon points="'+[A,B,{x:B.x-iv.x*d,y:B.y-iv.y*d},{x:A.x-iv.x*d,y:A.y-iv.y*d}].map(function(q){return q.x+','+q.y}).join(' ')+'" fill="#000"/>'; }); return o; }
+function segOpen(i){ var sg=S.room.segs[i]; return !!(sg&&sg.open&&roomGeom().closed); }
 function inwardN(G,A,B){var dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;return G.cw?{x:-dy,y:dx}:{x:dy,y:-dx}}
 
 /* ---------- 도면 그리기 ---------- */
@@ -1671,8 +1673,9 @@ function sceneSVG(k,ui){
   out+='<polygon points="'+pstr+'" fill="'+floorFill+'"'+(ui?' fill-opacity=".88"':'')+'/>';
   out+='<defs><pattern id="blkh" width="'+(110*k)+'" height="'+(110*k)+'" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="'+(110*k)+'" height="'+(110*k)+'" fill="#d3d8dd"/><line x1="0" y1="0" x2="0" y2="'+(110*k)+'" stroke="#8a95a0" stroke-width="'+(15*k)+'"/></pattern></defs>';
   var pad=3000;
-  out+='<mask id="wm" maskUnits="userSpaceOnUse" x="'+(bb.l-pad)+'" y="'+(bb.t-pad)+'" width="'+(bb.r-bb.l+2*pad)+'" height="'+(bb.b-bb.t+2*pad)+'"><rect x="'+(bb.l-pad)+'" y="'+(bb.t-pad)+'" width="'+(bb.r-bb.l+2*pad)+'" height="'+(bb.b-bb.t+2*pad)+'" fill="#fff"/><polygon points="'+pstr+'" fill="#000"/></mask>';
+  out+='<mask id="wm" maskUnits="userSpaceOnUse" x="'+(bb.l-pad)+'" y="'+(bb.t-pad)+'" width="'+(bb.r-bb.l+2*pad)+'" height="'+(bb.b-bb.t+2*pad)+'"><rect x="'+(bb.l-pad)+'" y="'+(bb.t-pad)+'" width="'+(bb.r-bb.l+2*pad)+'" height="'+(bb.b-bb.t+2*pad)+'" fill="#fff"/><polygon points="'+pstr+'" fill="#000"/>'+openMask(G)+'</mask>';
   out+='<polygon points="'+pstr+'" fill="none" stroke="#34424e" stroke-width="200" stroke-linejoin="miter" stroke-miterlimit="6" mask="url(#wm)"/>';
+  if(G.closed) S.room.segs.forEach(function(sg,i){ if(!sg.open||i>=n) return; var A=pts[i],B=pts[(i+1)%n]; out+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="#34424e" stroke-width="'+(ui?Math.max(14,1.2/view.sc):14)+'" stroke-dasharray="160 110" pointer-events="none"/>'; });
   if(!G.closed&&n>1){var A=pts[n-1],B=pts[0];out+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="#d62d20" stroke-width="30" stroke-dasharray="120 80"/>';}
   if(ui&&!tool&&G.closed){
     var hw=Math.max(260,22/view.sc), hcR=Math.max(240,18/view.sc);
@@ -2549,7 +2552,7 @@ function updSel(){
     var n=sel.ids.length+sel.dims.length+sel.pipes.length;
     h+='<span class="nm keep"><b>'+n+'개 선택</b></span>'+(sel.ids.length?B('rotl','↺ 왼쪽 회전')+B('rot','↻ 오른쪽 회전')+B('ang','각도')+B('dup','복제')+B('mbk','뒤 벽 간격'):'')+(sel.ids.length<S.items.length?B('all','전체 선택'):'')+B('del','지우기','danger')+B('none','선택 풀기');
   } else if(sel.t==='r'){
-    var sg=S.room.segs[sel.id]; h+='<span class="nm keep">벽 '+(sel.id+1)+(sg?' · '+RD(sg.len)+'mm':'')+'</span>'+B('push','벽 밀기')+B('wlen','길이 수정')+B('addpt','점 추가')+B('notch','홈 파기')+B('del','벽 지우기','danger')+'<span class="nm">한 번 더 끌면 벽이 움직여요</span>';
+    var sg=S.room.segs[sel.id]; h+='<span class="nm keep">벽 '+(sel.id+1)+(sg?' · '+RD(sg.len)+'mm':'')+'</span>'+(sg&&sg.open?B('wopen','벽 다시 세우기','primary'):B('wopen','벽 없애기'))+B('push','벽 밀기')+B('wlen','길이 수정')+B('addpt','점 추가')+B('notch','홈 파기')+B('del','벽 지우기','danger')+'<span class="nm">한 번 더 끌면 벽이 움직여요</span>';
   } else if(sel.t==='c'){
     h+='<span class="nm keep">점 '+(sel.id+1)+'</span>'+B('cut','귀퉁이 자르기')+B('del','점 지우기','danger')+'<span class="nm">끌면 점이 움직여요</span>';
   } else if(sel.t==='a'){
@@ -2592,7 +2595,7 @@ function placeSelbar(){
 $('#selbar').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b||!sel) return; var a=b.getAttribute('data-a');
   if(a==='look'){ setTab('edit'); setTimeout(function(){ var lk=$('#eLook'); if(lk){ lk.scrollIntoView({block:'center'}); lk.classList.add('lookFlash'); setTimeout(function(){lk.classList.remove('lookFlash')},1600);} },60); return; }
-  if(a==='pullc'){ var pc=getItem(sel.id); if(pc&&selChair){ var s2=selChair.s; selChair=null; pullChair(pc,s2); } } else if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='bkset') openBkEdit(sel.id); else if(a==='mbk') openBkEdit(null); else if(a==='rot') rotSel(90); else if(a==='ang') openAngle(); else if(a==='rotl') rotSel(-90); else if(a==='all') selectAll(); else if(a==='same') selectSame(sel.id); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='push') openWallPush(sel.id); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
+  if(a==='pullc'){ var pc=getItem(sel.id); if(pc&&selChair){ var s2=selChair.s; selChair=null; pullChair(pc,s2); } } else if(a==='del') delSel(); else if(a==='none') select(null); else if(a==='delall') hideAllLike(sel.id); else if(a==='colcut'){var ci=getItem(sel.id); if(ci){ if(ci.colCut) delete ci.colCut; else ci.colCut=true; commit(); render(); updSel(); renderEdit(); toast(ci.colCut?'기둥 자리만큼 비우고 그렸어요. 「겹침」 표시도 없어져요':'기둥 자리를 다시 채웠어요');}} else if(a==='iwhide'){var hk='iw:'+sel.id; S.hid=S.hid||{}; if(S.hid[hk]) delete S.hid[hk]; else S.hid[hk]=1; commit(); render(); updSel(); toast(S.hid[hk]?'이 장비의 크기 숫자를 숨겼어요':'이 장비의 크기 숫자를 다시 보여줘요');} else if(a==='unpull'){var ui2=getItem(sel.id); if(ui2) restoreChairs(ui2);} else if(a==='home'){delete S.dpos[sel.id];commit();render();updSel();} else if(a==='addpt') addPoint(sel.id); else if(a==='bkset') openBkEdit(sel.id); else if(a==='mbk') openBkEdit(null); else if(a==='rot') rotSel(90); else if(a==='ang') openAngle(); else if(a==='rotl') rotSel(-90); else if(a==='all') selectAll(); else if(a==='same') selectSame(sel.id); else if(a==='dup') dupSel(); else if(a==='edit') setTab('edit'); else if(a==='memo') openMemo(sel.id); else if(a==='gap') openGaps(sel.id); else if(a==='mid') centerSel(sel.id); else if(a==='split') splitSel(); else if(a==='flip') flipSel(); else if(a==='flipy') flipSel(true); else if(a==='push') openWallPush(sel.id); else if(a==='wopen') toggleWallOpen(sel.id); else if(a==='wlen') openWallEdit(sel.id); else if(a==='notch') openShape('notch',sel.id); else if(a==='cut') openShape('cut',sel.id);
 });
 var cfmFn=null;
 function askConfirm(title,msg,warn,goTxt,fn){
@@ -3064,8 +3067,14 @@ $('#pane-edit').addEventListener('click',function(e){
 /* ---------- 방 탭 ---------- */
 var wallFlags=[], wallEditIdx=-1, editMode='wall';
 function syncRoomUI(){}
+/* 뚫린 벽 (v192): 방 모양은 그대로, 그 벽만 없어요. 2D 는 가는 점선, 3D 는 벽 없음 */
+function toggleWallOpen(i){ var sg=S.room.segs[i]; if(!sg) return; if(sg.open) delete sg.open; else sg.open=true; commit(); render(); updSel(); if(typeof renderWalls==='function') renderWalls();
+  toast(sg.open?'벽 '+(i+1)+'을 없앴어요. 도면에는 점선으로, 3D 에는 벽 없이 보여요':'벽 '+(i+1)+'을 다시 세웠어요',3500); }
+function openSegsKeep(np){ var G=roomGeom(), P=G.pts, n=P.length, old=[]; S.room.segs.forEach(function(sg,i){ if(sg.open&&i<n) old.push([P[i],P[(i+1)%n]]); }); if(!old.length) return null;
+  var m=np.length; return np.map(function(a,i){ var b=np[(i+1)%m], mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; return old.some(function(o){ return distSeg(mid,o[0],o[1])<3&&distSeg(a,o[0],o[1])<3&&distSeg(b,o[0],o[1])<3; }); }); }
 function setRoomFromPoly(poly,flag){
-  var o=polyToSegs(poly); if(o.segs.length!==S.room.segs.length) clearWallHid(); S.room={sx:o.sx,sy:o.sy,h0:o.h0,segs:o.segs}; wallFlags=flag?o.segs.map(function(){return flag}):[];
+  var oldOpen=S.room.segs.map(function(sg){return !!sg.open}), geo=openSegsKeep(poly);
+  var o=polyToSegs(poly); if(o.segs.length!==S.room.segs.length) clearWallHid(); S.room={sx:o.sx,sy:o.sy,h0:o.h0,segs:o.segs}; if(geo||oldOpen.indexOf(true)>=0) o.segs.forEach(function(sg,i){ if((geo&&geo[i])||(oldOpen.length===o.segs.length&&oldOpen[i])) sg.open=true; }); wallFlags=flag?o.segs.map(function(){return flag}):[];
 }
 function headingsArr(){var hs=[S.room.h0||0];S.room.segs.forEach(function(s,i){hs.push(hs[i]+(s.turn||0))});return hs}
 /* 두 직선이 만나는 점 (p+t·r = q+u·s) */
@@ -5855,11 +5864,11 @@ function scene3(low){
   var fl=new THREE.Mesh(new THREE.ShapeGeometry(shp),fm); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl);
   var n=G.closed?P.length:P.length-1;
   /* 간판 벽은 실제 매장처럼 통창(검은 창틀 + 아래 시트지)으로 */
-  var gw=-1, gf=-1; /* 간판 벽 + 앞 벽(간판을 옆에 달아도 앞은 통창 그대로) */ if(!low&&H>2.2&&S.meta.sign!==false){ var stubs=[]; for(var k0=0;k0<n;k0++){ var A0=P[k0],B0=P[(k0+1)%P.length], l0=Math.hypot(B0.x-A0.x,B0.y-A0.y)*M; if(l0<0.02) continue; var iv0=inwardN(G,A0,B0); stubs.push({a:A0,b:B0,nx:-iv0.x,nz:-iv0.y,len:l0,mx:(A0.x+B0.x)/2*M,mz:(A0.y+B0.y)/2*M,k:k0}); }
+  var gw=-1, gf=-1; /* 간판 벽 + 앞 벽(간판을 옆에 달아도 앞은 통창 그대로) */ if(!low&&H>2.2&&S.meta.sign!==false){ var stubs=[]; for(var k0=0;k0<n;k0++){ var A0=P[k0],B0=P[(k0+1)%P.length], l0=Math.hypot(B0.x-A0.x,B0.y-A0.y)*M; if(l0<0.02||segOpen(k0)) continue; var iv0=inwardN(G,A0,B0); stubs.push({a:A0,b:B0,nx:-iv0.x,nz:-iv0.y,len:l0,mx:(A0.x+B0.x)/2*M,mz:(A0.y+B0.y)/2*M,k:k0}); }
     var fw0=signWall3(stubs), ff0=signFront3(stubs); if(fw0&&fw0.len>=1.6) gw=fw0.k; if(ff0&&ff0.len>=1.6) gf=ff0.k; }
   var GLS=new THREE.MeshPhongMaterial({color:NT?0xffe2b4:0xcfe0e8,emissive:NT?0x2a1e10:0x000000,transparent:true,opacity:NT?0.16:0.14,shininess:120,specular:0xffffff,depthWrite:false}), FRM=phong3(facade3().frame,40,0x333333);
   for(var i=0;i<n;i++){
-    var A=P[i], B=P[(i+1)%P.length], len=Math.hypot(B.x-A.x,B.y-A.y)*M; if(len<0.02) continue;
+    var A=P[i], B=P[(i+1)%P.length], len=Math.hypot(B.x-A.x,B.y-A.y)*M; if(len<0.02||segOpen(i)) continue;
     var iv=inwardN(G,A,B), nx=-iv.x, nz=-iv.y, mx=(A.x+B.x)/2*M, mz=(A.y+B.y)/2*M, W={mx:mx,mz:mz,nx:nx,nz:nz,a:A,b:B,mats:[]};
     var rotY=-Math.atan2(B.y-A.y,B.x-A.x), ux=(B.x-A.x)/(len/M), uy=(B.y-A.y)/(len/M), holes=wallHoles3(A,B,len/M,H), bm=phong3(0x8d9296,10); W.holes=holes; W.ux=ux; W.uy=uy; W.len=len;
     var isG=i===gw||i===gf; W.glass=isG; W.signSide=i===gw;
