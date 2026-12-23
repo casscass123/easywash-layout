@@ -155,6 +155,17 @@ table.walls tr.flag td{background:var(--warn-bg)}
 #cfm{z-index:7000;align-items:center;padding:16px}
 #kindDlg{position:fixed;inset:0;background:rgba(9,20,28,.46);display:flex;justify-content:center;align-items:center;padding:16px;z-index:7000}
 #kindDlg[hidden]{display:none}
+#ulSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;mix-blend-mode:multiply;display:block}#ulSvg[hidden]{display:none}
+#ulMoveBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;background:#13202D;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}#ulMoveBar[hidden]{display:none}
+.kindImg{border:1px dashed #b9c7d2;border-radius:12px;padding:10px 12px;margin:12px 0 4px}.kindImg b{font-size:14px}.kindImg small{display:block;color:#5c6d79;font-size:12px;margin:2px 0 8px}.kindImg .kindImgBtns{display:flex;gap:6px;flex-wrap:wrap}.kindImg .kindImgBtns button{flex:1 1 140px;min-height:40px}#kImgSt{margin-top:6px;font-size:13px;color:#0f7a43;font-weight:600}#kImgSt:empty{display:none}
+.ulCtl{display:flex;flex-direction:column;gap:8px;margin-top:8px}.ulCtl label{display:flex;align-items:center;gap:8px;font-size:13px}.ulCtl input[type=range]{flex:1}.ulBtns{display:flex;gap:6px;flex-wrap:wrap}.ulBtns button{flex:1 1 120px;min-height:38px}
+#ulPasteDlg,#ulCal{position:fixed;inset:0;background:rgba(9,20,28,.5);display:flex;justify-content:center;align-items:center;padding:14px;z-index:7100}#ulPasteDlg[hidden],#ulCal[hidden]{display:none}
+#ulPasteDlg .box{background:var(--card);border-radius:16px;max-width:440px;width:100%;padding:18px;box-shadow:var(--float)}#ulPasteDlg h4,#ulCal h4{margin:0 0 6px;font-size:17px}
+#ulZone{min-height:150px;border:2px dashed #4F9FDB;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;color:#3d5566;font-size:15px;margin:10px 0;outline:none;-webkit-user-select:text;user-select:text;overflow:hidden}
+#ulCal .box{background:var(--card);border-radius:16px;width:100%;max-width:1100px;max-height:100%;padding:14px;box-shadow:var(--float);display:flex;flex-direction:column;gap:8px}
+#ulCal .sub{margin:0;font-size:13px;color:#5c6d79}#ulCalStage{position:relative;flex:1;min-height:160px;display:flex;justify-content:center;align-items:center;overflow:hidden;background:#eef2f5;border-radius:10px;touch-action:none}
+#ulCalWrap{position:relative;line-height:0}#ulCalPic{max-width:100%;max-height:60vh;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ulCalOv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.ulCalRow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.ulCalRow label{display:flex;flex-direction:column;gap:3px;font-size:13px;flex:1 1 160px}.ulCalRow input{min-height:40px}#ulCalSt{font-size:13px;font-weight:600;color:#1f6fd1;min-height:18px}
 #kindDlg .box{background:var(--card);border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:var(--float)}
 #kindDlg h4{margin:0 0 4px;font-size:17px}
 #kindDlg .kindSub{margin:0 0 14px;font-size:13px;color:#5c6d79}
@@ -765,6 +776,7 @@ header.top .brand .ic{display:inline-block}
     <div id="work">
     <section id="stage" aria-label="도면판"><div id="prLayer" aria-live="polite"></div>
       <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="ulSvg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMinYMin meet"><image id="ulImg" preserveAspectRatio="none"/><rect id="ulBd" fill="none" stroke="#4F9FDB" stroke-dasharray="6 5" vector-effect="non-scaling-stroke" stroke-width="2"/></svg><div id="ulMoveBar" hidden><span>그림 옮기는 중 · 끌어서 자리를 맞추세요</span><button type="button" class="primary small" id="ulMoveDone">다 옮겼어요</button></div>
       <svg id="ink" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
       <div id="inkBar" hidden><span class="t">펜 · 같이 보는 사람에게만 보여요</span><button type="button" data-ik="#d62d20" class="sw on" style="--c:#d62d20" aria-label="빨간 펜"></button><button type="button" data-ik="#1f6fd1" class="sw" style="--c:#1f6fd1" aria-label="파란 펜"></button><button type="button" data-ik="#1d2830" class="sw" style="--c:#1d2830" aria-label="검은 펜"></button><button type="button" data-im="text">글자</button><button type="button" data-im="erase">지우개</button><button type="button" data-im="off" class="primary">끝내기</button></div>
       <button type="button" id="inkDel" hidden>삭제</button><div id="inkText" hidden><input id="inkIn" maxlength="200" placeholder="글자를 적고 Enter"><button type="button" class="primary" id="inkOk">넣기</button></div>
@@ -810,6 +822,16 @@ header.top .brand .ic{display:inline-block}
         <div class="way"><b><i>②</i> 직접 그리기 (ㄱ자 · ㄷ자 방)</b>
           <p class="muted">모서리를 차례로 누르세요.</p>
           <button type="button" id="drawRoom"><i data-i="pencil"></i>직접 그리기 시작</button>
+        </div>
+        <div class="way" id="ulWay"><b><i>③</i> 도면 그림 위에 따라 그리기</b>
+          <p class="muted" id="ulTip">가진 도면 그림(캡처·사진·복사한 그림)을 깔고, 「직접 그리기」로 그 위의 벽을 따라 그리세요. 그림은 PDF·저장 그림에는 안 나와요.</p>
+          <div class="ulBtns"><button type="button" id="ulFile">그림 파일 고르기</button><button type="button" id="ulPaste">복사한 그림 붙여넣기</button></div>
+          <div class="ulCtl" id="ulCtl" hidden>
+            <label>진하기 <input type="range" id="ulOp" min="15" max="100" step="5" value="55"></label>
+            <div class="ulBtns"><button type="button" id="ulScale">크기 맞추기</button><button type="button" id="ulMove">그림 옮기기</button></div>
+            <div class="ulBtns"><button type="button" id="ulHide">그림 숨기기</button><button type="button" class="danger" id="ulDel">그림 빼기</button></div>
+          </div>
+          <input type="file" id="ulInput" accept="image/*" hidden>
         </div>
         <button type="button" class="primary nextBtn" data-go="eq">다음: 장비 놓기 →</button>
         <p class="muted">벽 숫자를 누르면 길이를 고칠 수 있어요.</p>
@@ -903,7 +925,10 @@ header.top .brand .ic{display:inline-block}
 <div id="cfm" hidden><div class="box" role="alertdialog" aria-modal="true" aria-labelledby="cfmT"><h4 id="cfmT"></h4><div id="cfmM"></div><div class="warn" id="cfmW"></div><div class="btns"><button type="button" id="cfmNo">취소</button><button type="button" class="go" id="cfmGo">지우기</button></div></div></div>
 <div id="kindDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="kindT"><h4 id="kindT">어떤 도면을 그릴까요?</h4><p class="kindSub">고른 것에 맞춰 처음 설정이 정해져요. 그리면서 언제든 바꿀 수 있어요.</p>
 <div class="kindOps"><button type="button" data-kind="ew"><b>이지워시 도면</b><small>이지워시 매장 · 장비는 가벽에 매립 · 간판·소품 켜짐</small></button><button type="button" data-kind="b2b"><b>B2B 도면</b><small>다른 업체 납품 · 장비는 단독 설치 · 간판·소품 꺼짐</small></button></div>
+<div class="kindImg"><b>가진 도면 그림이 있나요? (고르지 않아도 돼요)</b><small>캡처·사진·복사한 그림을 깔고 그 위에 벽을 따라 그릴 수 있어요. 그림을 넣은 뒤 위에서 도면 종류를 고르세요.</small><div class="kindImgBtns"><button type="button" id="kImgFile">그림 파일 고르기</button><button type="button" id="kImgPaste">복사한 그림 붙여넣기</button></div><div id="kImgSt"></div></div>
 <div class="btns"><button type="button" id="kindNo">취소</button></div></div></div>
+<div id="ulPasteDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="ulPT"><h4 id="ulPT">복사한 그림 붙여넣기</h4><p class="muted" style="margin:0">맥북은 ⌘V, 윈도우는 Ctrl+V 를 누르세요. 태블릿은 아래 칸을 길게 누른 뒤 「붙여넣기」를 고르세요.</p><div id="ulZone" contenteditable="true" inputmode="none" aria-label="그림 붙여넣는 칸">여기를 길게 눌러 붙여넣기</div><div class="btns"><button type="button" id="ulPasteNo">취소</button></div></div></div>
+<div id="ulCal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="ulCT"><h4 id="ulCT">그림 크기 맞추기</h4><p class="sub">그림에서 길이를 아는 곳(벽 치수 등)의 <b>양 끝을 차례로 누르고</b> 실제 길이를 적으세요. 모르면 그림 가로 전체 길이만 적어도 돼요.</p><div id="ulCalStage"><div id="ulCalWrap"><img id="ulCalPic" alt="깔아 둘 도면 그림" draggable="false"><svg id="ulCalOv" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="ulCalSt"></div><div class="ulCalRow"><label>누른 두 점 사이 실제 길이 (mm)<input id="ulCalLen" type="number" inputmode="numeric" placeholder="예: 8500"></label><label>또는 그림 가로 전체 길이 (mm)<input id="ulCalW" type="number" inputmode="numeric" placeholder="예: 12000"></label></div><div class="btns"><button type="button" id="ulCalReset">점 다시 찍기</button><button type="button" id="ulCalNo">취소</button><button type="button" class="primary" id="ulCalGo">이 크기로 맞추기</button></div></div></div>
 <div id="toast" role="status"></div>
 <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="sheet-h"><b id="mTitle"></b><button type="button" class="small primary" id="mClose">닫기</button></div><div id="mBody">
 
@@ -1073,7 +1098,7 @@ function todayStr(){var d=new Date();return d.getFullYear()+'. '+(d.getMonth()+1
 function defaultState(){
   return {name:'',meta:{store:'',date:todayStr(),ceiling:'2600',note:'',frame:true,scale:'auto',roomDims:true,itemDims:true,autoGap:true,clr:20,clrMark:false,clrV2:1,tint:true},
     room:{sx:0,sy:0,h0:0,segs:[]},
-    items:[],dims:[],pipes:[],hid:{},dpos:{},pages:[null],pg:0};
+    items:[],dims:[],pipes:[],hid:{},dpos:{},under:null,pages:[null],pg:0};
 }
 var S=defaultState(), curId=uid(), sel=null, tool=null, toolPts=[], guides=[], customList=[];
 var undoSt=[], redoSt=[], curSnap='', saveTimer=null, lastPreviewKey='', viewOnly=false, roDoc=false;
@@ -1093,7 +1118,7 @@ function redo(){ if(!redoSt.length) return; undoSt.push(curSnap); curSnap=redoSt
 function refreshButtons(){ $('#btnUndo').disabled=!undoSt.length&&!((tool==='room'||tool==='pipe')&&toolPts.length); $('#btnRedo').disabled=!redoSt.length; var fu=$('#fUndo'); if(fu) fu.disabled=$('#btnUndo').disabled; }
 
 /* ---------- 페이지: 지금 쪽은 S에 바로, 다른 쪽은 S.pages에 넣어 둬요 ---------- */
-var PKEYS=['room','items','dims','pipes','hid','dpos'];
+var PKEYS=['room','items','dims','pipes','hid','dpos','under'];
 function pickPage(){var o={};PKEYS.forEach(function(k){o[k]=S[k]});return o}
 function putPage(p){PKEYS.forEach(function(k){S[k]=p[k]})}
 function pageData(i){return i===S.pg?pickPage():S.pages[i]}
@@ -1679,7 +1704,7 @@ function sceneSVG(k,ui){
     out+='<rect x="'+(g0-5000)+'" y="'+(h0-5000)+'" width="'+(g1-g0+10000)+'" height="'+(h1-h0+10000)+'" fill="#f6f8f9"/><g stroke="#c9d6dd" stroke-width="'+(1/view.sc)+'">'+gs+'</g>';
   }
   if(ui&&tool==='room'){ out+=roomDrawSVG(); return out; }
-  if(ui&&!n&&!S.items.length&&!tool){ var efs=15/view.sc, ex0=view.x+SW/view.sc/2, ey0=view.y+SH/view.sc/2; return out+'<g pointer-events="none" font-family=\''+FONT+'\' text-anchor="middle"><text x="'+ex0+'" y="'+ey0+'" font-size="'+efs+'" font-weight="600" fill="#5c6d79">빈 도면이에요</text><text x="'+ex0+'" y="'+(ey0+efs*1.7)+'" font-size="'+(efs*0.86)+'" fill="#8a99a6">「1 방 그리기」에서 방을 먼저 만들어 주세요</text></g>'; }
+  if(ui&&!n&&!S.items.length&&!tool&&ulOn()) return out; if(ui&&!n&&!S.items.length&&!tool){ var efs=15/view.sc, ex0=view.x+SW/view.sc/2, ey0=view.y+SH/view.sc/2; return out+'<g pointer-events="none" font-family=\''+FONT+'\' text-anchor="middle"><text x="'+ex0+'" y="'+ey0+'" font-size="'+efs+'" font-weight="600" fill="#5c6d79">빈 도면이에요</text><text x="'+ex0+'" y="'+(ey0+efs*1.7)+'" font-size="'+(efs*0.86)+'" fill="#8a99a6">「1 방 그리기」에서 방을 먼저 만들어 주세요</text></g>'; }
   var floorFill='#ffffff';
   out+='<polygon points="'+pstr+'" fill="'+floorFill+'"'+(ui?' fill-opacity=".88"':'')+'/>';
   out+='<defs><pattern id="blkh" width="'+(110*k)+'" height="'+(110*k)+'" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="'+(110*k)+'" height="'+(110*k)+'" fill="#d3d8dd"/><line x1="0" y1="0" x2="0" y2="'+(110*k)+'" stroke="#8a95a0" stroke-width="'+(15*k)+'"/></pattern></defs>';
@@ -1911,7 +1936,7 @@ function roomDrawSVG(){
 }
 /* ---------- 화면 그리기 ---------- */
 var svg=$('#cv');
-function setVB(){svg.setAttribute('viewBox',view.x+' '+view.y+' '+(SW/view.sc)+' '+(SH/view.sc)); if(typeof inkDraw==='function') inkDraw(); if(typeof placeSelbar==='function'&&sel) placeSelbar(); if(typeof prDraw==='function') prDraw()}
+function setVB(){svg.setAttribute('viewBox',view.x+' '+view.y+' '+(SW/view.sc)+' '+(SH/view.sc)); if(typeof ulDraw==='function') ulDraw(); if(typeof inkDraw==='function') inkDraw(); if(typeof placeSelbar==='function'&&sel) placeSelbar(); if(typeof prDraw==='function') prDraw()}
 function render(){ followDims(); autoSeen={}; svg.innerHTML=sceneSVG(1,true); setVB(); openRoomUi(); }
 /* 방 테두리가 한 바퀴 안 닫히면(벽 길이를 고치다 어긋난 경우 등) 모서리 점을 못 움직여요. 도면판 위에 알려 주고 바로 고치게 (v167) */
 function openRoomUi(){ var el=$('#openRoom'); if(!el) return; var G=roomGeom(), show=!G.closed&&!tool&&S.room&&S.room.segs&&S.room.segs.length>=2&&G.pts.length>=3;
@@ -1932,7 +1957,7 @@ function worldBox(){
   S.pipes.forEach(function(d){d.pts.forEach(function(p){bb.l=Math.min(bb.l,p.x-100);bb.r=Math.max(bb.r,p.x+100);bb.t=Math.min(bb.t,p.y-100);bb.b=Math.max(bb.b,p.y+100)})});
   return bb;
 }
-function fitBox(){var bb=worldBox(), bw=bb.r-bb.l, bh=bb.b-bb.t, tl=$('#tools'), top=(tl?tl.offsetHeight:40)+14, H=Math.max(80,SH-top); return {bb:bb,bw:bw,bh:bh,top:top,H:H,sc:Math.min(SW/bw,H/bh)*0.96}}
+function fitBox(){var bb=worldBox(), U=ulBox(); if(U){ bb=(!S.room.segs.length&&!S.items.length)?U:{l:Math.min(bb.l,U.l),t:Math.min(bb.t,U.t),r:Math.max(bb.r,U.r),b:Math.max(bb.b,U.b)}; } var bw=bb.r-bb.l, bh=bb.b-bb.t, tl=$('#tools'), top=(tl?tl.offsetHeight:40)+14, H=Math.max(80,SH-top); return {bb:bb,bw:bw,bh:bh,top:top,H:H,sc:Math.min(SW/bw,H/bh)*0.96}}
 /* 가장 작게는 그린 방이 화면에 딱 맞는 크기까지만 (방 직접 그리는 중에는 넓게) */
 function minScale(){var f=fitBox().sc; return tool==='room'?Math.min(f,SW/12000,SH/9000):f}
 function fitView(){
@@ -2285,6 +2310,7 @@ svg.addEventListener('pointerdown',function(e){
   var add=e.shiftKey||e.metaKey||e.ctrlKey||multiMode;
   drag={sx:e.clientX,sy:e.clientY,moved:false,mode:'none',vx:view.x,vy:view.y,hit:h,w0:w,add:add};
   if(mid||spaceDown||viewOnly||roDoc){ drag.mode='pan'; drag.forced=true; }
+  else if(ulMoving&&ulOn()&&!tool){ drag.mode='under'; drag.ux=S.under.x; drag.uy=S.under.y; }
   else if(tool==='dim'){ drag.mode='dim'; var m0=magnet(w,e.pointerType); drag.a=m0?m0.p:snapPoint(w); drag.m0=m0; magFx=m0?[m0]:[]; toolPts=[drag.a]; render(); }
   else if(tool==='room'){
     var near=-1, nd=(mouse?14:24)/view.sc; toolPts.forEach(function(p,i){var d=Math.hypot(p.x-w.x,p.y-w.y);if(d<nd){nd=d;near=i}});
@@ -2371,6 +2397,7 @@ svg.addEventListener('pointermove',function(e){
   if(!drag.moved&&Math.hypot(dx,dy)>(e.pointerType==='touch'?9:4)) drag.moved=true;
   if(!drag.moved) return;
   var w=toWorld(e);
+  if(drag.mode==='under'){ if(S.under){ S.under.x=Math.round(drag.ux+w.x-drag.w0.x); S.under.y=Math.round(drag.uy+w.y-drag.w0.y); ulDraw(); } return; }
   if(drag.mode==='rotb'){ var rb=drag.rb; if(!rb) return; var st=e.shiftKey?45:5, raw=Math.atan2(w.y-rb.cy,w.x-rb.cx)*180/Math.PI-rb.a0, del;
     if(rb.one) del=Math.round((rb.o[0].rot+raw)/st)*st-rb.o[0].rot; else del=Math.round(raw/st)*st;
     var P=function(p){var z=rotPt(p.x-rb.cx,p.y-rb.cy,del);return {x:RD((rb.cx+z.x)*100)/100,y:RD((rb.cy+z.y)*100)/100}};
@@ -2450,6 +2477,7 @@ function endPtr(e){
   if(pinch){ if(Object.keys(ptrs).length<2){ pinch=null; render(); } drag=null; return; }
   if(!drag) return;
   var d=drag; drag=null; syncCursor(); magFx=[];
+  if(d.mode==='under'){ if(d.moved) commit(); return; }
   if(d.mode==='dim'){
     var a=toolPts[0], b=toolPts[1]; guides=[];
     if(d.moved&&a&&b&&Math.hypot(b.x-a.x,b.y-a.y)>30){ var nid=uid(); S.dims.push({id:nid,a:a,b:b}); commit(); endTool(); select({t:'d',id:nid}); toast('치수선을 넣었어요'); }
@@ -3660,6 +3688,111 @@ function recognizeSketch(f){
 $('#skBtn').addEventListener('click',function(){if(hasStuff()){confirmNewRoom(function(){wipePage();commit();render();updSel();$('#skInput').click()});return}$('#skInput').click()});
 $('#skInput').addEventListener('change',function(){var f=this.files[0];this.value='';if(f)recognizeSketch(f)});
 
+
+/* ---------- 밑그림 (v198): 가진 도면 그림을 깔고 따라 그려요. S.under={src,pw,ph,x,y,w,h,op,hide} (쪽마다 따로, mm). 따로 겹친 <svg id="ulSvg">에 곱하기로 겹쳐서 도면·PDF·저장 그림에는 안 나와요 ---------- */
+var ulMoving=false, ulPend=null, ulLastSrc=null, ulPasteCb=null;
+function ulOn(){ return !!(S.under&&S.under.src&&!S.under.hide); }
+function ulBox(){ if(!ulOn()) return null; var u=S.under; return {l:u.x-300,t:u.y-300,r:u.x+u.w+300,b:u.y+u.h+300}; }
+function ulDraw(){
+  var sv=$('#ulSvg'); if(!sv) return; var on=ulOn(), u=S.under;
+  sv.hidden=!on; if(on){ sv.setAttribute('viewBox',svg.getAttribute('viewBox')||'0 0 1 1'); var im=$('#ulImg');
+    if(ulLastSrc!==u.src){ im.setAttribute('href',u.src); ulLastSrc=u.src; }
+    im.setAttribute('x',u.x); im.setAttribute('y',u.y); im.setAttribute('width',u.w); im.setAttribute('height',u.h); im.setAttribute('opacity',(u.op||55)/100);
+    var bd=$('#ulBd'); bd.setAttribute('x',u.x); bd.setAttribute('y',u.y); bd.setAttribute('width',u.w); bd.setAttribute('height',u.h); bd.style.display=ulMoving?'':'none'; }
+  if(ulMoving&&!on) ulMoveSet(false);
+  var has=!!(S.under&&S.under.src), c=$('#ulCtl'); if(c) c.hidden=!has;
+  var hb=$('#ulHide'); if(hb) hb.textContent=has&&S.under.hide?'그림 다시 보이기':'그림 숨기기';
+  var op=$('#ulOp'); if(op&&has&&document.activeElement!==op) op.value=S.under.op||55;
+  var mb=$('#ulMove'); if(mb){ mb.disabled=!on; mb.classList.toggle('primary',ulMoving); }
+  var sc=$('#ulScale'); if(sc) sc.disabled=!has;
+}
+function ulMoveSet(v){ ulMoving=!!v; var b=$('#ulMoveBar'); if(b) b.hidden=!ulMoving; var mb=$('#ulMove'); if(mb){ mb.classList.toggle('primary',ulMoving); mb.textContent=ulMoving?'옮기기 끝내기':'그림 옮기기'; } ulDraw(); }
+/* 그림 파일(블롭)을 줄여서 JPG 글자로 바꿔요 (긴 쪽 1800칸, 저장 공간을 아끼려고) */
+function ulFromBlob(blob,cb){
+  if(!blob||!/^image\//.test(blob.type||'image/')){ toast('그림 파일만 넣을 수 있어요'); return; }
+  var url=URL.createObjectURL(blob), im=new Image();
+  im.onload=function(){ var W=im.naturalWidth, H=im.naturalHeight; URL.revokeObjectURL(url); if(!W||!H){ toast('그림을 열지 못했어요'); return; }
+    var make=function(mx,q){ var r=Math.min(1,mx/Math.max(W,H)), cw=Math.max(1,Math.round(W*r)), ch=Math.max(1,Math.round(H*r)), c=document.createElement('canvas'); c.width=cw; c.height=ch; var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,cw,ch); x.drawImage(im,0,0,cw,ch); return {src:c.toDataURL('image/jpeg',q),pw:cw,ph:ch}; };
+    var o=make(1800,0.78); if(o.src.length>380000) o=make(1400,0.68); if(o.src.length>380000) o=make(1100,0.6); if(o.src.length>380000) o=make(900,0.55);
+    cb(o); };
+  im.onerror=function(){ URL.revokeObjectURL(url); toast('그림을 열지 못했어요. JPG나 PNG로 다시 해 주세요'); };
+  im.src=url;
+}
+/* 새 그림 깔기: 방이 있으면 방 왼쪽 위에, 없으면 화면 가운데. 그다음 크기 맞추기 창 */
+function ulSet(o){
+  if(viewOnly||roDoc) return;
+  var others=0; S.pages.forEach(function(pp,i){ if(i!==S.pg&&pp&&pp.under&&pp.under.src) others+=pp.under.src.length; });
+  if(others+o.src.length>760000){ toast('한 도면에 그림을 더 깔 공간이 없어요. 다른 쪽에 깔아 둔 그림을 빼고 다시 해 주세요',5000); return; }
+  var old=S.under, w0=old&&old.src?old.w:12000, x0, y0;
+  var w=w0, h=Math.round(w*o.ph/o.pw);
+  if(S.room.segs.length){ var b=bboxPts(roomGeom().pts); x0=b.l; y0=b.t; } else if(old&&old.src){ x0=old.x; y0=old.y; } else { x0=0; y0=0; }
+  S.under={src:o.src,pw:o.pw,ph:o.ph,x:Math.round(x0),y:Math.round(y0),w:Math.round(w),h:h,op:(old&&old.op)||55,hide:false};
+  commit(); ulFit(); setTab('room'); ulCalOpen(true);
+}
+function ulFit(){ fitView(); render(); }
+function ulTake(blob){ ulFromBlob(blob,function(o){ if(S.under&&S.under.src) askConfirm('그림을 바꿀까요?','지금 깔린 그림 대신 새 그림을 깔아요. 그린 벽과 장비는 그대로예요.','','새 그림 깔기',function(){ ulSet(o); }); else ulSet(o); }); }
+/* 붙여넣기: 먼저 클립보드를 바로 읽고, 안 되면 붙여넣는 칸을 띄워요 */
+function ulClipboard(cb){
+  var fallback=function(){ ulPasteCb=cb; var z=$('#ulZone'); z.textContent='여기를 길게 눌러 붙여넣기'; $('#ulPasteDlg').hidden=false; setTimeout(function(){ try{ z.focus(); }catch(e){} },30); };
+  if(!(navigator.clipboard&&navigator.clipboard.read)){ fallback(); return; }
+  navigator.clipboard.read().then(function(items){
+    for(var i=0;i<items.length;i++){ var t=items[i].types.filter(function(x){return /^image\//.test(x)})[0]; if(t) return items[i].getType(t).then(function(b){ cb(b); }); }
+    toast('복사한 것 중에 그림이 없어요. 그림을 먼저 복사해 주세요',3500);
+  }).catch(function(){ fallback(); });
+}
+function ulPasteClose(){ $('#ulPasteDlg').hidden=true; ulPasteCb=null; }
+function blobOfPaste(e){ var it=(e.clipboardData&&e.clipboardData.items)||[]; for(var i=0;i<it.length;i++){ if(it[i].kind==='file'&&/^image\//.test(it[i].type)) return it[i].getAsFile(); } var fs=(e.clipboardData&&e.clipboardData.files)||[]; for(var j=0;j<fs.length;j++){ if(/^image\//.test(fs[j].type)) return fs[j]; } return null; }
+$('#ulZone').addEventListener('paste',function(e){ var b=blobOfPaste(e); e.preventDefault(); e.stopPropagation(); if(!b){ toast('붙여넣은 것 중에 그림이 없어요',3000); return; } var cb=ulPasteCb; ulPasteClose(); if(cb) cb(b); });
+$('#ulZone').addEventListener('input',function(){ /* 태블릿에서 그림이 칸 안에 <img>로 들어온 경우 */
+  var im=this.querySelector('img'); if(!im||!im.src){ return; } var src=im.src, cb=ulPasteCb; this.textContent=''; ulPasteClose(); if(!cb) return;
+  fetch(src).then(function(r){return r.blob()}).then(function(b){ cb(b); }).catch(function(){ toast('그림을 읽지 못했어요. 그림 파일로 저장해서 「그림 파일 고르기」로 넣어 주세요',4500); }); });
+$('#ulPasteNo').addEventListener('click',ulPasteClose);
+$('#ulPasteDlg').addEventListener('click',function(e){ if(e.target===this) ulPasteClose(); });
+/* 도면 화면이나 시작 고르기 창에서 ⌘V·Ctrl+V 로 그림을 붙이면 바로 깔아요 */
+document.addEventListener('paste',function(e){
+  if(!$('#ulPasteDlg').hidden) return;
+  var t=e.target, ed=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); if(ed) return;
+  var b=blobOfPaste(e); if(!b) return;
+  if(!$('#kindDlg').hidden){ e.preventDefault(); kGot(b); return; }
+  if(!$('#app').inert&&!viewOnly&&!roDoc&&$('#home').hidden&&$('#quote').hidden){ e.preventDefault(); ulTake(b); }
+});
+$('#hmDraw').addEventListener('click',function(){ ulPend=null; $('#kImgSt').textContent=''; });
+function kGot(b){ ulFromBlob(b,function(o){ ulPend=o; $('#kImgSt').textContent='✓ 그림을 받았어요. 이제 위에서 도면 종류를 고르세요'; }); }
+$('#kImgFile').addEventListener('click',function(){ $('#ulInput').dataset.to='k'; $('#ulInput').click(); });
+$('#kImgPaste').addEventListener('click',function(){ ulClipboard(kGot); });
+$('#ulFile').addEventListener('click',function(){ $('#ulInput').dataset.to=''; $('#ulInput').click(); });
+$('#ulPaste').addEventListener('click',function(){ ulClipboard(ulTake); });
+$('#ulInput').addEventListener('change',function(){ var f=this.files[0], to=this.dataset.to; this.value=''; if(!f) return; if(to==='k') kGot(f); else ulTake(f); });
+$('#ulOp').addEventListener('input',function(){ if(!S.under) return; S.under.op=+this.value; ulDraw(); });
+$('#ulOp').addEventListener('change',function(){ commit(); });
+$('#ulHide').addEventListener('click',function(){ if(!S.under) return; S.under.hide=!S.under.hide; if(S.under.hide) ulMoveSet(false); commit(); ulDraw(); toast(S.under.hide?'그림을 숨겼어요. 다시 보이려면 「그림 다시 보이기」':'그림을 다시 보여요'); });
+$('#ulDel').addEventListener('click',function(){ if(!S.under) return; askConfirm('깔아 둔 그림을 뺄까요?','그린 벽과 장비는 그대로예요. 그림만 빠져요.',UNDO_WARN,'그림 빼기',function(){ ulMoveSet(false); S.under=null; commit(); fitView(); render(); toast('그림을 뺐어요'); }); });
+$('#ulMove').addEventListener('click',function(){ if(!ulOn()) return; if(tool) endTool(); ulMoveSet(!ulMoving); if(ulMoving) toast('도면에서 끌어서 그림을 옮기세요. 다 하면 「다 옮겼어요」',3500); });
+$('#ulMoveDone').addEventListener('click',function(){ ulMoveSet(false); toast('그림 자리를 정했어요'); });
+$('#ulScale').addEventListener('click',function(){ if(S.under&&S.under.src) ulCalOpen(false); });
+/* 크기 맞추기 창: 그림 위 두 점 + 실제 길이, 또는 가로 전체 길이 */
+var ulCal={pts:[],fresh:false};
+function ulCalOpen(fresh){ var u=S.under; if(!u) return; ulCal={pts:[],fresh:fresh}; var pic=$('#ulCalPic'); pic.src=u.src; $('#ulCalLen').value=''; $('#ulCalW').value=fresh?'':Math.round(u.w); $('#ulCal').hidden=false; ulCalPaint(); }
+function ulCalClose(){ $('#ulCal').hidden=true; $('#ulCalPic').removeAttribute('src'); }
+function ulCalPaint(){ var u=S.under, ov=$('#ulCalOv'); if(!u) return; ov.setAttribute('viewBox','0 0 '+u.pw+' '+u.ph); var r=Math.max(u.pw,u.ph)/90, h='';
+  if(ulCal.pts.length===2){ var A=ulCal.pts[0],B=ulCal.pts[1]; h+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="#d62d20" stroke-width="'+(r/2.2)+'"/>'; }
+  ulCal.pts.forEach(function(p,i){ h+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="#d62d20" fill-opacity=".85" stroke="#fff" stroke-width="'+(r/3)+'"/><text x="'+(p.x+r*1.3)+'" y="'+(p.y-r*1.1)+'" font-size="'+(r*2.2)+'" font-weight="700" fill="#d62d20" stroke="#fff" stroke-width="'+(r/3)+'" paint-order="stroke">'+(i?'B':'A')+'</text>'; });
+  ov.innerHTML=h;
+  $('#ulCalSt').textContent=ulCal.pts.length===0?'첫 번째 끝(A)을 누르세요':ulCal.pts.length===1?'두 번째 끝(B)을 누르세요':'A–B 사이 실제 길이를 아래에 적고 「이 크기로 맞추기」를 누르세요';
+}
+$('#ulCalOv').addEventListener('pointerdown',function(e){ e.preventDefault(); var u=S.under; if(!u) return; var r=this.getBoundingClientRect(); if(!r.width) return;
+  var p={x:(e.clientX-r.left)/r.width*u.pw, y:(e.clientY-r.top)/r.height*u.ph}; if(ulCal.pts.length>=2) ulCal.pts=[]; ulCal.pts.push(p); ulCalPaint(); if(ulCal.pts.length===2) setTimeout(function(){ $('#ulCalLen').focus(); },30); });
+$('#ulCalReset').addEventListener('click',function(){ ulCal.pts=[]; ulCalPaint(); });
+$('#ulCalNo').addEventListener('click',function(){ var f=ulCal.fresh; ulCalClose(); if(f) toast('그림 크기는 그대로예요. 나중에 「1 방 그리기 → 크기 맞추기」로 맞출 수 있어요',4500); });
+$('#ulCalGo').addEventListener('click',function(){ var u=S.under; if(!u) return; var L=+$('#ulCalLen').value, W=+$('#ulCalW').value, mpp=0;
+  if(L>0&&ulCal.pts.length===2){ var A=ulCal.pts[0],B=ulCal.pts[1], d=Math.hypot(B.x-A.x,B.y-A.y); if(d<3){ toast('두 점이 너무 가까워요. 멀리 떨어진 두 끝을 눌러 주세요',3500); return; } mpp=L/d; }
+  else if(W>0) mpp=W/u.pw;
+  else { toast(ulCal.pts.length===2?'두 점 사이 실제 길이(mm)를 적어 주세요':'두 점을 누르고 길이를 적거나, 그림 가로 전체 길이를 적어 주세요',3500); return; }
+  if(mpp*u.pw<500||mpp*u.pw>500000){ toast('길이가 너무 작거나 커요. mm로 적었는지 확인해 주세요',3500); return; }
+  u.w=Math.round(u.pw*mpp); u.h=Math.round(u.ph*mpp); ulCalClose(); commit(); ulFit();
+  toast(S.room.segs.length?'그림 크기를 맞췄어요. 자리가 어긋나면 「그림 옮기기」로 맞추세요':'그림 크기를 맞췄어요. 「직접 그리기 시작」을 누르고 그림 속 벽 모서리를 차례로 누르세요',5000); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(!$('#ulCal').hidden) $('#ulCalNo').click(); else if(!$('#ulPasteDlg').hidden) ulPasteClose(); else if(ulMoving) ulMoveSet(false); } });
+
 /* ---------- 탭 ---------- */
 var curTab=null;
 function setTab(t){ if(t==='edit'&&document.body.classList.contains('full')) setFull(false);
@@ -4412,7 +4545,7 @@ $('#viewKeep').addEventListener('click',function(){ askConfirm('이 도면을 �
   try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
   autosave(); afterLoad(false); if(cloudReady()) cloudAdopt(); if(!CL.ready&&!CL.user) cloudInit(); gateUi(); toast('내 도면 목록에 넣었어요. 이제 고칠 수 있어요',4000); }); });
 /* 새 판이 올라왔는지 가끔 확인해서, 오래 열어 둔 화면(다른 태블릿 등)에 「새로고침」 알림 */
-var APP_VER='v197';
+var APP_VER='v198';
 (function(){ if(!/^https?:/.test(location.protocol)) return; var shown=false;
   function chk(){ if(shown) return; fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){ var m=t.match(/var APP_VER='(v\d+)'/); if(m&&m[1]!==APP_VER&&+m[1].slice(1)>+APP_VER.slice(1)){ shown=true; var bx=document.createElement('div'); bx.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;background:#13202D;color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)'; bx.innerHTML='<span>도면 도구가 새로 바뀌었어요. 새로고침해 주세요</span>'; var bt=document.createElement('button'); bt.type='button'; bt.textContent='새로고침'; bt.style.cssText='background:#4F9FDB;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer'; bt.addEventListener('click',function(){location.reload()}); bx.appendChild(bt); document.body.appendChild(bx); } }).catch(function(){}); }
   setInterval(chk,5*60*1000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) chk(); }); setTimeout(chk,60*1000);
@@ -6673,6 +6806,7 @@ function startDraw(kind){
   if(fresh){ if(tool)endTool(); closeMemo(); closeGaps(); saveNow(); cloudFlush(); newProject(); }
   else if(viewOnly){ goTo('draw'); return; }
   applyKind(kind); goTo('draw');
+  if(ulPend){ var up=ulPend; ulPend=null; $('#kImgSt').textContent=''; setTimeout(function(){ ulSet(up); },60); return; }
   toast((kind==='b2b'?'B2B 도면이에요. 장비 단독 설치 · 간판·소품 꺼짐으로 시작해요':'이지워시 도면이에요')+(fresh?'. 하던 도면은 「도면 목록」에 있어요':''),4000);
 }
 $('#hmQuote').addEventListener('click',function(){goTo('quote')});
