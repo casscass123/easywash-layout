@@ -823,7 +823,7 @@ header.top .brand .ic{display:inline-block}
           <p class="muted">모서리를 차례로 누르세요.</p>
           <button type="button" id="drawRoom"><i data-i="pencil"></i>직접 그리기 시작</button>
         </div>
-        <div class="way" id="ulWay"><b><i>③</i> 도면 그림 위에 따라 그리기</b>
+        <div class="way" id="ulWay" hidden><b><i>③</i> 도면 그림 위에 따라 그리기</b>
           <p class="muted" id="ulTip">가진 도면 그림(캡처·사진·복사한 그림)을 깔고, 「직접 그리기」로 그 위의 벽을 따라 그리세요. 그림은 PDF·저장 그림에는 안 나와요.</p>
           <div class="ulBtns"><button type="button" id="ulFile">그림 파일 고르기</button><button type="button" id="ulPaste">복사한 그림 붙여넣기</button></div>
           <div class="ulCtl" id="ulCtl" hidden>
@@ -854,13 +854,13 @@ header.top .brand .ic{display:inline-block}
           <div id="closeMsg" class="muted" style="margin-top:6px"></div>
           <div class="btns"><button type="button" class="small" id="autoClose" hidden>남는 벽 길이 자동으로 맞추기</button></div>
         </details>
-        <details><summary>보기 설정</summary><label class="check"><input type="checkbox" id="showRoomDims"> 방 벽 치수 보이기</label>
+        <details hidden><summary>보기 설정</summary><label class="check"><input type="checkbox" id="showRoomDims"> 방 벽 치수 보이기</label>
         <label class="check"><input type="checkbox" id="showItemDims"> 장비 가로폭 치수 보이기</label>
         <label class="check"><input type="checkbox" id="showGaps"> 장비 앞 벽까지 거리 자동으로 보이기</label>
         <label class="check"><input type="checkbox" id="showTint"> 장비 종류별로 색 칠하기 (세탁기 파랑 · 건조기 살구)</label></details>
-        <h3 style="margin-top:14px">지우기 (주의)</h3>
+        <div hidden><h3 style="margin-top:14px">지우기 (주의)</h3>
         <div class="btns"><button type="button" class="small danger" data-clr="all">전부 지우고 새로 시작</button></div>
-        <p class="muted" style="margin:0">①이나 ②로 방을 새로 만들어도 이 쪽의 장비·치수선은 모두 지워져요. 하나 더 그리려면 도면 아래 <b>＋ 페이지 추가</b>를 누르세요.</p>
+        <p class="muted" style="margin:0">①이나 ②로 방을 새로 만들어도 이 쪽의 장비·치수선은 모두 지워져요. 하나 더 그리려면 도면 아래 <b>＋ 페이지 추가</b>를 누르세요.</p></div>
       </div>
 
       <div class="pane" id="pane-eq" hidden>
@@ -925,7 +925,7 @@ header.top .brand .ic{display:inline-block}
 <div id="cfm" hidden><div class="box" role="alertdialog" aria-modal="true" aria-labelledby="cfmT"><h4 id="cfmT"></h4><div id="cfmM"></div><div class="warn" id="cfmW"></div><div class="btns"><button type="button" id="cfmNo">취소</button><button type="button" class="go" id="cfmGo">지우기</button></div></div></div>
 <div id="kindDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="kindT"><h4 id="kindT">어떤 도면을 그릴까요?</h4><p class="kindSub">고른 것에 맞춰 처음 설정이 정해져요. 그리면서 언제든 바꿀 수 있어요.</p>
 <div class="kindOps"><button type="button" data-kind="ew"><b>이지워시 도면</b><small>이지워시 매장 · 장비는 가벽에 매립 · 간판·소품 켜짐</small></button><button type="button" data-kind="b2b"><b>B2B 도면</b><small>다른 업체 납품 · 장비는 단독 설치 · 간판·소품 꺼짐</small></button></div>
-<div class="kindImg"><b>가진 도면 그림이 있나요? (고르지 않아도 돼요)</b><small>캡처·사진·복사한 그림을 깔고 그 위에 벽을 따라 그릴 수 있어요. 그림을 넣은 뒤 위에서 도면 종류를 고르세요.</small><div class="kindImgBtns"><button type="button" id="kImgFile">그림 파일 고르기</button><button type="button" id="kImgPaste">복사한 그림 붙여넣기</button></div><div id="kImgSt"></div></div>
+<div class="kindImg" hidden><b>가진 도면 그림이 있나요? (고르지 않아도 돼요)</b><small>캡처·사진·복사한 그림을 깔고 그 위에 벽을 따라 그릴 수 있어요. 그림을 넣은 뒤 위에서 도면 종류를 고르세요.</small><div class="kindImgBtns"><button type="button" id="kImgFile">그림 파일 고르기</button><button type="button" id="kImgPaste">복사한 그림 붙여넣기</button></div><div id="kImgSt"></div></div>
 <div class="btns"><button type="button" id="kindNo">취소</button></div></div></div>
 <div id="ulPasteDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="ulPT"><h4 id="ulPT">복사한 그림 붙여넣기</h4><p class="muted" style="margin:0">맥북은 ⌘V, 윈도우는 Ctrl+V 를 누르세요. 태블릿은 아래 칸을 길게 누른 뒤 「붙여넣기」를 고르세요.</p><div id="ulZone" contenteditable="true" inputmode="none" aria-label="그림 붙여넣는 칸">여기를 길게 눌러 붙여넣기</div><div class="btns"><button type="button" id="ulPasteNo">취소</button></div></div></div>
 <div id="ulCal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="ulCT"><h4 id="ulCT">그림 크기 맞추기</h4><p class="sub">그림에서 길이를 아는 곳(벽 치수 등)의 <b>양 끝을 차례로 누르고</b> 실제 길이를 적으세요. 모르면 그림 가로 전체 길이만 적어도 돼요.</p><div id="ulCalStage"><div id="ulCalWrap"><img id="ulCalPic" alt="깔아 둘 도면 그림" draggable="false"><svg id="ulCalOv" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="ulCalSt"></div><div class="ulCalRow"><label>누른 두 점 사이 실제 길이 (mm)<input id="ulCalLen" type="number" inputmode="numeric" placeholder="예: 8500"></label><label>또는 그림 가로 전체 길이 (mm)<input id="ulCalW" type="number" inputmode="numeric" placeholder="예: 12000"></label></div><div class="btns"><button type="button" id="ulCalReset">점 다시 찍기</button><button type="button" id="ulCalNo">취소</button><button type="button" class="primary" id="ulCalGo">이 크기로 맞추기</button></div></div></div>
@@ -1475,7 +1475,8 @@ function itemSVG(it,k,ui,G){
     return g+'<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'" fill="#fff" stroke="'+INK+'" stroke-width="'+sw+'"/>'+
       '<line x1="'+(-w/2)+'" y1="'+(-d/2)+'" x2="'+(-w/2)+'" y2="'+(-d/2-w)+'" stroke="#111" stroke-width="'+sw+'"/>'+
       '<path d="M '+(w/2)+' '+(-d/2)+' A '+w+' '+w+' 0 0 0 '+(-w/2)+' '+(-d/2-w)+'" fill="none" stroke="#111" stroke-width="'+(sw*0.7)+'" stroke-dasharray="'+(40)+' '+(30)+'"/>'+
-      '<text transform="rotate('+(-rot)+')" y="'+(d/2+mfs*1.3)+'" font-size="'+mfs+'" text-anchor="middle" fill="#111" font-family=\''+FONT+'\'>'+(it.pdoor?'문':'기계실 문')+' '+fmt(w)+'</text>'+
+      '<text transform="rotate('+(-rot)+')" y="'+(d/2+mfs*1.3)+'" font-size="'+mfs+'" text-anchor="middle" fill="#111" font-family=\''+FONT+'\'>'+(it.pdoor?'문':'기계실 문')+'</text>'+
+      ((ui&&sel&&sel.t==='i'&&sel.id===it.id&&sizeDimsOn(it))?'':'<text transform="rotate('+(-rot)+')" y="'+(d/2+mfs*2.6)+'" font-size="'+mfs+'" font-weight="700" text-anchor="middle" fill="#1d6fa8" stroke="#fff" stroke-width="'+(mfs*0.25)+'" stroke-linejoin="round" paint-order="stroke" font-family=\''+FONT+'\' pointer-events="none">'+fmt(w)+'</text>')+
       '<rect x="'+(-w/2)+'" y="'+(-d/2-w)+'" width="'+w+'" height="'+(w+d)+'" fill="transparent"/></g>';
   }
   if(it.shape==='tset'){
@@ -2540,7 +2541,7 @@ function toolTap(w){
     var r0=toolPts[0], x0=Math.min(r0.x,rq.x), x1=Math.max(r0.x,rq.x), y0=Math.min(r0.y,rq.y), y1=Math.max(r0.y,rq.y);
     if(x1-x0<1000||y1-y0<1000){toast('너무 작아요. 더 멀리 있는 모서리를 눌러 주세요');return}
     setRoomFromPoly([{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}],'est'); endTool(); commit(); renderWalls(); render(); fitView();
-    $('#wallsBox').open=true; setTab('room'); toast('방을 그렸어요. 주황색 벽 숫자를 눌러 실측 길이로 고쳐 주세요');
+    $('#wallsBox').open=true; setTab('eq'); toast('방을 그렸어요. 이제 장비를 놓으세요. 벽 길이는 도면의 주황색 벽 숫자를 눌러 고칠 수 있어요',4000);
   } else if(tool==='room'){
     var rp=toolPts.length?toolPts[toolPts.length-1]:null, st=gridStep(), q={x:RD(w.x/st)*st,y:RD(w.y/st)*st};
     if(toolPts.length>=3&&Math.hypot(q.x-toolPts[0].x,q.y-toolPts[0].y)<28/view.sc){finishRoomDraw();return}
@@ -3472,7 +3473,7 @@ function finishRoomDraw(leaving){
   if(poly.length<3){toast('모양이 너무 작아요. 다시 그려 주세요');return}
   wipePage(); setRoomFromPoly(poly,'est'); endTool(); commit(); renderWalls(); render(); updSel(); renderEdit(); fitView();
   $('#wallsBox').open=true; if(leaving){ toast('그린 모양으로 방을 확정했어요. 벽 길이는 「1 방 그리기」에서 고칠 수 있어요',3500); return true; }
-  setTab('room'); toast('방을 그렸어요. 주황색 벽 숫자를 눌러 실측 길이로 고쳐 주세요'); return true;
+  setTab('eq'); toast('방을 그렸어요. 이제 장비를 놓으세요. 벽 길이는 도면의 주황색 벽 숫자를 눌러 고칠 수 있어요',4000); return true;
 }
 /* 방을 그리다가 다른 탭·3D·제안서로 넘어가면: 점 3개 이상이면 그대로 확정, 아니면 그리기 취소 */
 function autoFinishRoom(){ if(tool!=='room') return; if(toolPts.length>=3) finishRoomDraw(true); else { endTool(); render(); } }
@@ -3695,7 +3696,8 @@ $('#skInput').addEventListener('change',function(){var f=this.files[0];this.valu
 
 /* ---------- 밑그림 (v198): 가진 도면 그림을 깔고 따라 그려요. S.under={src,pw,ph,x,y,w,h,op,hide} (쪽마다 따로, mm). 따로 겹친 <svg id="ulSvg">에 곱하기로 겹쳐서 도면·PDF·저장 그림에는 안 나와요 ---------- */
 var ulMoving=false, ulPend=null, ulLastSrc=null, ulPasteCb=null;
-function ulOn(){ return !!(S.under&&S.under.src&&!S.under.hide); }
+var UL_OFF=true; /* 따라 그리기 그림 기능 꺼 둠 (사용자 요청 v201) */
+function ulOn(){ return !UL_OFF&&!!(S.under&&S.under.src&&!S.under.hide); }
 function ulBox(){ if(!ulOn()) return null; var u=S.under; return {l:u.x-300,t:u.y-300,r:u.x+u.w+300,b:u.y+u.h+300}; }
 function ulDraw(){
   var sv=$('#ulSvg'); if(!sv) return; var on=ulOn(), u=S.under;
@@ -3754,6 +3756,7 @@ $('#ulPasteNo').addEventListener('click',ulPasteClose);
 $('#ulPasteDlg').addEventListener('click',function(e){ if(e.target===this) ulPasteClose(); });
 /* 도면 화면이나 시작 고르기 창에서 ⌘V·Ctrl+V 로 그림을 붙이면 바로 깔아요 */
 document.addEventListener('paste',function(e){
+  if(UL_OFF) return;
   if(!$('#ulPasteDlg').hidden) return;
   var t=e.target, ed=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); if(ed) return;
   var b=blobOfPaste(e); if(!b) return;
@@ -4549,7 +4552,7 @@ $('#viewKeep').addEventListener('click',function(){ askConfirm('이 도면을 �
   try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
   autosave(); afterLoad(false); if(cloudReady()) cloudAdopt(); if(!CL.ready&&!CL.user) cloudInit(); gateUi(); toast('내 도면 목록에 넣었어요. 이제 고칠 수 있어요',4000); }); });
 /* 새 판이 올라왔는지 가끔 확인해서, 오래 열어 둔 화면(다른 태블릿 등)에 「새로고침」 알림 */
-var APP_VER='v199';
+var APP_VER='v201';
 (function(){ if(!/^https?:/.test(location.protocol)) return; var shown=false;
   function chk(){ if(shown) return; fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){ var m=t.match(/var APP_VER='(v\d+)'/); if(m&&m[1]!==APP_VER&&+m[1].slice(1)>+APP_VER.slice(1)){ shown=true; var bx=document.createElement('div'); bx.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;background:#13202D;color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)'; bx.innerHTML='<span>도면 도구가 새로 바뀌었어요. 새로고침해 주세요</span>'; var bt=document.createElement('button'); bt.type='button'; bt.textContent='새로고침'; bt.style.cssText='background:#4F9FDB;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer'; bt.addEventListener('click',function(){location.reload()}); bx.appendChild(bt); document.body.appendChild(bx); } }).catch(function(){}); }
   setInterval(chk,5*60*1000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) chk(); }); setTimeout(chk,60*1000);
