@@ -693,6 +693,23 @@ header.top .brand .ic{display:inline-block}
 #mkt .mPcB a{background:var(--pc);color:#fff}@media (min-width:641px) and (max-width:959px){#mkt .mCards{grid-template-columns:repeat(2,minmax(0,1fr))}#mkt .mPc:last-child{grid-column:1/-1}}@media (min-width:960px){#mkt .mCards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){#mkt .mCards{grid-template-columns:minmax(0,1fr)}}#mkt .mPcB span{background:#eef1f3;color:var(--muted);font-weight:600}
 @media (max-width:640px){#mkt .mFun{grid-template-columns:repeat(2,minmax(0,1fr))}#mkt .mNum b{font-size:20px}#mkt .mNum{min-width:0;padding:12px}#mkt .mIn{padding-left:14px;padding-right:14px}#mkt .mRow{grid-template-columns:1.4fr 1fr 1fr;font-size:14px}#mkt .mRow .x{display:none}#mkt .mAt{margin-left:0;width:100%}}
 #eLook.lookFlash{outline:3px solid #4F9FDB;outline-offset:4px;border-radius:12px;transition:outline-color .3s}
+
+/* v209 간격 작은 창 */
+#setPop{position:fixed;z-index:70;width:min(340px,calc(100vw - 20px));background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 32px rgba(19,32,45,.22);padding:12px 14px 10px}
+#setPop .spHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}#setPop .spHd b{font-size:16px}
+#setPop #setPopX{border:0;background:transparent;font-size:18px;min-width:40px;min-height:40px;border-radius:10px;cursor:pointer}
+#setPop .spSw .swb{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card,#fff);font-size:15px;font-weight:700;cursor:pointer}
+#setPop .spNote{margin:4px 2px 10px;font-size:13px;color:var(--muted);line-height:1.4}
+#setPop .clrbox{margin:0 0 12px}#setPop #bkIn{width:70px;text-align:center;min-height:36px;font-weight:600}#setPop #clrIn{width:62px;text-align:center;min-height:36px;font-weight:600}
+#tools #tSet[aria-expanded="true"]{background:var(--chip)}
+#setPop .clrRow b{font-size:13.5px}#setPop .clrChips .chip{min-width:40px;padding:4px 8px}#setPop #clrIn{width:52px!important;min-width:0!important;flex:0 0 52px;padding:2px 4px}#setPop .clrRow{gap:5px}
+/* v209 넣기 전에 크기 정하기 · 공간 만들기 */
+.psz{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px}
+.psz label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;font-weight:600;color:var(--fg)}
+.psz input{width:66px;min-height:36px;text-align:center;font-weight:600;padding:2px 4px}
+.psz .mm{font-size:12px;color:var(--muted)}
+.znq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.znq>span{font-size:13px;font-weight:600;margin-right:2px}
+.znq{gap:5px}.znq .chip{min-height:32px;padding:2px 9px;font-size:12.5px;margin:0}
 </style>
 
 <div id="pjDlg" hidden><div class="pjCard" role="dialog" aria-modal="true" aria-labelledby="pjDlgT">
@@ -780,6 +797,20 @@ header.top .brand .ic{display:inline-block}
       <svg id="ink" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
       <div id="inkBar" hidden><span class="t">펜 · 같이 보는 사람에게만 보여요</span><button type="button" data-ik="#d62d20" class="sw on" style="--c:#d62d20" aria-label="빨간 펜"></button><button type="button" data-ik="#1f6fd1" class="sw" style="--c:#1f6fd1" aria-label="파란 펜"></button><button type="button" data-ik="#1d2830" class="sw" style="--c:#1d2830" aria-label="검은 펜"></button><button type="button" data-im="text">글자</button><button type="button" data-im="erase">지우개</button><button type="button" data-im="off" class="primary">끝내기</button></div>
       <button type="button" id="inkDel" hidden>삭제</button><div id="inkText" hidden><input id="inkIn" maxlength="200" placeholder="글자를 적고 Enter"><button type="button" class="primary" id="inkOk">넣기</button></div>
+<div id="setPop" hidden role="dialog" aria-label="간격">
+  <div class="spHd"><b>간격 설정</b><button type="button" id="setPopX" aria-label="닫기">✕</button></div>
+  <div class="spSw"><button type="button" id="tGapQ" class="swb" aria-pressed="false"><span id="tGapL">자동으로 띄우기</span><i class="sw" aria-hidden="true"></i></button></div>
+  <p class="spNote">장비를 넣거나 놓을 때 아래만큼 저절로 띄워요</p>
+  <div class="clrbox">
+    <div class="clrRow"><b>옆 장비·벽과</b><div class="chips clrChips" id="clrChips"><button type="button" class="chip" data-gap="15">15</button><button type="button" class="chip" data-gap="20">20</button><button type="button" class="chip" data-gap="30">30</button></div><input id="clrIn" inputmode="numeric" autocomplete="off" placeholder="직접" aria-label="옆 장비와 띄우기 직접 입력 (mm)"><span class="mm">mm</span></div>
+    <div class="clrRow bkRow"><label class="check" style="margin:0"><input type="checkbox" id="bkOn"> <b>기계 뒤</b></label><input id="bkIn" inputmode="numeric" autocomplete="off" aria-label="기계 뒤 띄우기 (mm)"><span class="mm">mm</span></div>
+  </div>
+  <div class="spSw"><button type="button" id="tSnap" class="swb" aria-pressed="false"><span>줄 맞춰 붙이기</span><i class="sw" aria-hidden="true"></i></button></div>
+  <p class="spNote">켜면 끌어서 옮길 때 옆 장비·벽 줄에 딱 붙어요</p>
+  <div class="spSw"><button type="button" id="tClr" class="swb" aria-pressed="false"><span>틈 숫자 보이기</span><i class="sw" aria-hidden="true"></i></button></div>
+  <p class="spNote">정한 간격과 다르게 놓인 곳만 도면에 숫자로 보여요</p>
+  <div hidden><select id="tClrV"><option value="15">틈 15mm</option><option value="20">틈 20mm</option><option value="30">틈 30mm</option><option value="40">틈 40mm</option><option value="50">틈 50mm</option><option value="custom">직접 입력…</option></select><button type="button" id="tClrStd"></button><small id="setSum"></small></div>
+</div>
       <div id="tools">
         <div class="grp"><button type="button" id="t3d" class="t3d" title="도면을 입체로 봐요">3D로 보기</button><button type="button" id="tFull" class="tBigF" aria-pressed="false" title="지금 화면 그대로 브라우저 주소창·탭을 숨겨 크게 봐요"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>전체화면</span></button></div>
         <div class="grp fullOnly"><button type="button" id="fUndo" title="방금 한 것 취소"><i data-i="undo"></i>취소</button><button type="button" id="fList" title="저장된 도면 보기·열기"><i data-i="folder"></i>도면 목록</button><button type="button" id="fPdf" class="primary"><i data-i="present"></i>제안서</button></div>
@@ -789,9 +820,8 @@ header.top .brand .ic{display:inline-block}
           <button type="button" id="tMore" aria-expanded="false" style="display:none">⋯ 더보기</button>
           <button type="button" id="tInk" hidden title="도면 위에 펜으로 표시하고 글씨를 써요. 같이 보는 사람에게만 보이고 도면·PDF에는 안 나와요"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4 9-9 3 3-9 9-4 1zM11.5 5.5l3 3"/></svg>펜</button>
           <button type="button" id="tDim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5v10M18 5v10M2 10h16M5 7.5 2 10l3 2.5M15 7.5l3 2.5-3 2.5"/></svg>치수선 넣기</button>
-          <button type="button" id="tSet" title="장비 사이 틈 · 기계 뒤 공간 · 틈 표시 · 정렬 자석"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h9M15 6h2M3 14h2M8 14h9"/><circle cx="13.5" cy="6" r="1.8"/><circle cx="6.5" cy="14" r="1.8"/></svg>간격</button>
-          <button type="button" id="tSnapQ" class="swb" aria-pressed="false" title="켜면 끌 때 벽·옆 장비 줄에 맞춰 붙어요. 끄면 놓은 자리 그대로"><span>정렬 자석</span><i class="sw" aria-hidden="true"></i></button>
-          <button type="button" id="tGapQ" class="swb" aria-pressed="false" title="켜면 놓을 때 옆 장비·벽과 기준 틈만큼 저절로 띄우고 줄을 맞춰요. 끄면 놓은 자리 그대로"><span id="tGapL">자동 띄우기</span><i class="sw" aria-hidden="true"></i></button>
+          <button type="button" id="tSet" aria-expanded="false" title="장비를 놓을 때 띄우는 간격"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h9M15 6h2M3 14h2M8 14h9"/><circle cx="13.5" cy="6" r="1.8"/><circle cx="6.5" cy="14" r="1.8"/></svg>간격 설정</button>
+          <button type="button" id="tSnapQ" hidden></button>
         </div>
         <div class="grp more" style="display:none!important"><button type="button" id="tPipe" hidden></button>
           <button type="button" id="tFront" class="swb" aria-pressed="true" title="장비·가구의 앞쪽에 작은 ▼ 표시"><span>앞 표시</span><i class="sw" aria-hidden="true"></i></button>
@@ -865,16 +895,6 @@ header.top .brand .ic{display:inline-block}
 
       <div class="pane" id="pane-eq" hidden>
         <p class="lead" id="eqLead">아래 목록에서 <b>넣기</b>를 누르면 도면에 놓여요. 두 번째부터는 옆에 붙어요.</p>
-        <details class="setBox"><summary>간격 설정 <small id="setSum"></small></summary>
-        <div class="clrbox">
-          <div class="clrRow"><b>장비 사이 틈</b><div class="chips clrChips" id="clrChips"><button type="button" class="chip" data-gap="15">15</button><button type="button" class="chip" data-gap="20">20</button><button type="button" class="chip" data-gap="30">30</button></div><input id="clrIn" inputmode="numeric" autocomplete="off" placeholder="직접" aria-label="장비 사이 틈 직접 입력 (mm)"><span class="mm">mm</span></div>
-          <p class="clrNote">최소 15mm · 장비를 놓을 때 벽·옆 장비와 이만큼 띄워요</p>
-          <div class="clrRow setSw"><button type="button" id="tClr" class="swb" aria-pressed="false"><span>틈 표시</span><i class="sw" aria-hidden="true"></i></button><select id="tClrV" hidden title="기계 사이 틈을 한 번에 바꿔요 (놓은 기계도 다시 맞춰요)"><option value="15">틈 15mm</option><option value="20">틈 20mm</option><option value="30">틈 30mm</option><option value="40">틈 40mm</option><option value="50">틈 50mm</option><option value="custom">직접 입력…</option></select>
-          <button type="button" id="tSnap" class="swb sw-on" aria-pressed="true" title="켜면 벽·옆 장비에 붙고 틈·줄을 맞춰 줘요. 끄면 놓은 자리에 그대로 놓여요 (컴퓨터는 Alt 키를 누르고 끌면 잠깐 꺼져요)"><span>정렬 자석</span><i class="sw" aria-hidden="true"></i></button></div>
-          <div class="clrRow setSw"><button type="button" id="tClrStd" class="swb" aria-pressed="false" title="켜면 기준 틈(예: 20)도 장비 가로 치수 사이에 작게 보여요"><span>기준 틈도 작게</span><i class="sw" aria-hidden="true"></i></button></div>
-          <p class="clrNote">틈 표시: 위 기준과 <b>다른</b> 틈만 도면에 숫자로 보여요. 「기준 틈도 작게」를 켜면 기준 틈도 가로 치수 사이에 작게 보여요</p>
-          <div class="clrRow bkRow"><label class="check" style="margin:0"><input type="checkbox" id="bkOn"> <b>기계 뒤 기계실 공간</b></label><span class="mm">최소</span><input id="bkIn" inputmode="numeric" autocomplete="off" aria-label="기계 뒤 공간 (mm)"><span class="mm">mm</span></div>
-        </div></details>
         <label for="q">찾기</label>
         <input id="q" type="search" placeholder="예: TW3100, 건조기, 커피, 30kg" autocomplete="off">
         <div class="chips" id="catChips" style="margin-top:8px"></div>
@@ -1058,8 +1078,7 @@ CATALOG.push(
   {id:'c'+uid(),k:'door',cat:'문·창·메모',model:'',title:'자동문 (유리 미닫이)',auto:true,more:true,w:1800,d:130,h:0,elec:'',src:'도면',shape:'rect'},
   {id:'c'+uid(),k:'win',cat:'문·창·메모',model:'',title:'창문 (파란선)',w:1500,d:100,h:0,elec:'',src:'도면',shape:'rect'},
   {id:'c'+uid(),k:'win',cat:'문·창·메모',model:'',title:'통유리 (매장 앞면)',glass:true,w:3000,d:100,h:0,elec:'',src:'도면',shape:'rect'},
-  {id:'c'+uid(),k:'blk',cat:'공간·기둥',model:'',title:'공간 만들기',zone:'room',zmk:true,kw:'화장실 창고 직원실 방 사무실 탕비실',doorW:800,w:2000,d:2000,h:0,elec:'',src:'대략',shape:'rect'},
-  F('공간·기둥','대피소',900,200,2100,{look3:'door',src:'대략'}),
+  {id:'c'+uid(),k:'blk',cat:'공간·기둥',model:'',title:'공간 만들기',zone:'room',zmk:true,kw:'화장실 창고 직원실 대피소 대피실 방 사무실 탕비실',doorW:800,w:2000,d:2000,h:0,elec:'',src:'대략',shape:'rect'},
   F('공간·기둥','콘크리트 받침',2000,1000,200,{base:true,src:'대략',lines:['위에 세탁기·건조기를 올려요']}),
   {id:'c'+uid(),k:'blk',cat:'공간·기둥',model:'',title:'막힌 곳',w:1500,d:1000,h:0,elec:'',src:'대략',shape:'rect'},
   {id:'c'+uid(),k:'blk',cat:'공간·기둥',model:'',title:'벽',col:true,wall:true,w:1000,d:100,h:0,elec:'',src:'대략',shape:'rect'},
@@ -1431,14 +1450,14 @@ function zoneSVG(it,w,d,rot,k,ui,G){
   if(it.zone==='toilet'){ for(var gx=-w/2+300;gx<w/2;gx+=300) o+='<line x1="'+gx+'" y1="'+(-d/2)+'" x2="'+gx+'" y2="'+(d/2)+'" stroke="#d5dde2" stroke-width="6"/>'; for(var gy=-d/2+300;gy<d/2;gy+=300) o+='<line x1="'+(-w/2)+'" y1="'+gy+'" x2="'+(w/2)+'" y2="'+gy+'" stroke="#d5dde2" stroke-width="6"/>';
     /* 변기·세면대는 2D에선 안 그려요 (3D에만) */ }
   else if(it.zone==='store'){ o+='<rect x="'+(-w/2+t)+'" y="'+(-d/2+t)+'" width="'+(w-2*t)+'" height="450" fill="#e4ddd0" stroke="'+INK+'" stroke-width="8"/>'; for(var sx=-w/2+t+400;sx<w/2-t;sx+=400) o+='<line x1="'+sx+'" y1="'+(-d/2+t)+'" x2="'+sx+'" y2="'+(-d/2+t+450)+'" stroke="'+INK+'" stroke-width="6"/>'; }
-  /* 벽 */
+  /* 벽 (뚫린 공간은 벽·문 없이 점선 테두리만, v209) */
   var wl=function(x,y,ww,hh){o+='<rect x="'+x+'" y="'+y+'" width="'+ww+'" height="'+hh+'" fill="#3b4650"/>'};
-  wl(-w/2,-d/2,w,t); wl(-w/2,-d/2,t,d); wl(w/2-t,-d/2,t,d);
-  var g0=-dw/2, g1=dw/2; wl(-w/2,d/2-t,g0+w/2,t); wl(g1,d/2-t,w/2-g1,t);
+  if(it.open) dw=0; else { wl(-w/2,-d/2,w,t); wl(-w/2,-d/2,t,d); wl(w/2-t,-d/2,t,d);
+  var g0=-dw/2, g1=dw/2; wl(-w/2,d/2-t,g0+w/2,t); wl(g1,d/2-t,w/2-g1,t); }
   if(dw>0){ o+='<line x1="'+g0+'" y1="'+(d/2-t/2)+'" x2="'+g0+'" y2="'+(d/2-t/2-dw)+'" stroke="#111" stroke-width="13"/><path d="M '+g1+' '+(d/2-t/2)+' A '+dw+' '+dw+' 0 0 0 '+g0+' '+(d/2-t/2-dw)+'" fill="none" stroke="#111" stroke-width="9"/>'; }
   if(fs*view.sc>6||!ui){ var nm=esc(it.title||'공간'), cy=it.zone==='toilet'?d*0.12:it.zone==='store'?d*0.12:0;
     o+='<g transform="translate(0 '+cy+') rotate('+(-rot)+')"><text y="'+(fs*0.35)+'" font-size="'+fs+'" font-weight="700" text-anchor="middle" fill="#1d2a33" font-family=\''+FONT+'\'>'+nm+'</text><text y="'+(fs*1.45)+'" font-size="'+(fs*0.6)+'" text-anchor="middle" fill="#55626c" font-family=\''+FONT+'\'>'+fmt(it.w)+' × '+fmt(it.d)+'</text></g>'; }
-  o+='<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'" fill="transparent" stroke="'+INK+'" stroke-width="6"/>';
+  o+='<rect x="'+(-w/2)+'" y="'+(-d/2)+'" width="'+w+'" height="'+d+'" fill="transparent" stroke="'+INK+'" stroke-width="'+(it.open?14:6)+'"'+(it.open?' stroke-dasharray="90 60"':'')+'/>';
   return o;
 }
 function itemSVG(it,k,ui,G){
@@ -2807,12 +2826,13 @@ function placeFirst(it){
 function zoneOfName(n){ n=String(n||''); return /화장실|toilet|WC/i.test(n)?'toilet':/창고|보관/.test(n)?'store':'room'; }
 function addFromCatalog(c,pos){
   var it=JSON.parse(JSON.stringify(c)); it.id=uid(); it.rot=0; delete it.cat; delete it.src; delete it.kg_;
-  if(it.zmk){ var znm=String(c.zname||'').trim()||'공간'; delete it.zmk; delete it.kw; delete it.zname; it.title=znm; it.zone=zoneOfName(znm); if(it.zone==='toilet'&&!c.doorW) it.doorW=700; }
+  if(it.zmk){ var znm=String(c.zname||'').trim()||'공간'; delete it.zmk; delete it.kw; delete it.zname; it.title=znm; it.zone=zoneOfName(znm); if(it.zone==='toilet'&&!c.doorW) it.doorW=700; if(c.zopen) it.open=true; }
+  delete it.zopen; var uSized=false; ['w','d','h'].forEach(function(f){ var v=Math.round(+c['u'+f]); delete it['u'+f]; if(v>0&&preSizeOK(c)&&v!==c[f]){ it[f]=v; uSized=true; } }); if(it.col&&it.round) it.d=it.w;
   var p=pos||viewCenter();
   if(!pos){ var G=roomGeom(), bb=bboxPts(G.pts), cen={x:(bb.l+bb.r)/2,y:(bb.t+bb.b)/2}; var vc=viewCenter(); p=(!G.pts.length||pointIn(vc,G.pts))?vc:cen; }
   it.x=p.x; it.y=p.y; var besideOk=false;
   lastBase=false;
-  if(!pos&&isBase(it)){ besideOk=baseUnderRow(it); lastBase=besideOk; }
+  if(!pos&&isBase(it)&&!uSized){ besideOk=baseUnderRow(it); lastBase=besideOk; }
   else if(!pos&&(it.k==='eq'||it.k==='fx')&&!isMdoor(it)&&it.shape!=='circle'&&it.shape!=='tset'&&it.shape!=='qset'){ besideOk=placeBeside(it); }
   if(!besideOk&&!pos&&isMachine(it)&&it.shape!=='circle'){ besideOk=placeFirst(it); }
   if(besideOk){}
@@ -2896,6 +2916,13 @@ function easyName(c){
   if(c.cat==='2단 세탁건조기') return '2단 세탁건조기 '+(/^세탁\d+/.test(String(c.kg))?String(c.kg).replace('세탁','').split('/')[0]+'kg':'');
   return c.title;
 }
+/* 넣기 전에 크기 정하기 (v209): 매장용품·공간·기둥 중 크기가 매장마다 다른 것. 스타벅스 커피머신·동전교환기는 빼요 */
+function preSizeOK(c){ var g=grpOf(c); return !!c&&(g==='매장용품'||g==='공간·기둥')&&c.k!=='eq'&&c.k!=='text'&&!isFixed(c)&&!isCoin(c); }
+function preSizeF(c){ if(c.k==='door'||c.k==='win'||c.mdoor||c.pdoor) return [['w','폭']]; if(c.col&&c.round) return [['w','지름']]; if(c.wall) return [['w','길이'],['d','두께']]; var a=[['w','가로'],['d','세로']]; if(c.h>0&&!c.zone) a.push(['h','높이']); return a; }
+function preSizeHTML(c,i){ return '<div class="psz">'+preSizeF(c).map(function(f){ var v=c['u'+f[0]]||c[f[0]]; return '<label>'+f[1]+'<input data-psz="'+i+'" data-pf="'+f[0]+'" type="number" inputmode="numeric" min="1" value="'+v+'"></label>'; }).join('')+'<span class="mm">mm</span></div>'; }
+function zmkHTML(c,i){ return '<label class="petSel znSel">이름<input data-zn="'+i+'" value="'+esc(c.zname||'')+'" placeholder="예: 화장실, 대피소" maxlength="20" autocomplete="off"></label>'+
+  '<div class="znq">'+['화장실','창고','직원실','대피소'].map(function(n){return '<button type="button" class="chip" data-znq="'+i+'" data-v="'+n+'" aria-pressed="'+(String(c.zname||'').trim()===n)+'">'+n+'</button>'}).join('')+'</div>'+
+  '<div class="znq"><span>벽</span><button type="button" class="chip" data-zo="'+i+'" data-v="0" aria-pressed="'+(!c.zopen)+'">사방 막힘</button><button type="button" class="chip" data-zo="'+i+'" data-v="1" aria-pressed="'+(!!c.zopen)+'">벽 없음</button></div>'+(c.zopen?'':'<div class="znq"><span>문 폭</span><select data-dw="'+i+'" aria-label="문 폭">'+[0,600,700,800,900].map(function(v){return '<option value="'+v+'"'+(v===(c.doorW>=0?c.doorW:800)?' selected':'')+'>'+(v?v+'mm':'문 없음')+'</option>'}).join('')+'</select></div>')+preSizeHTML(c,i); }
 function renderList(){
   var q=$('#q').value.trim().split(/\s+/).filter(Boolean).map(norm).filter(Boolean);
   var L=allCatalog().filter(function(c){
@@ -2913,19 +2940,21 @@ function renderList(){
     var sub=[size,c.kg?(/[0-9]$/.test(String(c.kg))&&c.cat!=='2단 세탁건조기'?c.kg+'kg':c.kg):'',c.elec,c.fuel].filter(Boolean).join(' · ');
     var name=easyName(c);
     var sw=(c.k==='eq'||c.k==='fx')?tintOf(c):c.k==='blk'?'#d3d8dd':c.k==='win'?'#d6ecfa':'#ffffff';
-    return pre+'<div class="item'+(c.std?' std':'')+'"'+(hideIt?' hidden':'')+' data-i="'+i+'"><span class="handle" title="끌어서 놓기" style="--sw:'+sw+'">'+iconOf(c)+'</span><div class="txt"><div class="t1">'+esc(name)+(c.src==='내가 만듦'?'<span class="tag">'+esc(c.src)+'</span>':'')+'</div>'+(function(){ var md=c.model&&c.k==='eq'?c.model.replace(/\s*\(도면값\)/,''):'', op=!!eqOpen[ordKey(c)]; if(!sub) return md?'<div class="t2">'+esc(md)+'</div>':''; return '<div class="t2">'+(md?esc(md)+' ':'')+'<span class="xp" aria-hidden="true">'+(op?'접기 ▴':(c.elec?'크기·전기 ▾':'크기 ▾'))+'</span></div>'+(op?'<div class="t3">'+esc(sub)+'</div>':''); })()+(c.zmk?'<label class="petSel znSel">이름<input data-zn="'+i+'" value="'+esc(c.zname||'')+'" placeholder="예: 화장실, 창고" maxlength="20" autocomplete="off"></label>':'')+(isPetable(c)?'<label class="petSel">쓰임새 <select data-pet="'+i+'"><option value="">일반</option><option value="1"'+(c.pet?' selected':'')+'>반려동물 2단</option></select></label>':'')+'</div>'+
-      (c.zone?'<label class="dwSel" title="넣을 때 문 폭">문 폭<select data-dw="'+i+'">'+[600,700,800,900].map(function(v){return '<option value="'+v+'"'+(v===(c.doorW||800)?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>':'')+(c.src==='내가 만듦'?'<button type="button" class="small danger" data-delc="'+i+'">목록에서 지우기</button>':'')+'<button type="button" class="small addBtn" data-add="'+i+'">넣기</button>'+(ordOk?'<span class="ordGrip" data-k="'+esc(ordKey(c))+'" title="위아래로 끌어서 순서 바꾸기 (관리자)" aria-label="순서 바꾸기">'+'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></span>':'')+'</div>';
+    return pre+'<div class="item'+(c.std?' std':'')+'"'+(hideIt?' hidden':'')+' data-i="'+i+'"><span class="handle" title="끌어서 놓기" style="--sw:'+sw+'">'+iconOf(c)+'</span><div class="txt"><div class="t1">'+esc(name)+(c.src==='내가 만듦'?'<span class="tag">'+esc(c.src)+'</span>':'')+'</div>'+(function(){ var md=c.model&&c.k==='eq'?c.model.replace(/\s*\(도면값\)/,''):'', op=!!eqOpen[ordKey(c)], ps=preSizeOK(c); if(c.zmk) return ''; if(!sub) return md?'<div class="t2">'+esc(md)+'</div>':''; return '<div class="t2">'+(md?esc(md)+' ':'')+'<span class="xp" aria-hidden="true">'+(op?'접기 ▴':ps?'크기 정하기 ▾':(c.elec?'크기·전기 ▾':'크기 ▾'))+'</span></div>'+(op?(ps?preSizeHTML(c,i):'<div class="t3">'+esc(sub)+'</div>'):''); })()+(c.zmk?zmkHTML(c,i):'')+(isPetable(c)?'<label class="petSel">쓰임새 <select data-pet="'+i+'"><option value="">일반</option><option value="1"'+(c.pet?' selected':'')+'>반려동물 2단</option></select></label>':'')+'</div>'+
+      (c.zone&&!c.zmk?'<label class="dwSel" title="넣을 때 문 폭">문 폭<select data-dw="'+i+'">'+[600,700,800,900].map(function(v){return '<option value="'+v+'"'+(v===(c.doorW||800)?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>':'')+(c.src==='내가 만듦'?'<button type="button" class="small danger" data-delc="'+i+'">목록에서 지우기</button>':'')+'<button type="button" class="small addBtn" data-add="'+i+'">넣기</button>'+(ordOk?'<span class="ordGrip" data-k="'+esc(ordKey(c))+'" title="위아래로 끌어서 순서 바꾸기 (관리자)" aria-label="순서 바꾸기">'+'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></span>':'')+'</div>';
   }).join(''):'<p class="muted">찾는 이름이 없어요. 아래 "직접 만들기"에서 크기를 넣어 추가하세요.</p>';
 }
 $('#catChips').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(!b)return;catSel=b.getAttribute('data-cat');renderCatChips();renderList()});
 $('#q').addEventListener('input',renderList);
 var eqMore=false; $('#eqList').addEventListener('click',function(e){ if(e.target.closest('[data-more]')){ eqMore=!eqMore; renderList(); } });
 /* 장비 목록: 이름·모델명만 보이고, 칸을 누르면 크기·전기가 펼쳐져요 (v205) */
-$('#eqList').addEventListener('input',function(e){ var z=e.target.closest('[data-zn]'); if(!z) return; var c=window.__list[+z.getAttribute('data-zn')]; if(c) c.zname=z.value; });
+$('#eqList').addEventListener('input',function(e){ var ps=e.target.closest('[data-psz]'); if(ps){ var pc=window.__list[+ps.getAttribute('data-psz')], f=ps.getAttribute('data-pf'), v=Math.round(+ps.value); if(pc){ if(v>0) pc['u'+f]=v; else delete pc['u'+f]; } return; } var z=e.target.closest('[data-zn]'); if(!z) return; var c=window.__list[+z.getAttribute('data-zn')]; if(c){ c.zname=z.value; [].forEach.call(z.closest('.item').querySelectorAll('[data-znq]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===z.value.trim()))}); } });
 var eqOpen={}; $('#eqList').addEventListener('click',function(e){ if(e.target.closest('button,select,label,.ordGrip,a,input')) return; var row=e.target.closest('.item'); if(!row||!row.querySelector('.xp')) return; var c=window.__list[+row.getAttribute('data-i')]; if(!c) return; var k=ordKey(c); eqOpen[k]=!eqOpen[k]; renderList(); });
 $('#eqList').addEventListener('change',function(e){var pt=e.target.closest('[data-pet]'); if(pt){ var pc=window.__list[+pt.getAttribute('data-pet')]; if(pc){ setPet(pc,pt.value==='1'); renderList(); toast(pt.value==='1'?'이제 넣으면 반려동물용품 전용 2단으로 들어가요':'일반 건조기로 들어가요',3000); } return; } var sl=e.target.closest('[data-dw]'); if(!sl) return; var c=window.__list[+sl.getAttribute('data-dw')]; if(c){c.doorW=+sl.value; toast((c.title||'')+' 문 폭을 '+sl.value+'mm로 넣어요. 놓은 뒤에도 「수정」에서 바꿀 수 있어요',3200)}});
 $('#eqList').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b) return;
+  if(b.hasAttribute('data-znq')){ var zc=window.__list[+b.getAttribute('data-znq')]; if(zc){ zc.zname=b.getAttribute('data-v'); renderList(); } return; }
+  if(b.hasAttribute('data-zo')){ var oc=window.__list[+b.getAttribute('data-zo')]; if(oc){ oc.zopen=b.getAttribute('data-v')==='1'; renderList(); } return; }
   if(b.hasAttribute('data-add')){ var na=addFromCatalog(window.__list[+b.getAttribute('data-add')]); toast(lastBase?'세탁기 줄 밑에 콘크리트 받침을 깔았어요. 높이는 「수정」의 H에서 바꿔요':lastBeside?(S.items.filter(isMachine).length>1?'옆 장비에 '+clrMm()+'mm 띄워 붙였어요':'안쪽 벽 구석에 놓았어요. 다음 장비는 옆에 붙어요'):'도면에 넣었어요. 끌어서 옮기세요',3000); }
   if(b.hasAttribute('data-delc')){ var c=window.__list[+b.getAttribute('data-delc')]; askConfirm('"'+(c.model||c.title||'이 장비')+'" 를 내 목록에서 지울까요?','','⚠ 이 장비가 "내 장비" 목록에서 완전히 사라지고 되돌릴 수 없어요. (이미 도면에 놓은 장비는 그대로예요)','목록에서 지우기',function(){customList=customList.filter(function(x){return x.id!==c.id}); lsSet('ewl.custom',customList); renderCatChips(); renderList();}); return; }
 });
@@ -3035,7 +3064,7 @@ function matchSets(it,ow,od){
   var at=cl.indexOf(it), nb=function(o){return full(o,o.w,o.d)};
   for(i=at+1;i<cl.length;i++){ var mv=(nb(cl[i-1])[hi]+gaps[i-1])-nb(cl[i])[lo]; cl[i][ax]=RD(cl[i][ax]+mv); }
   for(i=at-1;i>=0;i--){ var mv2=(nb(cl[i+1])[lo]-gaps[i])-nb(cl[i])[hi]; cl[i][ax]=RD(cl[i][ax]+mv2); }
-  toast('옆 테이블 세트 '+(cl.length-1)+'개도 같은 크기로 맞췄어요 (정렬 자석)',3200); return cl.length-1;
+  toast('옆 테이블 세트 '+(cl.length-1)+'개도 같은 크기로 맞췄어요 (줄 맞춰 붙이기)',3200); return cl.length-1;
 }
 /* ---------- 고치기 탭 ---------- */
 var nudgeStep=10, selChair=null;
@@ -3059,7 +3088,7 @@ function renderEdit(onlyPos){
       (isEq?'<div><label for="eH">높이 H</label><input id="eH" data-f="h" type="number" inputmode="numeric" value="'+(it.h||'')+'"></div>':'<div></div>')+'</div>';
     if(isCoin(it)){ h+='<p class="muted" style="margin:0 0 8px">최소 가로 720 · 깊이 250mm</p>'+(false?'<div class="btns" style="margin-top:2px"><button type="button" class="small" data-act="split">동전교환·쓰레기통 따로따로 나누기</button></div>':''); }
     if(isSet(it)) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eLock"'+(isLocked(it)?' checked':'')+'> '+(it.k==='door'?'문 크기 고정 (문 폭을 바꾸면 열리는 반경도 같이 바뀌어요)':'가로·세로 비율 고정 (하나를 줄이면 나머지도 같이 줄어요)')+'</label>'+(!canSplit(it)?'':'<div class="btns" style="margin-top:2px"><button type="button" class="small" data-act="split">'+(it.shape==='tset'?'테이블·의자 따로따로 나누기':'동전교환·쓰레기통 따로따로 나누기')+'</button></div>');
-    if(it.zone) h+='<div class="row"><div><label for="eDw">문 폭 mm (0이면 문 없음)</label><input id="eDw" data-f="doorW" type="number" inputmode="numeric" value="'+zoneDoorW(it)+'"></div><div></div></div>';
+    if(it.zone) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="eZo"'+(it.open?'':' checked')+'> 사방을 벽으로 막기 (끄면 벽 없이 뚫린 곳)</label>'+(it.open?'':'<div class="row"><div><label for="eDw">문 폭 mm (0이면 문 없음)</label><input id="eDw" data-f="doorW" type="number" inputmode="numeric" value="'+zoneDoorW(it)+'"></div><div></div></div>');
     if(isSeat(it)&&chairsOff(it)) h+='<div class="btns" style="margin-top:2px"><button type="button" class="small primary" data-act="unpull">빠진 의자 복구하기</button></div>';
     if(it.shape==='bar') h+='<div class="row"><div><label for="eNst">의자 개수</label><input id="eNst" data-f="nst" type="number" inputmode="numeric" min="0" value="'+barLay(it).n+'"></div><div></div></div>';
     if(isPetable(it)) h+='<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="ePet"'+(it.pet?' checked':'')+'> 반려동물용품 전용 2단 (위 건조기 · 아래 세탁기)</label>';
@@ -3087,6 +3116,7 @@ $('#pane-edit').addEventListener('change',function(e){
   var el=e.target; if(el.id==='nStep'){nudgeStep=+el.value;return}
   var it0=sel&&sel.t==='i'?getItem(sel.id):null;
   if(el.id==='ePet'){ if(!it0) return; setPet(it0,el.checked); commit(); render(); updSel(); toast(el.checked?'반려동물용품 전용 2단으로 바꿨어요 (3D에서 보여요)':'일반 건조기로 되돌렸어요'); return; }
+  if(el.id==='eZo'){ if(!it0) return; if(el.checked) delete it0.open; else it0.open=true; commit(); render(); renderEdit(); updSel(); toast(el.checked?'사방을 벽으로 막았어요':'벽을 없애고 뚫린 곳으로 바꿨어요'); return; }
   if(el.id==='eScr'){ if(!it0) return; it0.screen=el.checked; commit(); render(); return; }
   if(el.id==='eVid'){ if(!it0) return; it0.video=el.checked; commit(); render(); return; }
   if(el.id==='eDwall'){ if(!it0) return; it0.noWall=!el.checked; commit(); render(); return; }
@@ -3421,7 +3451,7 @@ $('#bkOn').addEventListener('change',function(){S.meta.backOn=this.checked;commi
 $('#bkIn').addEventListener('change',function(){var v=Math.round(parseFloat(this.value)); if(!(v>=0)){syncClrPic();return} S.meta.back=Math.min(2000,v); S.meta.backOn=true; commit(); syncClrPic(); toast('기계 뒤 공간 '+S.meta.back+'mm'); relayout()});
 $('#clrChips').addEventListener('click',function(e){var b=e.target.closest('[data-gap]');if(!b)return;S.meta.clr=+b.getAttribute('data-gap');commit();syncClrPic();render();toast('장비를 벽·옆 장비와 '+S.meta.clr+'mm 띄워 놓아요');relayout()});
 function syncClrPic(){setSum();var c=clrMm(), g=Math.min(30,c)*0.8;
-  $$('#clrChips [data-gap]').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-gap')===c?'true':'false')}); var cu=c!==15&&c!==20&&c!==30; $('#clrIn').value=cu?c:''; $('#clrIn').classList.toggle('on',cu); var tl=$('#tClr span'); if(tl) tl.textContent='틈 표시'; var tv=$('#tClrV'); if(tv){ var has=[].some.call(tv.options,function(o){return o.value===String(c)}); if(!has){ var op=document.createElement('option'); op.value=String(c); op.textContent='틈 '+c+'mm'; tv.insertBefore(op,tv.lastElementChild); } tv.value=String(c); } $('#bkOn').checked=S.meta.backOn!==false; $('#bkIn').value=+S.meta.back||600; $('#bkIn').disabled=S.meta.backOn===false;
+  $$('#clrChips [data-gap]').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-gap')===c?'true':'false')}); var cu=c!==15&&c!==20&&c!==30; $('#clrIn').value=cu?c:''; $('#clrIn').classList.toggle('on',cu); var tl=$('#tClr span'); if(tl) tl.textContent='틈 숫자 보이기'; var tv=$('#tClrV'); if(tv){ var has=[].some.call(tv.options,function(o){return o.value===String(c)}); if(!has){ var op=document.createElement('option'); op.value=String(c); op.textContent='틈 '+c+'mm'; tv.insertBefore(op,tv.lastElementChild); } tv.value=String(c); } $('#bkOn').checked=S.meta.backOn!==false; $('#bkIn').value=+S.meta.back||600; $('#bkIn').disabled=S.meta.backOn===false;
 }
 
 $('#showGaps').addEventListener('change',function(){S.meta.autoGap=this.checked;commit();render()});
@@ -4569,7 +4599,7 @@ $('#viewKeep').addEventListener('click',function(){ askConfirm('이 도면을 �
   try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
   autosave(); afterLoad(false); if(cloudReady()) cloudAdopt(); if(!CL.ready&&!CL.user) cloudInit(); gateUi(); toast('내 도면 목록에 넣었어요. 이제 고칠 수 있어요',4000); }); });
 /* 새 판이 올라왔는지 가끔 확인해서, 오래 열어 둔 화면(다른 태블릿 등)에 「새로고침」 알림 */
-var APP_VER='v207';
+var APP_VER='v209';
 (function(){ if(!/^https?:/.test(location.protocol)) return; var shown=false;
   function chk(){ if(shown) return; fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){ var m=t.match(/var APP_VER='(v\d+)'/); if(m&&m[1]!==APP_VER&&+m[1].slice(1)>+APP_VER.slice(1)){ shown=true; var bx=document.createElement('div'); bx.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;background:#13202D;color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)'; bx.innerHTML='<span>도면 도구가 새로 바뀌었어요. 새로고침해 주세요</span>'; var bt=document.createElement('button'); bt.type='button'; bt.textContent='새로고침'; bt.style.cssText='background:#4F9FDB;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer'; bt.addEventListener('click',function(){location.reload()}); bx.appendChild(bt); document.body.appendChild(bx); } }).catch(function(){}); }
   setInterval(chk,5*60*1000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) chk(); }); setTimeout(chk,60*1000);
@@ -4656,12 +4686,17 @@ function alignAll(opt){
 }
 function relayout(){ if(S.items.some(isMachine)&&roomGeom().closed) alignAll({all:true,mOnly:true,pre:'놓은 장비도 새 간격으로 다시 맞췄어요 · '}); }
 $('#tMore').addEventListener('click',function(){var on=!$('#tools').classList.contains('showMore');$('#tools').classList.toggle('showMore',on);this.setAttribute('aria-expanded',on);this.textContent=on?'✕ 접기':'⋯ 더보기';resize();render()});
-function setSum(){ var el=$('#setSum'); if(!el||!S.meta) return; var gl=$('#tGapL'); if(gl&&S.meta) gl.textContent='자동 띄우기 · 옆 '+clrMm()+(S.meta.backOn===false?'':' · 뒤 '+backMm({k:'eq'}));  el.textContent='(옆 '+clrMm()+'mm · 뒤 '+(S.meta.backOn===false?'없음':backMm({k:'eq'})+'mm')+' · 틈 표시 '+(S.meta.clrMark===false?'꺼짐':'켜짐')+' · 정렬 자석 '+(snapOn?'켜짐':'꺼짐')+' · 자동 틈 '+(gapOn?'켜짐':'꺼짐')+')' }
+function setSum(){ var el=$('#setSum'); if(!el||!S.meta) return; var gl=$('#tGapL'); if(gl&&S.meta) gl.textContent='자동으로 띄우기';  el.textContent='(옆 '+clrMm()+'mm · 뒤 '+(S.meta.backOn===false?'없음':backMm({k:'eq'})+'mm')+' · 틈 표시 '+(S.meta.clrMark===false?'꺼짐':'켜짐')+' · 정렬 자석 '+(snapOn?'켜짐':'꺼짐')+' · 자동 틈 '+(gapOn?'켜짐':'꺼짐')+')' }
 function syncSnapBtn(){setSum();[['#tSnap',snapOn],['#tSnapQ',snapOn],['#tGapQ',gapOn]].forEach(function(a){var b=$(a[0]); if(!b) return; b.classList.toggle('sw-on',a[1]); b.setAttribute('aria-pressed',a[1]?'true':'false');});}
-$('#tSet').addEventListener('click',function(){ if(document.body.classList.contains('full')) setFull(false); setTab('eq'); var d=$('details.setBox'); d.open=true; setTimeout(function(){ d.scrollIntoView({block:'start',behavior:'smooth'}); d.classList.add('flash'); setTimeout(function(){d.classList.remove('flash')},1400) },60) });
-function togSnap(){snapOn=!snapOn;lsSet('ewl.snap2',snapOn?1:0);syncSnapBtn();toast(snapOn?'정렬 자석을 켰어요. 끌 때 줄에 맞춰 붙어요':'정렬 자석을 껐어요. 원하는 곳에 자유롭게 놓을 수 있어요')}
+function setPopPlace(){ var p=$('#setPop'), r=$('#tSet').getBoundingClientRect(), w=p.offsetWidth||340; p.style.top=Math.round(r.bottom+8)+'px'; p.style.left=Math.round(Math.max(10,Math.min(window.innerWidth-w-10,r.left+r.width/2-w/2)))+'px'; }
+function setPopShow(on){ var p=$('#setPop'); p.hidden=!on; $('#tSet').setAttribute('aria-expanded',on?'true':'false'); if(on){ syncClrPic(); syncClrBtn(); syncSnapBtn(); setPopPlace(); } }
+$('#tSet').addEventListener('click',function(e){ e.stopPropagation(); setPopShow($('#setPop').hidden); });
+$('#setPopX').addEventListener('click',function(){ setPopShow(false); });
+document.addEventListener('pointerdown',function(e){ var p=$('#setPop'); if(p.hidden) return; if(e.target.closest('#setPop,#tSet')) return; setPopShow(false); },true);
+window.addEventListener('resize',function(){ if(!$('#setPop').hidden) setPopPlace(); });
+function togSnap(){snapOn=!snapOn;lsSet('ewl.snap2',snapOn?1:0);syncSnapBtn();toast(snapOn?'줄 맞춰 붙이기를 켰어요. 끌 때 옆 장비·벽 줄에 붙어요':'줄 맞춰 붙이기를 껐어요. 원하는 곳에 자유롭게 놓을 수 있어요')}
 $('#tSnap').addEventListener('click',togSnap); $('#tSnapQ').addEventListener('click',togSnap);
-$('#tGapQ').addEventListener('click',function(){gapOn=!gapOn;lsSet('ewl.gap2',gapOn?1:0);syncSnapBtn();toast(gapOn?'자동 띄우기를 켰어요. 놓을 때 옆 '+clrMm()+'mm'+(S.meta.backOn===false?'':', 기계 뒤 '+backMm({k:'eq'})+'mm')+' 띄워요':'자동 띄우기를 껐어요. 놓은 자리 그대로 있어요',3500)});
+$('#tGapQ').addEventListener('click',function(){gapOn=!gapOn;lsSet('ewl.gap2',gapOn?1:0);syncSnapBtn();toast(gapOn?'자동으로 띄우기를 켰어요. 놓을 때 옆 '+clrMm()+'mm'+(S.meta.backOn===false?'':', 기계 뒤 '+backMm({k:'eq'})+'mm')+' 띄워요':'자동으로 띄우기를 껐어요. 놓은 자리 그대로 있어요',3500)});
 $('#tRestore').addEventListener('click',function(){S.hid={};sel=null;commit();render();updSel();toast('지운 치수선을 모두 되살렸어요')});
 [['tFront','frontMark','장비 앞쪽 표시'],['tBack','backDim','장비 뒤 치수선'],['tWin','winAlign','맞은편 창문 맞추기']].forEach(function(a){$('#'+a[0]).addEventListener('click',function(){S.meta[a[1]]=S.meta[a[1]]===false;commit();syncMoreSw();render();updatePreview();toast(a[2]+(S.meta[a[1]]===false?'를 껐어요':'를 켰어요'))})});
 function setClrAll(v){ v=Math.round(v); if(!(v>0)) return; if(v<CLR_MIN){v=CLR_MIN;toast('기계 사이 틈은 최소 '+CLR_MIN+'mm예요')} S.meta.clr=Math.min(300,v); if(S.meta.clrMark===false){S.meta.clrMark=true;syncClrBtn()} commit(); syncClrPic(); render(); toast('기계 사이 틈을 모두 '+S.meta.clr+'mm로 맞춰요'); relayout(); }
@@ -5613,6 +5648,7 @@ function zone3(g,it,w,d,L){
     if(it.round){ cyl3(g,w/2,w/2,H,cm,0,H/2,0,40); cyl3(g,w/2+0.01,w/2+0.01,0.08,phong3(0x56626b,5),0,0.04,0,40); }
     else { rbox3(g,w,H,d,cm,0,H/2,0); rbox3(g,w+0.012,0.08,d+0.012,phong3(0x56626b,5),0,0.04,0); }
     return; }
+  if(it.open){ var ofm=phong3(it.zone==='toilet'?0xdfe4e7:0xcfc8bb,20,0x222222), ofl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),ofm); ofl.rotation.x=-Math.PI/2; ofl.position.y=0.004; ofl.receiveShadow=true; g.add(ofl); return; }
   var t=0.1, dw=zoneDoorW(it)*M, dh=Math.min(2.1,H-0.2), wm=L.ply?plyMat3(L,w,H):phong3(L.wall,4,0x050505), cap=phong3(0x44525d,5);
   var wall=function(ww,hh,x,y,z,ry){ var o=box3(ww,hh,t,wm,x,y,z); o.rotation.y=ry||0; o.castShadow=o.receiveShadow=true; g.add(o); };
   wall(w,H,0,H/2,-d/2+t/2); wall(d,H,-w/2+t/2,H/2,0,Math.PI/2); wall(d,H,w/2-t/2,H/2,0,Math.PI/2);
